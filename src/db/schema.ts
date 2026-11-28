@@ -52,4 +52,25 @@ export const completedTasks = sqliteTable(
 
 )
 
+export const challengeAnswers = sqliteTable(
+
+  'challenge_answers',
+  {
+
+    accountId: integer('account_id')
+      .notNull()
+      .references(() => accounts.id, { onDelete: 'cascade' }),
+
+    date: text('date').notNull(),
+    slot: integer('slot').notNull(),
+    topic: text('topic').notNull(),
+    answer: integer('answer').notNull(),
+    isCorrect: integer('is_correct', { mode: 'boolean' }).notNull(),
+
+  },
+  (table) => [primaryKey({ columns: [table.accountId, table.date, table.slot] })],
+
+)
+
 export type Account = typeof accounts.$inferSelect
+export type ChallengeAnswer = typeof challengeAnswers.$inferSelect

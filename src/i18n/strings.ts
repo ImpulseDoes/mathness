@@ -30,7 +30,7 @@ const pl = {
 
     home: 'Start',
     calendar: 'Kalendarz',
-    progress: 'Postępy',
+    challenges: 'Wyzwania',
     settings: 'Ustawienia',
     switchAccount: (name: string) => `Konto ${name}, zmień konto`,
 
@@ -64,7 +64,90 @@ const pl = {
 
   },
 
-  topics: { addition: 'Dodawanie', multiplication: 'Mnożenie', division: 'Dzielenie', percentages: 'Procenty', roots: 'Pierwiastki', geometry: 'Geometria' },
+  topics: {
+
+    numbers: 'Liczby rzeczywiste',
+    algebra: 'Wyrażenia algebraiczne',
+    equations: 'Równania i nierówności',
+    systems: 'Układy równań',
+    functions: 'Funkcje',
+    sequences: 'Ciągi',
+    trigonometry: 'Trygonometria',
+    planimetry: 'Planimetria',
+    analytic: 'Geometria analityczna',
+    stereometry: 'Stereometria',
+    combinatorics: 'Kombinatoryka',
+    probability: 'Prawdopodobieństwo i statystyka',
+
+  },
+
+  challenges: {
+
+    title: 'Wyzwanie dnia.',
+    description: (count: number) => `${count} ${polishPlural(count, 'zadanie', 'zadania', 'zadań')} z różnych działów matury.`,
+    score: (correct: number, count: number) => `Wynik: ${correct} z ${count}.`,
+    tomorrow: 'Jutro czeka nowy zestaw.',
+    start: 'Zaczynamy',
+    resume: 'Kontynuuj',
+    progress: (answered: number, count: number) => `Zrobione zadania: ${answered} z ${count}`,
+    task: (task: number, count: number) => `Zadanie ${task} z ${count}`,
+    todo: 'Do zrobienia',
+    correct: 'Dobrze',
+    wrong: 'Źle',
+    correctAnswer: 'poprawna odpowiedź',
+    wrongAnswer: 'Twoja odpowiedź, błędna',
+    check: 'Sprawdź',
+    next: 'Następne zadanie',
+    showResult: 'Zobacz wynik',
+    done: 'Gotowe',
+    solution: 'Rozwiązanie',
+    saveError: 'Nie udało się zapisać odpowiedzi. Spróbuj ponownie.',
+    results: { perfect: 'Komplet!', good: 'Dobra robota!', weak: 'Zrobione!' },
+
+  },
+
+  problems: {
+
+    tan: 'tg',
+    value: 'Oblicz wartość wyrażenia.',
+    number: 'Której liczbie jest równe to wyrażenie?',
+    percentChange: (up: number, down: number) => `Cenę towaru podniesiono o ${up}%, a potem nową cenę obniżono o ${down}%. Jak zmieniła się cena początkowa?`,
+    rose: (percent: number) => `wzrosła o ${percent}%`,
+    fell: (percent: number) => `zmalała o ${percent}%`,
+    unchanged: 'nie zmieniła się',
+    expression: 'Któremu wyrażeniu jest ono równe dla każdej liczby x?',
+    valueAt: (x: string) => `Oblicz wartość wyrażenia dla x = ${x}.`,
+    equationRoots: 'Wskaż zbiór wszystkich rozwiązań równania.',
+    inequality: 'Wskaż zbiór wszystkich rozwiązań nierówności.',
+    system: 'Wskaż rozwiązanie układu równań.',
+    check: 'Sprawdzenie:',
+    vertex: 'Wskaż współrzędne wierzchołka paraboli.',
+    lineThrough: (first: string, second: string) => `Wykres funkcji liniowej f przechodzi przez punkty ${first} i ${second}. Wskaż wzór tej funkcji.`,
+    arithmetic: (term: string) => `W ciągu arytmetycznym (aₙ) dane są dwa wyrazy. Oblicz ${term}.`,
+    geometric: (term: string) => `W ciągu geometrycznym (aₙ) dane są pierwszy wyraz i iloraz. Oblicz ${term}.`,
+    trigRatio: (ratio: string) => `Kąt α jest ostry. Oblicz ${ratio}.`,
+    inscribed: (angle: number) => `Kąt środkowy okręgu ma miarę ${angle}°. Ile stopni ma kąt wpisany oparty na tym samym łuku?`,
+    isosceles: (angle: number) => `W trójkącie równoramiennym kąt między ramionami ma miarę ${angle}°. Ile stopni ma kąt przy podstawie?`,
+    hypotenuse: (a: number, b: number) => `Przyprostokątne trójkąta prostokątnego mają długości ${a} i ${b}. Oblicz długość przeciwprostokątnej.`,
+    leg: (hypotenuse: number, leg: number) => `W trójkącie prostokątnym przeciwprostokątna ma długość ${hypotenuse}, a jedna z przyprostokątnych ${leg}. Oblicz długość drugiej przyprostokątnej.`,
+    midpoint: 'Wskaż środek odcinka AB.',
+    distance: 'Oblicz długość odcinka AB.',
+    perpendicular: 'Wskaż współczynnik kierunkowy prostej prostopadłej do podanej prostej.',
+    parallel: 'Wskaż współczynnik kierunkowy prostej równoległej do podanej prostej.',
+    cubeDiagonal: (edge: number) => `Krawędź sześcianu ma długość ${edge}. Oblicz długość przekątnej tego sześcianu.`,
+    faceDiagonal: (edge: number) => `Krawędź sześcianu ma długość ${edge}. Oblicz długość przekątnej jego ściany.`,
+    cylinder: (radius: number, height: number) => `Promień podstawy walca jest równy ${radius}, a wysokość ${height}. Oblicz objętość walca.`,
+    cone: (radius: number, height: number) => `Promień podstawy stożka jest równy ${radius}, a wysokość ${height}. Oblicz objętość stożka.`,
+    digits: (digits: string, repeats: boolean) => `Ile jest liczb trzycyfrowych o cyfrach ze zbioru ${digits}, jeśli cyfry ${repeats ? 'mogą' : 'nie mogą'} się powtarzać?`,
+    handshakes: (people: number) => `W spotkaniu bierze udział ${people} osób. Każda wita się z każdą inną dokładnie raz. Ile jest wszystkich powitań?`,
+    dice: (sum: number) => `Rzucamy dwa razy symetryczną sześcienną kostką. Jakie jest prawdopodobieństwo, że suma oczek będzie równa ${sum}?`,
+    urn: (white: number, black: number, red: number) => `W urnie są kule: białe (${white}), czarne (${black}) i czerwone (${red}). Losujemy jedną. Jakie jest prawdopodobieństwo, że będzie biała?`,
+    mean: 'Oblicz średnią arytmetyczną podanych liczb.',
+    median: 'Wyznacz medianę podanych liczb.',
+    sorted: (values: string) => `Rosnąco: ${values}`,
+    medianIs: (median: number) => `Środkowa liczba to ${median}.`,
+
+  },
 
   accounts: {
 
@@ -174,7 +257,7 @@ const en: Strings = {
 
     home: 'Home',
     calendar: 'Calendar',
-    progress: 'Progress',
+    challenges: 'Challenges',
     settings: 'Settings',
     switchAccount: (name) => `Account ${name}, switch account`,
 
@@ -208,7 +291,90 @@ const en: Strings = {
 
   },
 
-  topics: { addition: 'Addition', multiplication: 'Multiplication', division: 'Division', percentages: 'Percentages', roots: 'Roots', geometry: 'Geometry' },
+  topics: {
+
+    numbers: 'Real numbers',
+    algebra: 'Algebraic expressions',
+    equations: 'Equations and inequalities',
+    systems: 'Systems of equations',
+    functions: 'Functions',
+    sequences: 'Sequences',
+    trigonometry: 'Trigonometry',
+    planimetry: 'Plane geometry',
+    analytic: 'Analytic geometry',
+    stereometry: 'Solid geometry',
+    combinatorics: 'Combinatorics',
+    probability: 'Probability and statistics',
+
+  },
+
+  challenges: {
+
+    title: 'Daily challenge.',
+    description: (count) => `${count} ${count === 1 ? 'task' : 'tasks'} from different exam topics.`,
+    score: (correct, count) => `Score: ${correct} out of ${count}.`,
+    tomorrow: 'A new set is waiting tomorrow.',
+    start: "Let's go",
+    resume: 'Continue',
+    progress: (answered, count) => `Tasks done: ${answered} of ${count}`,
+    task: (task, count) => `Task ${task} of ${count}`,
+    todo: 'To do',
+    correct: 'Correct',
+    wrong: 'Wrong',
+    correctAnswer: 'correct answer',
+    wrongAnswer: 'your answer, wrong',
+    check: 'Check',
+    next: 'Next task',
+    showResult: 'See your score',
+    done: 'Done',
+    solution: 'Solution',
+    saveError: "We couldn't save your answer. Try again.",
+    results: { perfect: 'Full marks!', good: 'Nice work!', weak: 'All done!' },
+
+  },
+
+  problems: {
+
+    tan: 'tan',
+    value: 'Find the value of the expression.',
+    number: 'Which number is this expression equal to?',
+    percentChange: (up, down) => `A price went up by ${up}%, and then the new price went down by ${down}%. How did the original price change?`,
+    rose: (percent) => `rose by ${percent}%`,
+    fell: (percent) => `fell by ${percent}%`,
+    unchanged: 'stayed the same',
+    expression: 'Which expression is it equal to for every number x?',
+    valueAt: (x) => `Find the value of the expression for x = ${x}.`,
+    equationRoots: 'Choose the set of all solutions of the equation.',
+    inequality: 'Choose the set of all solutions of the inequality.',
+    system: 'Choose the solution of the system of equations.',
+    check: 'Check:',
+    vertex: 'Choose the vertex of the parabola.',
+    lineThrough: (first, second) => `The graph of a linear function f passes through ${first} and ${second}. Choose its formula.`,
+    arithmetic: (term) => `Two terms of an arithmetic sequence (aₙ) are given. Find ${term}.`,
+    geometric: (term) => `The first term and the ratio of a geometric sequence (aₙ) are given. Find ${term}.`,
+    trigRatio: (ratio) => `The angle α is acute. Find ${ratio}.`,
+    inscribed: (angle) => `A central angle of a circle measures ${angle}°. What is the inscribed angle on the same arc?`,
+    isosceles: (angle) => `In an isosceles triangle, the angle between the equal sides is ${angle}°. What is each base angle?`,
+    hypotenuse: (a, b) => `The legs of a right triangle are ${a} and ${b}. Find the hypotenuse.`,
+    leg: (hypotenuse, leg) => `In a right triangle, the hypotenuse is ${hypotenuse} and one leg is ${leg}. Find the other leg.`,
+    midpoint: 'Choose the midpoint of segment AB.',
+    distance: 'Find the length of segment AB.',
+    perpendicular: 'Choose the slope of a line perpendicular to the given line.',
+    parallel: 'Choose the slope of a line parallel to the given line.',
+    cubeDiagonal: (edge) => `A cube has edge ${edge}. Find its space diagonal.`,
+    faceDiagonal: (edge) => `A cube has edge ${edge}. Find the diagonal of one of its faces.`,
+    cylinder: (radius, height) => `A cylinder has base radius ${radius} and height ${height}. Find its volume.`,
+    cone: (radius, height) => `A cone has base radius ${radius} and height ${height}. Find its volume.`,
+    digits: (digits, repeats) => `How many three-digit numbers use digits from ${digits} if digits ${repeats ? 'can' : 'cannot'} repeat?`,
+    handshakes: (people) => `${people} people are at a meeting. Each greets every other person exactly once. How many greetings are there?`,
+    dice: (sum) => `A fair six-sided die is rolled twice. What is the probability that the sum is ${sum}?`,
+    urn: (white, black, red) => `An urn holds ${white} white, ${black} black and ${red} red balls. One is drawn. What is the probability that it is white?`,
+    mean: 'Find the mean of the numbers.',
+    median: 'Find the median of the numbers.',
+    sorted: (values) => `In order: ${values}`,
+    medianIs: (median) => `The middle number is ${median}.`,
+
+  },
 
   accounts: {
 

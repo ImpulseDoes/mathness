@@ -43,6 +43,13 @@
       "when": 1795894815130,
       "tag": "0005_completed_tasks",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1795901818959,
+      "tag": "0006_challenge_answers",
+      "breakpoints": true
     }
   ]
 }

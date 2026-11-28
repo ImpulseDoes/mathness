@@ -7,15 +7,18 @@ import m0002 from './0002_account_orb.sql';
 import m0003 from './0003_account_photo.sql';
 import m0004 from './0004_days.sql';
 import m0005 from './0005_completed_tasks.sql';
+import m0006 from './0006_challenge_answers.sql';
 
-export default {
-  journal,
-  migrations: {
-    m0000,
-    m0001,
-    m0002,
-    m0003,
-    m0004,
-    m0005
+  export default {
+    journal,
+    migrations: {
+      m0000,
+m0001,
+m0002,
+m0003,
+m0004,
+m0005,
+m0006
+    }
   }
-}
+  

@@ -2,7 +2,7 @@ import { sql } from 'drizzle-orm'
 import { days } from './schema'
 import type { useDatabase } from './useDatabase'
 
-type Database = ReturnType<typeof useDatabase>
+type Database = Pick<ReturnType<typeof useDatabase>, 'insert'>
 
 export function recordLogin(db: Database, accountId: number, date: string) {
 

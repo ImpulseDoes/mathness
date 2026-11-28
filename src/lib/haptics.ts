@@ -9,3 +9,11 @@ export function tapHaptic() {
   Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
 
 }
+
+export function resultHaptic(isCorrect: boolean) {
+
+  if (!useSettingsStore.getState().hapticsEnabled) return
+
+  Haptics.notificationAsync(isCorrect ? Haptics.NotificationFeedbackType.Success : Haptics.NotificationFeedbackType.Error)
+
+}
