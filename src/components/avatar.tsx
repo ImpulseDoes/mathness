@@ -1,30 +1,40 @@
-import { Text, View } from 'react-native'
+import { Image } from 'expo-image'
+import { StyleSheet, View } from 'react-native'
+import { photoUri } from '@/lib/photos'
 import { getAvatar } from '@/theme/avatars'
-import { getPalette } from '@/theme/palettes'
+import { getOrb } from '@/theme/orbs'
+import { FluidIcon } from './fluidIcon'
+import { FluidOrb } from './fluidOrb/fluidOrb'
 
 type AvatarProps = {
 
   avatar: string
-  palette: string
+  orb: string
+  photo?: string | null
   size?: number
+  animated?: boolean
 
 }
 
-export function Avatar({ avatar, palette, size = 48 }: AvatarProps) {
+export function Avatar({ avatar, orb, photo, size = 48, animated }: AvatarProps) {
 
-  const { stops } = getPalette(palette).dark
+  const { color, ink } = getOrb(orb)
+  const photoSize = Math.round(size * 0.88)
 
   return (
 
-    <View
-      className="items-center justify-center border border-white/25"
-      style={{ width: size, height: size, borderRadius: size / 2, backgroundImage: `linear-gradient(160deg, ${stops[2]}, ${stops[3]})` }}
-    >
-      <Text allowFontScaling={false} style={{ fontSize: size * 0.5, lineHeight: size * 0.64 }}>
-        {getAvatar(avatar).emoji}
-      </Text>
+    <View className="items-center justify-center" style={{ width: size, height: size }}>
+
+      <View style={StyleSheet.absoluteFill}>
+        <FluidOrb size={size} color={color} animated={animated} />
+      </View>
+
+      {photo ? (
+        <Image source={photoUri(photo)} style={{ width: photoSize, height: photoSize, borderRadius: photoSize / 2 }} contentFit="cover" transition={150} />
+      ) : (
+        <FluidIcon shape={getAvatar(avatar).shape} size={Math.round(size * 0.46)} color={ink} />
+      )}
+
     </View>
-
   )
-
 }

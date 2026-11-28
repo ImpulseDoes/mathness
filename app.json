@@ -35,6 +35,14 @@
           "imageWidth": 120
         }
       ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Wybierz zdjęcie, które ustawisz jako avatar.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ],
       "expo-secure-store",
       "expo-sqlite",
       "expo-sharing",

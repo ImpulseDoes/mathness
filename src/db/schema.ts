@@ -6,6 +6,8 @@ export const accounts = sqliteTable('accounts', {
   id: integer('id').primaryKey({ autoIncrement: true }),
   name: text('name').notNull(),
   avatar: text('avatar').notNull().default('fox'),
+  orb: text('orb').notNull().default('blue'),
+  photo: text('photo'),
   palette: text('palette').notNull().default('ocean'),
 
   createdAt: integer('created_at', { mode: 'timestamp' })

@@ -11,10 +11,12 @@ import { accounts } from '@/db/schema'
 import { useDatabase } from '@/db/useDatabase'
 import { useIntroReveal } from '@/hooks/useIntroReveal'
 import { enterFromBelow } from '@/lib/motion'
+import { deletePhoto, savePhoto } from '@/lib/photos'
 import { useSessionStore } from '@/stores/sessionStore'
 import { useThemePreviewStore } from '@/stores/themePreviewStore'
 import { useAppTheme } from '@/theme/appTheme'
 import { avatars } from '@/theme/avatars'
+import { orbs } from '@/theme/orbs'
 
 const STEP_COUNT = 5
 const LAST_STEP = STEP_COUNT - 1
@@ -32,6 +34,8 @@ export default function OnboardingScreen() {
   const [{ step, direction }, setPosition] = useState({ step: 0, direction: 0 })
   const [name, setName] = useState('')
   const [avatar, setAvatar] = useState(avatars[0].id)
+  const [orb, setOrb] = useState(orbs[0].id)
+  const [photo, setPhoto] = useState<string | null>(null)
   const [status, setStatus] = useState<Status>('idle')
   const trimmedName = name.trim()
   const isSaving = status === 'saving'
@@ -68,14 +72,23 @@ export default function OnboardingScreen() {
 
     setStatus('saving')
 
+    let savedPhoto: string | null = null
+
     try {
 
-      const [account] = await db.insert(accounts).values({ name: trimmedName, avatar, palette: palette.id }).returning({ id: accounts.id })
+      savedPhoto = photo && (await savePhoto(photo))
+
+      const [account] = await db
+        .insert(accounts)
+        .values({ name: trimmedName, avatar, orb, photo: savedPhoto, palette: palette.id })
+        .returning({ id: accounts.id })
 
       setActiveAccount(account.id)
       router.dismissTo('/')
 
     } catch {
+
+      if (savedPhoto) deletePhoto(savedPhoto)
 
       setStatus('error')
 
@@ -151,7 +164,22 @@ export default function OnboardingScreen() {
             <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerClassName="grow justify-center px-7 py-6">
               <Animated.View key={step} entering={stepEntering} exiting={FadeOut.duration(120)}>
                 {step === 0 && <NameStep name={name} onChangeName={setName} onSubmit={goForward} />}
-                {step === 1 && <AvatarStep name={trimmedName} avatar={avatar} onSelect={setAvatar} />}
+                {step === 1 && (
+                  <AvatarStep
+                    name={trimmedName}
+                    avatar={avatar}
+                    orb={orb}
+                    photo={photo}
+                    onSelectOrb={setOrb}
+                    onSelectPhoto={setPhoto}
+                    onSelectAvatar={(id) => {
+
+                      setAvatar(id)
+                      setPhoto(null)
+
+                    }}
+                  />
+                )}
                 {step === 2 && <PaletteStep />}
                 {step === 3 && <AppearanceStep />}
                 {step === 4 && <SettingsStep />}

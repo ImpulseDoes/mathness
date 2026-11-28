@@ -63,7 +63,7 @@ export default function AccountsScreen() {
                   onPress={() => selectAccount(account.id)}
                   className={`flex-row items-center gap-4 rounded-3xl border p-4 ${isActive ? 'border-fg/40 bg-fg/15' : 'border-fg/10 bg-fg/10'}`}
                 >
-                  <Avatar avatar={account.avatar} palette={account.palette} />
+                  <Avatar avatar={account.avatar} orb={account.orb} photo={account.photo} />
                   <Text className="flex-1 text-lg font-semibold text-fg">{account.name}</Text>
                   {isActive && <Ionicons name="checkmark-circle" size={26} color={fg} />}
                 </PressableScale>

@@ -48,7 +48,7 @@ function Welcome({ account }: { account: Account }) {
               </Text>
 
               <PressableScale accessibilityLabel={`Konto ${account.name}, zmień konto`} onPress={() => router.push('/accounts')}>
-                <Avatar avatar={account.avatar} palette={account.palette} />
+                <Avatar avatar={account.avatar} orb={account.orb} photo={account.photo} animated />
               </PressableScale>
 
             </View>

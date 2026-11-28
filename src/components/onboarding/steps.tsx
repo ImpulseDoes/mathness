@@ -1,17 +1,24 @@
 import Ionicons from '@expo/vector-icons/Ionicons'
 import type { ComponentProps, ReactNode } from 'react'
 import { useState } from 'react'
-import { Switch, Text, TextInput, View } from 'react-native'
+import { ActivityIndicator, Switch, Text, TextInput, View } from 'react-native'
+import Animated, { FadeIn, LinearTransition } from 'react-native-reanimated'
 import { Avatar } from '@/components/avatar'
+import { FluidIcon } from '@/components/fluidIcon'
+import { FluidOrb } from '@/components/fluidOrb/fluidOrb'
 import { PressableScale } from '@/components/pressableScale'
 import { DAILY_REMINDER_HOUR, disableDailyReminder, enableDailyReminder } from '@/lib/notifications'
+import { pickPhoto } from '@/lib/pickPhoto'
 import { useSettingsStore, type ColorSchemePreference } from '@/stores/settingsStore'
 import { useThemePreviewStore } from '@/stores/themePreviewStore'
 import { useAppTheme } from '@/theme/appTheme'
 import { avatars } from '@/theme/avatars'
+import { orbs } from '@/theme/orbs'
 import { palettes } from '@/theme/palettes'
 
 type IconName = ComponentProps<typeof Ionicons>['name']
+
+const COLLAPSED_AVATAR_COUNT = 6
 
 const appearanceOptions: { value: ColorSchemePreference; label: string; hint: string; icon: IconName }[] = [
 
@@ -85,46 +92,142 @@ type AvatarStepProps = {
 
   name: string
   avatar: string
-  onSelect: (avatar: string) => void
+  orb: string
+  photo: string | null
+  onSelectPhoto: (photo: string | null) => void
+  onSelectAvatar: (avatar: string) => void
+  onSelectOrb: (orb: string) => void
 
 }
 
-export function AvatarStep({ name, avatar, onSelect }: AvatarStepProps) {
+export function AvatarStep({ name, avatar, orb, photo, onSelectAvatar, onSelectOrb, onSelectPhoto }: AvatarStepProps) {
 
-  const { palette } = useAppTheme()
+  const { fg } = useAppTheme()
+  const [isExpanded, setIsExpanded] = useState(() => avatars.findIndex((option) => option.id === avatar) >= COLLAPSED_AVATAR_COUNT)
+  const [photoStatus, setPhotoStatus] = useState<'idle' | 'picking' | 'error'>('idle')
+  const visibleAvatars = isExpanded ? avatars : avatars.slice(0, COLLAPSED_AVATAR_COUNT)
+
+  async function choosePhoto() {
+
+    setPhotoStatus('picking')
+
+    try {
+
+      const picked = await pickPhoto()
+
+      if (picked) onSelectPhoto(picked)
+
+      setPhotoStatus('idle')
+
+    } catch {
+
+      setPhotoStatus('error')
+
+    }
+
+  }
 
   return (
 
-    <View className="gap-8">
+    <View className="gap-6">
 
-      <StepTitle lead={`${name},`}>wybierz swój avatar.</StepTitle>
+      <StepTitle lead={`${name},`}>wybierz swój profil.</StepTitle>
 
       <View className="items-center">
-        <Avatar avatar={avatar} palette={palette.id} size={104} />
+        <Avatar avatar={avatar} orb={orb} photo={photo} size={120} animated />
       </View>
 
-      <View accessibilityRole="radiogroup" className="-mx-1.5 flex-row flex-wrap">
-        {avatars.map((option) => {
+      <View accessibilityRole="radiogroup" accessibilityLabel="Kolor orba" className="-mx-1 flex-row">
+        {orbs.map((option) => {
 
-          const isSelected = option.id === avatar
+          const isSelected = option.id === orb
 
           return (
 
-            <View key={option.id} className="w-1/4 p-1.5">
+            <View key={option.id} className="w-1/6 items-center">
               <PressableScale
                 selected={isSelected}
                 accessibilityLabel={option.label}
-                onPress={() => onSelect(option.id)}
-                className={`h-16 items-center justify-center rounded-2xl border-2 ${isSelected ? 'border-fg bg-fg/20' : 'border-transparent bg-fg/10'}`}
+                onPress={() => onSelectOrb(option.id)}
+                className={`rounded-full border-2 p-1 ${isSelected ? 'border-fg' : 'border-transparent'}`}
               >
-                <Text allowFontScaling={false} className="text-[30px] leading-[40px]">
-                  {option.emoji}
-                </Text>
+                <FluidOrb size={36} color={option.color} />
               </PressableScale>
             </View>
           )
         })}
       </View>
+
+      <View accessibilityRole="radiogroup" accessibilityLabel="Symbol" className="-mx-1 flex-row flex-wrap">
+        {visibleAvatars.map((option, index) => {
+
+          const isSelected = !photo && option.id === avatar
+
+          return (
+
+            <Animated.View
+              key={option.id}
+              entering={index >= COLLAPSED_AVATAR_COUNT ? FadeIn.duration(200) : undefined}
+              style={{ width: `${100 / COLLAPSED_AVATAR_COUNT}%`, padding: 4 }}
+            >
+              <PressableScale
+                selected={isSelected}
+                accessibilityLabel={option.label}
+                onPress={() => onSelectAvatar(option.id)}
+                className={`h-14 items-center justify-center rounded-2xl border-2 ${isSelected ? 'border-fg bg-fg/20' : 'border-transparent bg-fg/10'}`}
+              >
+                <FluidIcon shape={option.shape} size={24} color={fg} />
+              </PressableScale>
+            </Animated.View>
+          )
+        })}
+      </View>
+
+      <Animated.View layout={LinearTransition.duration(220)} style={{ gap: 20 }}>
+
+        <View className="items-center">
+          <PressableScale onPress={() => setIsExpanded(!isExpanded)} className="h-11 flex-row items-center gap-1.5 px-4">
+            <Text className="text-sm font-semibold text-fg">{isExpanded ? 'Pokaż mniej' : 'Pokaż więcej'}</Text>
+            <Ionicons name={isExpanded ? 'chevron-up' : 'chevron-down'} size={16} color={fg} />
+          </PressableScale>
+        </View>
+
+        <View className="flex-row items-center gap-3">
+          <View className="h-px flex-1 bg-fg/20" />
+          <Text className="text-sm text-fg/70">Albo ustaw własny</Text>
+          <View className="h-px flex-1 bg-fg/20" />
+        </View>
+
+        <View className="flex-row gap-3">
+
+          <View className="flex-1">
+            <PressableScale
+              disabled={photoStatus === 'picking'}
+              onPress={choosePhoto}
+              className={`h-14 flex-row items-center justify-center gap-3 rounded-2xl border-2 ${photo ? 'border-fg bg-fg/20' : 'border-transparent bg-fg/10'}`}
+            >
+              {photoStatus === 'picking' ? <ActivityIndicator color={fg} /> : <Ionicons name="image-outline" size={20} color={fg} />}
+              <Text className="text-base font-semibold text-fg">{photo ? 'Zmień zdjęcie' : 'Wybierz z galerii'}</Text>
+            </PressableScale>
+          </View>
+
+          {photo && (
+
+            <PressableScale
+              accessibilityLabel="Usuń zdjęcie"
+              onPress={() => onSelectPhoto(null)}
+              className="h-14 w-14 items-center justify-center rounded-2xl bg-fg/10"
+            >
+              <Ionicons name="trash-outline" size={20} color={fg} />
+            </PressableScale>
+
+          )}
+
+        </View>
+
+        {photoStatus === 'error' && <ErrorMessage>Nie udało się otworzyć galerii. Spróbuj ponownie.</ErrorMessage>}
+
+      </Animated.View>
     </View>
   )
 }

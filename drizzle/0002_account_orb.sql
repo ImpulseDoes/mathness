@@ -1,0 +1,1 @@
+ALTER TABLE `accounts` ADD `orb` text DEFAULT 'blue' NOT NULL;
