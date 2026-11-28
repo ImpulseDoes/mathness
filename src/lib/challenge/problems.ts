@@ -1,13 +1,18 @@
 import type { Strings } from '@/i18n/strings'
 import type { TopicId } from '@/theme/topics'
 import { coef, frac, MINUS, num, paren, point, poly, sub, sup } from './format'
+import type { HintId } from './hints'
 import type { Random } from './random'
 
 type Texts = Strings['problems']
 
+export type Difficulty = keyof Strings['challenges']['difficulty']
+
 export type Problem = {
 
   topic: TopicId
+  difficulty: Difficulty
+  hints: HintId[]
   question: string
   formula?: string
   answers: string[]
@@ -18,6 +23,8 @@ export type Problem = {
 
 type Draft = {
 
+  difficulty: Difficulty
+  hints: HintId[]
   question: string
   formula?: string
   solution: string
@@ -60,6 +67,8 @@ const logarithms: Generator = (random, t) => {
 
   return {
 
+    difficulty: 'medium',
+    hints: ['logarithm', 'logarithmQuotient'],
     question: t.value,
     formula: `${log(divisor * base ** power)} ${MINUS} ${log(divisor)}`,
     solution: `${log(divisor * base ** power)} ${MINUS} ${log(divisor)} = ${log(base ** power)} = ${power}`,
@@ -80,6 +89,8 @@ const powers: Generator = (random, t) => {
 
   return {
 
+    difficulty: 'medium',
+    hints: ['powerRules', 'negativeExponent'],
     question: t.number,
     formula: `${power(first)} · ${power(second)} : ${power(third)}`,
     solution: `${base}${sup(`${first}+(${num(second)})${MINUS}${third}`)} = ${power(exponent)}`,
@@ -98,6 +109,8 @@ const percentChange: Generator = (random, t) => {
 
   return {
 
+    difficulty: 'medium',
+    hints: ['percentMultiplier'],
     question: t.percentChange(up, down),
     solution: `${100 + up}% · ${100 - down}% = ${final}%`,
     ...numeric(final - 100, [up - down, 100 - final], describe),
@@ -116,6 +129,8 @@ const rootsSum: Generator = (random, t) => {
 
   return {
 
+    difficulty: 'medium',
+    hints: ['rootFactor'],
     question: t.value,
     formula,
     solution: `${formula} = ${root(first)} + ${root(second)} = ${root(first + second)}`,
@@ -137,6 +152,8 @@ const squareExpansion: Generator = (random, t) => {
 
   return {
 
+    difficulty: 'easy',
+    hints: ['squareFormulas'],
     question: t.expression,
     formula: `(${poly([a, sign * b])})²`,
     solution: `${squared(term)} ${sign < 0 ? MINUS : '+'} 2 · ${term} · ${b} + ${b}² = ${answer}`,
@@ -157,6 +174,8 @@ const substitution: Generator = (random, t) => {
 
   return {
 
+    difficulty: 'hard',
+    hints: ['squareFormulas', 'rootSquare'],
     question: t.valueAt(`${p} ${sign > 0 ? '+' : MINUS} √${q}`),
     formula,
     solution: `${formula} = (${poly([1, -p])})² ${MINUS} ${p * p} = ${q} ${MINUS} ${p * p} = ${num(q - p * p)}`,
@@ -178,6 +197,8 @@ const quadratic: Generator = (random, t) => {
 
   return {
 
+    difficulty: 'medium',
+    hints: ['discriminant', 'vieta'],
     question: t.equationRoots,
     formula: `${formula} = 0`,
     solution: `${formula} = (${poly([1, -first])})(${poly([1, -second])})`,
@@ -214,6 +235,8 @@ const linearInequality: Generator = (random, t) => {
 
   return {
 
+    difficulty: 'medium',
+    hints: ['inequalitySign', 'intervals'],
     question: t.inequality,
     formula: `${poly([a, b])} ${sign} ${num(a * root + b)}`,
     solution: `${poly([a, 0])} ${sign} ${num(a * root)}   | : ${paren(a)}\nx ${solved} ${num(root)}`,
@@ -255,6 +278,8 @@ const linearSystem: Generator = (random, t) => {
 
   return {
 
+    difficulty: 'hard',
+    hints: ['elimination', 'substitutionMethod'],
     question: t.system,
     formula: `${linearXY(a1, b1)} = ${num(c1)}\n${linearXY(a2, b2)} = ${num(c2)}`,
     solution: `${t.check}\n${substituted(a1, x, b1, y)} = ${num(c1)}\n${substituted(a2, x, b2, y)} = ${num(c2)}`,
@@ -278,6 +303,8 @@ const parabolaVertex: Generator = (random, t) => {
 
   return {
 
+    difficulty: 'medium',
+    hints: ['vertex'],
     question: t.vertex,
     formula: `y = ${poly([a, b, a * p * p + q])}`,
     solution: `p = ${num(-b)} : ${paren(2 * a)} = ${num(p)}\nq = f(${num(p)}) = ${num(q)}`,
@@ -300,6 +327,8 @@ const lineThroughPoints: Generator = (random, t) => {
 
   return {
 
+    difficulty: 'medium',
+    hints: ['linearFunction', 'slopeFromPoints'],
     question: t.lineThrough(point(x1, y1), point(x2, y2)),
     solution: `a = (${num(y2)} ${MINUS} ${paren(y1)}) : (${num(x2)} ${MINUS} ${paren(x1)}) = ${num(a)}\nb = ${num(y1)} ${MINUS} ${paren(a)} · ${paren(x1)} = ${num(b)}`,
     answer: line(a, b),
@@ -322,6 +351,8 @@ const arithmeticSequence: Generator = (random, t) => {
 
   return {
 
+    difficulty: 'hard',
+    hints: ['arithmeticTerm', 'arithmeticDifference'],
     question: t.arithmetic(label(n)),
     formula: `${label(i)} = ${num(term(i))}, ${label(j)} = ${num(term(j))}`,
     solution: [
@@ -346,6 +377,8 @@ const geometricSequence: Generator = (random, t) => {
 
   return {
 
+    difficulty: 'easy',
+    hints: ['geometricTerm', 'powerSign'],
     question: t.geometric(`a${sub(n)}`),
     formula: `a₁ = ${first}, q = ${num(ratio)}`,
     solution: `a${sub(n)} = a₁ · q${sup(n - 1)} = ${first} · ${paren(ratio)}${sup(n - 1)} = ${num(term)}`,
@@ -366,6 +399,8 @@ const trigRatio: Generator = (random, t) => {
   return asksCosine
     ? {
 
+      difficulty: 'medium',
+      hints: ['pythagoreanIdentity'],
       question: t.trigRatio('cos α'),
       formula: `sin α = ${a}/${c}`,
       solution: cosine,
@@ -376,6 +411,8 @@ const trigRatio: Generator = (random, t) => {
     }
     : {
 
+      difficulty: 'hard',
+      hints: ['pythagoreanIdentity', 'tangent'],
       question: t.trigRatio(`${t.tan} α`),
       formula: `sin α = ${a}/${c}`,
       solution: `${cosine}\n${t.tan} α = sin α : cos α = ${a}/${b}`,
@@ -401,7 +438,7 @@ const trigValue: Generator = (random, t) => {
 
   ])
 
-  return { question: t.value, ...entry, fallback: (offset) => String(offset + 2) }
+  return { difficulty: 'easy', hints: ['trigValues'], question: t.value, ...entry, fallback: (offset) => String(offset + 2) }
 
 }
 
@@ -411,6 +448,8 @@ const inscribedAngle: Generator = (random, t) => {
 
   return {
 
+    difficulty: 'easy',
+    hints: ['inscribedAngle'],
     question: t.inscribed(central),
     solution: `${central}° : 2 = ${central / 2}°`,
     ...numeric(central / 2, [central, 180 - central / 2, 180 - central], degrees),
@@ -426,6 +465,8 @@ const isoscelesTriangle: Generator = (random, t) => {
 
   return {
 
+    difficulty: 'easy',
+    hints: ['triangleAngles', 'isoscelesAngles'],
     question: t.isosceles(apex),
     solution: `(180° ${MINUS} ${apex}°) : 2 = ${base}°`,
     ...numeric(base, [180 - apex, apex / 2, base + 10], degrees),
@@ -442,6 +483,8 @@ const pythagoras: Generator = (random, t) => {
 
     return {
 
+      difficulty: 'easy',
+      hints: ['pythagoras'],
       question: t.hypotenuse(a, b),
       solution: `c² = ${a}² + ${b}² = ${a * a + b * b}\nc = ${c}`,
       ...numeric(c, [a + b, c + 2, c - 2]),
@@ -452,6 +495,8 @@ const pythagoras: Generator = (random, t) => {
 
   return {
 
+    difficulty: 'easy',
+    hints: ['pythagoras'],
     question: t.leg(c, a),
     solution: `b² = ${c}² ${MINUS} ${a}² = ${b * b}\nb = ${b}`,
     ...numeric(b, [c - a, b + 2, c + a]),
@@ -468,6 +513,8 @@ const midpoint: Generator = (random, t) => {
 
   return {
 
+    difficulty: 'easy',
+    hints: ['midpoint'],
     question: t.midpoint,
     formula: `A = ${point(x1, y1)}, B = ${point(x2, y2)}`,
     solution: `S = ((${num(x1)} + ${paren(x2)}) : 2, (${num(y1)} + ${paren(y2)}) : 2) = ${point(x, y)}`,
@@ -488,6 +535,8 @@ const segmentLength: Generator = (random, t) => {
 
   return {
 
+    difficulty: 'medium',
+    hints: ['distance', 'pythagoras'],
     question: t.distance,
     formula: `A = ${point(x1, y1)}, B = ${point(x2, y2)}`,
     solution: `|AB| = √(${paren(dx)}² + ${paren(dy)}²) = √${c * c} = ${c}`,
@@ -505,6 +554,8 @@ const slope: Generator = (random, t) => {
 
   return {
 
+    difficulty: isPerpendicular ? 'medium' : 'easy',
+    hints: [isPerpendicular ? 'perpendicularLines' : 'parallelLines', 'linearFunction'],
     question: isPerpendicular ? t.perpendicular : t.parallel,
     formula: `y = ${poly([a, b])}`,
     solution: isPerpendicular ? `${num(a)} · a = ${MINUS}1  ⇒  a = ${frac(-1, a)}` : `a = ${num(a)}`,
@@ -524,6 +575,8 @@ const cubeDiagonal: Generator = (random, t) => {
 
   return {
 
+    difficulty: isSpace ? 'medium' : 'easy',
+    hints: [isSpace ? 'cubeDiagonal' : 'squareDiagonal', 'pythagoras'],
     question: isSpace ? t.cubeDiagonal(edge) : t.faceDiagonal(edge),
     solution: `d = a${root} = ${coef(edge, root)}`,
     answer: coef(edge, root),
@@ -545,6 +598,8 @@ const solidVolume: Generator = (random, t) => {
 
     return {
 
+      difficulty: 'easy',
+      hints: ['cylinderVolume', 'circleArea'],
       question: t.cylinder(radius, height),
       solution: `V = πr²h = π · ${radius * radius} · ${height} = ${volume}π`,
       ...numeric(volume, [2 * radius * height, radius * height, 2 * volume], (value) => coef(value, 'π')),
@@ -558,6 +613,8 @@ const solidVolume: Generator = (random, t) => {
 
   return {
 
+    difficulty: 'medium',
+    hints: ['coneVolume', 'circleArea'],
     question: t.cone(radius, height),
     solution: `V = ⅓πr²h = ⅓ · π · ${radius * radius} · ${height} = ${volume}π`,
     ...numeric(volume, [3 * volume, radius * height, 2 * volume], (value) => coef(value, 'π')),
@@ -575,6 +632,8 @@ const threeDigitNumbers: Generator = (random, t) => {
 
   return {
 
+    difficulty: repeats ? 'easy' : 'medium',
+    hints: repeats ? ['productRule'] : ['productRule', 'noRepeats'],
     question: t.digits(digits, repeats),
     solution: repeats ? `${size} · ${size} · ${size} = ${size ** 3}` : `${size} · ${size - 1} · ${size - 2} = ${distinct}`,
     ...numeric(repeats ? size ** 3 : distinct, repeats ? [distinct, 3 * size, size * size] : [size ** 3, distinct / 6, 3 * size]),
@@ -590,6 +649,8 @@ const handshakes: Generator = (random, t) => {
 
   return {
 
+    difficulty: 'medium',
+    hints: ['pairs'],
     question: t.handshakes(people),
     solution: `${people} · ${people - 1} : 2 = ${count}`,
     ...numeric(count, [people * (people - 1), people * people, (people * (people + 1)) / 2]),
@@ -606,6 +667,8 @@ const diceSum: Generator = (random, t) => {
 
   return {
 
+    difficulty: 'medium',
+    hints: ['probability', 'productRule'],
     question: t.dice(sum),
     solution: `|Ω| = 36, |A| = ${count}\nP(A) = ${count}/36${probability === `${count}/36` ? '' : ` = ${probability}`}`,
     answer: probability,
@@ -624,6 +687,8 @@ const urn: Generator = (random, t) => {
 
   return {
 
+    difficulty: 'easy',
+    hints: ['probability'],
     question: t.urn(white, black, red),
     solution: `P(A) = ${white}/${total}${probability === `${white}/${total}` ? '' : ` = ${probability}`}`,
     answer: probability,
@@ -650,6 +715,8 @@ const statistics: Generator = (random, t) => {
 
   return {
 
+    difficulty: 'easy',
+    hints: [asksMean ? 'mean' : 'median'],
     question: asksMean ? t.mean : t.median,
     formula: values.join(', '),
     solution: asksMean ? `(${values.join(' + ')}) : ${size} = ${total} : ${size} = ${mean}` : `${t.sorted(sorted.join(', '))}\n${t.medianIs(median)}`,

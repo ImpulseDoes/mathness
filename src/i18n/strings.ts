@@ -1,3 +1,5 @@
+import { hints } from './hints'
+
 function polishPlural(count: number, one: string, few: string, many: string) {
 
   const lastDigit = count % 10
@@ -103,6 +105,33 @@ const pl = {
     solution: 'Rozwiązanie',
     saveError: 'Nie udało się zapisać odpowiedzi. Spróbuj ponownie.',
     results: { perfect: 'Komplet!', good: 'Dobra robota!', weak: 'Zrobione!' },
+    difficulty: { easy: 'Łatwe', medium: 'Średnie', hard: 'Trudne' },
+    hints: 'Wskazówki',
+    showHints: 'Pokaż wskazówki',
+    openScratchpad: 'Otwórz brudnopis',
+
+  },
+
+  hints: hints.pl,
+
+  scratchpad: {
+
+    task: 'Polecenie',
+    close: 'Zamknij brudnopis',
+    placeholder: 'Zacznij liczyć',
+    empty: 'Brudnopis, pusty',
+    content: (text: string) => `Brudnopis: ${text}`,
+    insertResult: (result: string) => `Wstaw wynik: ${result}`,
+    decimal: ',',
+    left: 'Kursor w lewo',
+    right: 'Kursor w prawo',
+    undo: 'Cofnij',
+    clear: 'Wyczyść brudnopis',
+    backspace: 'Usuń znak',
+    enter: 'Nowa linia',
+    power: 'Potęga',
+    numbers: 'Cyfry',
+    symbols: 'Symbole',
 
   },
 
@@ -330,6 +359,33 @@ const en: Strings = {
     solution: 'Solution',
     saveError: "We couldn't save your answer. Try again.",
     results: { perfect: 'Full marks!', good: 'Nice work!', weak: 'All done!' },
+    difficulty: { easy: 'Easy', medium: 'Medium', hard: 'Hard' },
+    hints: 'Hints',
+    showHints: 'Show hints',
+    openScratchpad: 'Open scratchpad',
+
+  },
+
+  hints: hints.en,
+
+  scratchpad: {
+
+    task: 'Task',
+    close: 'Close scratchpad',
+    placeholder: 'Start working it out',
+    empty: 'Scratchpad, empty',
+    content: (text) => `Scratchpad: ${text}`,
+    insertResult: (result) => `Insert result: ${result}`,
+    decimal: '.',
+    left: 'Move cursor left',
+    right: 'Move cursor right',
+    undo: 'Undo',
+    clear: 'Clear scratchpad',
+    backspace: 'Delete character',
+    enter: 'New line',
+    power: 'Power',
+    numbers: 'Numbers',
+    symbols: 'Symbols',
 
   },
 

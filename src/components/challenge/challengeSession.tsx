@@ -3,7 +3,7 @@ import { useRef, useState } from 'react'
 import { ScrollView, Text, View, type ScrollViewInstance } from 'react-native'
 import Animated, { FadeInRight, ZoomIn } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { Icon } from '@/components/icon'
+import { IconButton } from '@/components/iconButton'
 import { ErrorMessage } from '@/components/onboarding/steps'
 import { PressableScale } from '@/components/pressableScale'
 import { saveChallengeAnswer } from '@/db/challenges'
@@ -12,9 +12,10 @@ import { useChallenge } from '@/hooks/useChallenge'
 import { useStrings } from '@/i18n/useStrings'
 import { resultHaptic } from '@/lib/haptics'
 import { enterFromBelow } from '@/lib/motion'
-import { useAppTheme } from '@/theme/appTheme'
 import { ChallengeProgress } from './challengeProgress'
+import { HintSheet } from './hintSheet'
 import { ProblemView } from './problemView'
+import { TaskToolbar } from './taskToolbar'
 
 const GOOD_SCORE = 0.6
 
@@ -39,7 +40,6 @@ export function ChallengeSession({ accountId, date, initialSlot }: ChallengeSess
   const db = useDatabase()
   const insets = useSafeAreaInsets()
   const scrollView = useRef<ScrollViewInstance>(null)
-  const { fg } = useAppTheme()
   const { problems, answers, isLoading } = useChallenge(date)
   const [slot, setSlot] = useState(initialSlot)
   const [selected, setSelected] = useState<number | null>(null)
@@ -48,6 +48,7 @@ export function ChallengeSession({ accountId, date, initialSlot }: ChallengeSess
   const [hasAnswered, setHasAnswered] = useState(false)
   const [hasError, setHasError] = useState(false)
   const [showsSummary, setShowsSummary] = useState(false)
+  const [showsHints, setShowsHints] = useState(false)
 
   if (isLoading) return null
 
@@ -108,79 +109,94 @@ export function ChallengeSession({ accountId, date, initialSlot }: ChallengeSess
 
   return (
 
-    <View className="flex-1" style={{ paddingTop: insets.top + 16, paddingBottom: insets.bottom + 24 }}>
+    <View className="flex-1">
+      <View
+        className="flex-1"
+        importantForAccessibility={showsHints ? 'no-hide-descendants' : 'auto'}
+        style={{ paddingTop: insets.top + 16, paddingBottom: insets.bottom + 24 }}
+      >
 
-      <View className="h-12 flex-row items-center gap-4 px-7">
+        <View className="h-12 flex-row items-center gap-4 px-5">
 
-        <PressableScale
-          accessibilityLabel={common.close}
-          onPress={close}
-          className="h-12 w-12 items-center justify-center rounded-full border border-fg/15 bg-fg/10"
-        >
-          <Icon name="close" size={22} color={fg} />
-        </PressableScale>
+          <IconButton icon="close" label={common.close} onPress={close} />
 
-        <View className="flex-1">
-          <ChallengeProgress
-            results={results}
-            current={showsSummary ? undefined : slot}
-            label={showsSummary ? t.score(correctCount, problems.length) : t.task(slot + 1, problems.length)}
-          />
-        </View>
-
-      </View>
-
-      {showsSummary ? (
-
-        <View className="flex-1 items-center justify-center gap-4 px-7">
-
-          <Animated.View entering={ZoomIn.duration(320)}>
-            <Text accessibilityLabel={t.score(correctCount, problems.length)} className="text-[96px] font-bold leading-[112px] text-fg">
-              {correctCount}<Text className="text-fg/50">/{problems.length}</Text>
-            </Text>
-          </Animated.View>
-
-          <Animated.View entering={enterFromBelow(1)}>
-            <Text accessibilityRole="header" className="text-center text-[28px] font-bold leading-10 text-fg">
-              {score === 1 ? t.results.perfect : score >= GOOD_SCORE ? t.results.good : t.results.weak}
-            </Text>
-            <Text className="text-center text-lg text-fg/70">{t.tomorrow}</Text>
-          </Animated.View>
+          <View className="flex-1">
+            <ChallengeProgress
+              results={results}
+              current={showsSummary ? undefined : slot}
+              label={showsSummary ? t.score(correctCount, problems.length) : t.task(slot + 1, problems.length)}
+            />
+          </View>
 
         </View>
 
-      ) : (
+        {!showsSummary && (
 
-        <ScrollView
-          key={slot}
-          ref={scrollView}
-          showsVerticalScrollIndicator={false}
-          contentContainerClassName="grow justify-center px-7 py-6"
-          onContentSizeChange={() => {
+          <View className="px-5 pt-5">
+            <TaskToolbar
+              problem={problem}
+              onOpenScratchpad={() => router.push({ pathname: '/scratchpad', params: { date, slot } })}
+              onOpenHints={() => setShowsHints(true)}
+            />
+          </View>
 
-            if (isChecked) scrollView.current?.scrollToEnd()
+        )}
 
-          }}
-        >
-          <Animated.View entering={hasMoved ? FadeInRight.duration(280) : enterFromBelow(0)}>
-            <ProblemView problem={problem} selected={answer} isRevealed={isRevealed} onSelect={setSelected} />
-          </Animated.View>
-        </ScrollView>
+        {showsSummary ? (
 
-      )}
+          <View className="flex-1 items-center justify-center gap-4 px-7">
 
-      <View className="gap-3 px-7 pt-3">
+            <Animated.View entering={ZoomIn.duration(320)}>
+              <Text accessibilityLabel={t.score(correctCount, problems.length)} className="text-[96px] font-bold leading-[112px] text-fg">
+                {correctCount}<Text className="text-fg/50">/{problems.length}</Text>
+              </Text>
+            </Animated.View>
 
-        {hasError && <ErrorMessage>{t.saveError}</ErrorMessage>}
+            <Animated.View entering={enterFromBelow(1)}>
+              <Text accessibilityRole="header" className="text-center text-[28px] font-bold leading-10 text-fg">
+                {score === 1 ? t.results.perfect : score >= GOOD_SCORE ? t.results.good : t.results.weak}
+              </Text>
+              <Text className="text-center text-lg text-fg/70">{t.tomorrow}</Text>
+            </Animated.View>
 
-        <PressableScale
-          disabled={!canPress}
-          onPress={isRevealed ? advance : check}
-          className={`h-16 items-center justify-center rounded-3xl ${canPress ? 'bg-fg' : 'bg-fg/20'}`}
-        >
-          <Text className={`text-lg font-semibold ${canPress ? 'text-bg' : 'text-fg/60'}`}>{isRevealed ? advanceLabel : t.check}</Text>
-        </PressableScale>
+          </View>
+
+        ) : (
+
+          <ScrollView
+            key={slot}
+            ref={scrollView}
+            showsVerticalScrollIndicator={false}
+            contentContainerClassName="grow px-5 pb-3 pt-6"
+            onContentSizeChange={() => {
+
+              if (isChecked) scrollView.current?.scrollToEnd()
+
+            }}
+          >
+            <Animated.View entering={hasMoved ? FadeInRight.duration(280) : enterFromBelow(0)} style={{ flexGrow: 1 }}>
+              <ProblemView problem={problem} selected={answer} isRevealed={isRevealed} onSelect={setSelected} />
+            </Animated.View>
+          </ScrollView>
+
+        )}
+
+        <View className="gap-3 px-5 pt-3">
+
+          {hasError && <ErrorMessage>{t.saveError}</ErrorMessage>}
+
+          <PressableScale
+            disabled={!canPress}
+            onPress={isRevealed ? advance : check}
+            className={`h-16 items-center justify-center rounded-3xl ${canPress ? 'bg-fg' : 'bg-fg/20'}`}
+          >
+            <Text className={`text-lg font-semibold ${canPress ? 'text-bg' : 'text-fg/60'}`}>{isRevealed ? advanceLabel : t.check}</Text>
+          </PressableScale>
+        </View>
       </View>
+
+      {showsHints && <HintSheet hints={problem.hints} onClose={() => setShowsHints(false)} />}
+
     </View>
   )
 }

@@ -1,0 +1,52 @@
+import type { Strings } from '@/i18n/strings'
+import type { TopicId } from '@/theme/topics'
+
+export type HintId = keyof Strings['hints']
+
+export const hintTopics: Record<HintId, TopicId> = {
+
+  logarithm: 'numbers',
+  logarithmQuotient: 'numbers',
+  powerRules: 'numbers',
+  negativeExponent: 'numbers',
+  powerSign: 'numbers',
+  percentMultiplier: 'numbers',
+  rootFactor: 'numbers',
+  rootSquare: 'numbers',
+  intervals: 'numbers',
+  squareFormulas: 'algebra',
+  discriminant: 'equations',
+  vieta: 'equations',
+  inequalitySign: 'equations',
+  elimination: 'systems',
+  substitutionMethod: 'systems',
+  linearFunction: 'functions',
+  vertex: 'functions',
+  arithmeticTerm: 'sequences',
+  arithmeticDifference: 'sequences',
+  geometricTerm: 'sequences',
+  pythagoreanIdentity: 'trigonometry',
+  tangent: 'trigonometry',
+  trigValues: 'trigonometry',
+  inscribedAngle: 'planimetry',
+  triangleAngles: 'planimetry',
+  isoscelesAngles: 'planimetry',
+  pythagoras: 'planimetry',
+  circleArea: 'planimetry',
+  squareDiagonal: 'planimetry',
+  slopeFromPoints: 'analytic',
+  midpoint: 'analytic',
+  distance: 'analytic',
+  perpendicularLines: 'analytic',
+  parallelLines: 'analytic',
+  cubeDiagonal: 'stereometry',
+  cylinderVolume: 'stereometry',
+  coneVolume: 'stereometry',
+  productRule: 'combinatorics',
+  noRepeats: 'combinatorics',
+  pairs: 'combinatorics',
+  probability: 'probability',
+  mean: 'probability',
+  median: 'probability',
+
+}

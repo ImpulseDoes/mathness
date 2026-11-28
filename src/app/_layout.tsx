@@ -20,6 +20,7 @@ function Navigator() {
       <Stack.Screen name="onboarding" options={{ animation: 'fade' }} />
       <Stack.Screen name="accounts" options={{ presentation: 'modal' }} />
       <Stack.Screen name="challenge" options={{ animation: 'slide_from_bottom' }} />
+      <Stack.Screen name="scratchpad" options={{ animation: 'slide_from_bottom' }} />
     </Stack>
 
   )

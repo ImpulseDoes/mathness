@@ -4,7 +4,6 @@ import { useStrings } from '@/i18n/useStrings'
 import type { Problem } from '@/lib/challenge/problems'
 import { enterFromBelow } from '@/lib/motion'
 import { AnswerOption } from './answerOption'
-import { TopicBadge } from './topicBadge'
 
 type ProblemViewProps = {
 
@@ -21,22 +20,21 @@ export function ProblemView({ problem, selected, isRevealed, onSelect }: Problem
 
   return (
 
-    <View className="gap-6">
+    <View className="grow justify-between gap-6">
 
-      <View className="flex-row items-center gap-3">
-        <TopicBadge topic={problem.topic} size={32} />
-        <Text className="flex-1 text-base font-semibold text-fg/70">{t.topics[problem.topic]}</Text>
+      <View className="gap-5">
+
+        <Text accessibilityRole="header" className="text-2xl font-bold leading-9 text-fg">{problem.question}</Text>
+
+        {problem.formula && (
+
+          <View className="rounded-3xl border border-fg/10 bg-fg/10 px-5 py-6">
+            <Text className="text-center text-2xl font-semibold leading-10 text-fg">{problem.formula}</Text>
+          </View>
+
+        )}
+
       </View>
-
-      <Text accessibilityRole="header" className="text-[22px] font-bold leading-8 text-fg">{problem.question}</Text>
-
-      {problem.formula && (
-
-        <View className="rounded-3xl border border-fg/10 bg-fg/10 px-5 py-6">
-          <Text className="text-center text-2xl font-semibold leading-10 text-fg">{problem.formula}</Text>
-        </View>
-
-      )}
 
       <View className="gap-3">
         {problem.answers.map((answer, index) => (

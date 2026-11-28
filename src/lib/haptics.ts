@@ -1,4 +1,5 @@
 import * as Haptics from 'expo-haptics'
+import { Platform } from 'react-native'
 
 import { useSettingsStore } from '@/stores/settingsStore'
 
@@ -7,6 +8,15 @@ export function tapHaptic() {
   if (!useSettingsStore.getState().hapticsEnabled) return
 
   Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
+
+}
+
+export function keyHaptic() {
+
+  if (!useSettingsStore.getState().hapticsEnabled) return
+
+  if (Platform.OS === 'android') Haptics.performAndroidHapticsAsync(Haptics.AndroidHaptics.Keyboard_Tap)
+  else Haptics.selectionAsync()
 
 }
 
