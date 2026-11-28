@@ -26,6 +26,8 @@ Mathness turns maths practice into a light, focused daily habit. Instead of endl
 
 Fluid Orb by [Rare UI](https://rareui.com), Copyright (c) 2026 Swami Malode.
 
+Icons adapted from [Hugeicons](https://hugeicons.com) free icons (MIT).
+
 ## License
 
 [MIT](LICENSE)

@@ -11,12 +11,13 @@ type PressableScaleProps = {
   className?: string
   disabled?: boolean
   selected?: boolean
+  role?: 'button' | 'tab'
   accessibilityLabel?: string
   onPress?: () => void
 
 }
 
-export function PressableScale({ children, className, disabled, selected, accessibilityLabel, onPress }: PressableScaleProps) {
+export function PressableScale({ children, className, disabled, selected, role = 'button', accessibilityLabel, onPress }: PressableScaleProps) {
 
   const scale = useSharedValue(1)
   const animatedStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }))
@@ -26,7 +27,7 @@ export function PressableScale({ children, className, disabled, selected, access
     <AnimatedPressable
       disabled={disabled}
       style={animatedStyle}
-      accessibilityRole="button"
+      accessibilityRole={role}
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ disabled, selected }}
       onPressIn={() => scale.set(withTiming(0.96, { duration: 100 }))}
@@ -42,5 +43,4 @@ export function PressableScale({ children, className, disabled, selected, access
     </AnimatedPressable>
 
   )
-
 }

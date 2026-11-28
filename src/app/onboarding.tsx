@@ -1,4 +1,3 @@
-import Ionicons from '@expo/vector-icons/Ionicons'
 import { router, useCanGoBack } from 'expo-router'
 import { useEffect, useState } from 'react'
 import { ActivityIndicator, BackHandler, Keyboard, KeyboardAvoidingView, ScrollView, Text, View } from 'react-native'
@@ -8,6 +7,7 @@ import { GrainyGradient } from '@/components/grainyGradient'
 import { LanguageStep } from '@/components/onboarding/languageStep'
 import { AvatarStep, ErrorMessage, NameStep, SettingsStep } from '@/components/onboarding/steps'
 import { ThemeStep } from '@/components/onboarding/themeStep'
+import { Icon } from '@/components/icon'
 import { PressableScale } from '@/components/pressableScale'
 import { accounts } from '@/db/schema'
 import { useDatabase } from '@/db/useDatabase'
@@ -134,7 +134,7 @@ export default function OnboardingScreen() {
                   onPress={goBack}
                   className="h-12 w-12 items-center justify-center rounded-full border border-fg/15 bg-fg/10"
                 >
-                  <Ionicons name={step === 0 ? 'close' : 'arrow-back'} size={22} color={fg} />
+                  <Icon name={step === 0 ? 'close' : 'arrowLeft'} size={22} color={fg} />
                 </PressableScale>
 
               )}

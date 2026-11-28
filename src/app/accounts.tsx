@@ -1,4 +1,3 @@
-import Ionicons from '@expo/vector-icons/Ionicons'
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite'
 import { router } from 'expo-router'
 import { Platform, ScrollView, Text, View } from 'react-native'
@@ -6,6 +5,7 @@ import Animated from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Avatar } from '@/components/avatar'
 import { GrainyGradient } from '@/components/grainyGradient'
+import { Icon } from '@/components/icon'
 import { PressableScale } from '@/components/pressableScale'
 import { accounts } from '@/db/schema'
 import { useDatabase } from '@/db/useDatabase'
@@ -48,7 +48,7 @@ export default function AccountsScreen() {
             onPress={() => router.back()}
             className="h-12 w-12 items-center justify-center rounded-full border border-fg/15 bg-fg/10"
           >
-            <Ionicons name="close" size={22} color={fg} />
+            <Icon name="close" size={22} color={fg} />
           </PressableScale>
 
         </View>
@@ -70,7 +70,7 @@ export default function AccountsScreen() {
                 >
                   <Avatar avatar={account.avatar} orb={account.orb} photo={account.photo} />
                   <Text className="flex-1 text-lg font-semibold text-fg">{account.name}</Text>
-                  {isActive && <Ionicons name="checkmark-circle" size={26} color={fg} />}
+                  {isActive && <Icon name="check" size={26} color={fg} />}
                 </PressableScale>
               </Animated.View>
 
@@ -83,7 +83,7 @@ export default function AccountsScreen() {
               onPress={() => router.push('/onboarding')}
               className="flex-row items-center justify-center gap-2 rounded-3xl border border-dashed border-fg/25 p-5"
             >
-              <Ionicons name="add" size={22} color={fg} />
+              <Icon name="add" size={22} color={fg} />
               <Text className="text-lg font-semibold text-fg">{t.accounts.add}</Text>
             </PressableScale>
           </Animated.View>

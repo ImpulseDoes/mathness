@@ -8,8 +8,12 @@ const pl = {
 
   },
 
-  home: {
+  tabs: {
 
+    home: 'Start',
+    topics: 'Tematy',
+    progress: 'Postępy',
+    settings: 'Ustawienia',
     switchAccount: (name: string) => `Konto ${name}, zmień konto`,
 
   },
@@ -111,8 +115,12 @@ const en: Strings = {
 
   },
 
-  home: {
+  tabs: {
 
+    home: 'Home',
+    topics: 'Topics',
+    progress: 'Progress',
+    settings: 'Settings',
     switchAccount: (name) => `Account ${name}, switch account`,
 
   },

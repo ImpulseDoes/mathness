@@ -1,7 +1,7 @@
-import Ionicons from '@expo/vector-icons/Ionicons'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import Animated, { Easing, FadeIn, LinearTransition } from 'react-native-reanimated'
 import { FluidOrb } from '@/components/fluidOrb/fluidOrb'
+import { Icon } from '@/components/icon'
 import { PressableScale } from '@/components/pressableScale'
 import { useStrings } from '@/i18n/useStrings'
 import { tapHaptic } from '@/lib/haptics'
@@ -63,7 +63,9 @@ function PaletteStrips() {
               {isSelected && (
 
                 <Animated.View entering={FadeIn.delay(140).duration(180)} style={styles.stripLabel}>
-                  <Ionicons name="checkmark-circle" size={22} color="white" style={styles.stripCheck} />
+                  <View style={styles.stripCheck}>
+                    <Icon name="check" size={22} color="white" />
+                  </View>
                   <Text numberOfLines={1} className="text-base font-semibold text-white">
                     {t.palettes[palette.id]}
                   </Text>

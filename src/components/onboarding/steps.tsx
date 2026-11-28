@@ -1,11 +1,11 @@
-import Ionicons from '@expo/vector-icons/Ionicons'
-import type { ComponentProps, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { useState } from 'react'
 import { ActivityIndicator, Text, TextInput, View } from 'react-native'
 import Animated, { FadeIn, LinearTransition } from 'react-native-reanimated'
 import { Avatar } from '@/components/avatar'
 import { FluidIcon } from '@/components/fluidIcon'
 import { FluidOrb } from '@/components/fluidOrb/fluidOrb'
+import { Icon, type IconName } from '@/components/icon'
 import { PressableScale } from '@/components/pressableScale'
 import { Toggle } from '@/components/toggle'
 import { useStrings } from '@/i18n/useStrings'
@@ -15,8 +15,6 @@ import { useSettingsStore } from '@/stores/settingsStore'
 import { useAppTheme } from '@/theme/appTheme'
 import { avatars, type AvatarOption } from '@/theme/avatars'
 import { orbs, type Orb } from '@/theme/orbs'
-
-type IconName = ComponentProps<typeof Ionicons>['name']
 
 const COLLAPSED_AVATAR_COUNT = 6
 
@@ -37,7 +35,7 @@ export function ErrorMessage({ children }: { children: ReactNode }) {
   return (
 
     <View accessibilityLiveRegion="polite" className="flex-row items-center gap-2 px-2">
-      <Ionicons name="alert-circle" size={18} color={isDark ? '#fca5a5' : '#b91c1c'} />
+      <Icon name="alert" size={18} color={isDark ? '#fca5a5' : '#b91c1c'} />
       <Text className="flex-1 text-sm text-red-700 dark:text-red-300">{children}</Text>
     </View>
   )
@@ -183,7 +181,7 @@ export function AvatarStep({ name, avatar, orb, photo, onSelectAvatar, onSelectO
         <View className="items-center">
           <PressableScale onPress={() => setIsExpanded(!isExpanded)} className="h-11 flex-row items-center gap-1.5 px-4">
             <Text className="text-sm font-semibold text-fg">{isExpanded ? t.showLess : t.showMore}</Text>
-            <Ionicons name={isExpanded ? 'chevron-up' : 'chevron-down'} size={16} color={fg} />
+            <Icon name={isExpanded ? 'chevronUp' : 'chevronDown'} size={16} color={fg} />
           </PressableScale>
         </View>
 
@@ -201,7 +199,7 @@ export function AvatarStep({ name, avatar, orb, photo, onSelectAvatar, onSelectO
               onPress={choosePhoto}
               className={`h-14 flex-row items-center justify-center gap-3 rounded-2xl border-2 ${photo ? 'border-fg bg-fg/20' : 'border-transparent bg-fg/10'}`}
             >
-              {photoStatus === 'picking' ? <ActivityIndicator color={fg} /> : <Ionicons name="image-outline" size={20} color={fg} />}
+              {photoStatus === 'picking' ? <ActivityIndicator color={fg} /> : <Icon name="image" size={20} color={fg} />}
               <Text className="text-base font-semibold text-fg">{photo ? t.changePhoto : t.pickPhoto}</Text>
             </PressableScale>
           </View>
@@ -213,7 +211,7 @@ export function AvatarStep({ name, avatar, orb, photo, onSelectAvatar, onSelectO
               onPress={() => onSelectPhoto(null)}
               className="h-14 w-14 items-center justify-center rounded-2xl bg-fg/10"
             >
-              <Ionicons name="trash-outline" size={20} color={fg} />
+              <Icon name="trash" size={20} color={fg} />
             </PressableScale>
 
           )}
@@ -247,7 +245,7 @@ function SettingRow({ icon, label, hint, value, disabled, onChange }: SettingRow
     <View className="flex-row items-center gap-4 rounded-3xl bg-fg/10 p-4">
 
       <View className="h-12 w-12 items-center justify-center rounded-full bg-fg/10">
-        <Ionicons name={icon} size={24} color={fg} />
+        <Icon name={icon} size={24} color={fg} />
       </View>
 
       <View className="flex-1">
@@ -298,7 +296,7 @@ export function SettingsStep() {
       <View className="gap-3">
 
         <SettingRow
-          icon="pulse-outline"
+          icon="vibrate"
           label={t.haptics}
           hint={t.hapticsHint}
           value={hapticsEnabled}
@@ -306,7 +304,7 @@ export function SettingsStep() {
         />
 
         <SettingRow
-          icon="notifications-outline"
+          icon="bell"
           label={t.reminders}
           hint={t.remindersHint(DAILY_REMINDER_HOUR)}
           value={remindersEnabled}
