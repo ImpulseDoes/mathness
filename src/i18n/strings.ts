@@ -8,6 +8,13 @@ const pl = {
 
   },
 
+  home: {
+
+    notifications: 'Powiadomienia',
+    unreadNotifications: 'Powiadomienia, są nowe',
+
+  },
+
   tabs: {
 
     home: 'Start',
@@ -112,6 +119,13 @@ const en: Strings = {
     loading: 'Loading',
     close: 'Close',
     back: 'Back',
+
+  },
+
+  home: {
+
+    notifications: 'Notifications',
+    unreadNotifications: 'Notifications, new ones waiting',
 
   },
 
