@@ -5,7 +5,7 @@ import { Easing, interpolateColor, useDerivedValue, useSharedValue, withTiming }
 import { useAppTheme } from '@/theme/appTheme'
 import type { Palette } from '@/theme/palettes'
 
-const grainMatrix = (contrast: number, offset: number, alpha: number) => [
+export const grainMatrix = (contrast: number, offset: number, alpha: number) => [
 
   contrast * 0.33, contrast * 0.33, contrast * 0.33, 0, offset,
   contrast * 0.33, contrast * 0.33, contrast * 0.33, 0, offset,
@@ -16,7 +16,7 @@ const grainMatrix = (contrast: number, offset: number, alpha: number) => [
 
 const SOFT_GRAIN = grainMatrix(2.4, -0.7, 1)
 const SPECKLE_GRAIN = grainMatrix(2.2, -0.6, 0.06)
-const GRAIN_FREQUENCY = 0.5 * PixelRatio.get()
+export const GRAIN_FREQUENCY = 0.5 * PixelRatio.get()
 
 function gradientColors(palette: Palette, isDark: boolean) {
 
@@ -75,5 +75,4 @@ export function GrainyGradient() {
       )}
     </View>
   )
-
 }

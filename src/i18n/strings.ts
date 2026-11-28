@@ -57,6 +57,13 @@ const pl = {
 
   },
 
+  profileQr: {
+
+    label: (name: string) => `Kod QR profilu ${name}`,
+    title: 'Udostępnij swój profil',
+
+  },
+
   topics: { addition: 'Dodawanie', multiplication: 'Mnożenie', division: 'Dzielenie', percentages: 'Procenty', roots: 'Pierwiastki', geometry: 'Geometria' },
 
   accounts: {
@@ -191,6 +198,13 @@ const en: Strings = {
     inYear: (tasks, year) => `${tasks} in ${year}`,
     onDay: (tasks, day, month) => `${tasks}, ${day} ${month}`,
     topTopics: 'Top topics:',
+
+  },
+
+  profileQr: {
+
+    label: (name) => `QR code for ${name}'s profile`,
+    title: 'Share your profile',
 
   },
 

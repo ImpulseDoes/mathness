@@ -3,7 +3,9 @@ import { Text, View } from 'react-native'
 import { TaskActivity } from '@/components/activity/taskActivity'
 import { MonthCalendar } from '@/components/calendar/monthCalendar'
 import { Icon } from '@/components/icon'
+import { ProfileQr, ProfileQrFade } from '@/components/qrCode/profileQr'
 import { TabScreen } from '@/components/tabScreen'
+import { useActiveAccount } from '@/hooks/useActiveAccount'
 import { useDays } from '@/hooks/useDays'
 import { useTaskCounts } from '@/hooks/useTaskCounts'
 import { useToday } from '@/hooks/useToday'
@@ -18,6 +20,7 @@ export default function CalendarScreen() {
 
   const t = useStrings()
   const { fgMuted } = useAppTheme()
+  const { account } = useActiveAccount()
   const today = useToday()
   const savedDays = useDays()
   const savedTaskCounts = useTaskCounts(today)
@@ -47,14 +50,19 @@ export default function CalendarScreen() {
 
       <View className="-mx-3 gap-6 pt-4">
 
+        <ProfileQrFade bleedX={16} bleedBottom={16} />
+
         <MonthCalendar days={days} today={today} />
 
         <View className="mx-3 h-px bg-fg/15" />
 
         <TaskActivity taskCounts={taskCounts} today={today} />
 
-      </View>
+        <View className="mx-3 h-px bg-fg/15" />
 
+        {account && <ProfileQr accountId={account.id} name={account.name} />}
+
+      </View>
     </TabScreen>
   )
 }
