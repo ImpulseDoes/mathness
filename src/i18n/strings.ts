@@ -1,7 +1,5 @@
 const pl = {
 
-  locale: 'pl-PL',
-
   common: {
 
     loading: 'Ładowanie',
@@ -12,13 +10,6 @@ const pl = {
 
   home: {
 
-    greeting: { day: 'Dzień dobry', evening: 'Dobry wieczór' },
-    timeFor: 'Czas na',
-    training: 'trening z matmy',
-    ready: 'Zaczynamy?',
-    account: 'Konto:',
-    offline: 'offline',
-    since: 'Od:',
     switchAccount: (name: string) => `Konto ${name}, zmień konto`,
 
   },
@@ -112,8 +103,6 @@ export type Strings = typeof pl
 
 const en: Strings = {
 
-  locale: 'en-GB',
-
   common: {
 
     loading: 'Loading',
@@ -124,13 +113,6 @@ const en: Strings = {
 
   home: {
 
-    greeting: { day: 'Hello', evening: 'Good evening' },
-    timeFor: 'Time for',
-    training: 'some maths',
-    ready: 'Ready?',
-    account: 'Account:',
-    offline: 'offline',
-    since: 'Since:',
     switchAccount: (name) => `Account ${name}, switch account`,
 
   },
