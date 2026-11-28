@@ -4,6 +4,7 @@ import { SHEET_DELAYS, liquidSheetPath } from './liquid'
 
 type LiquidSheetsProps = {
 
+  enter: SharedValue<number>
   reveal: SharedValue<number>
   colors: string[]
   width: number
@@ -11,19 +12,19 @@ type LiquidSheetsProps = {
 
 }
 
-export function LiquidSheets({ reveal, colors, width, height }: LiquidSheetsProps) {
+export function LiquidSheets({ enter, reveal, colors, width, height }: LiquidSheetsProps) {
 
   const svg = useRef<SVGSVGElement>(null)
 
   useAnimatedReaction(
 
-    () => reveal.get(),
+    () => [enter.get(), reveal.get()],
 
-    (value) => {
+    ([enterValue, revealValue]) => {
 
       SHEET_DELAYS.forEach((delay, index) => {
 
-        svg.current?.children[index]?.setAttribute('d', liquidSheetPath(value, delay, width, height))
+        svg.current?.children[index]?.setAttribute('d', liquidSheetPath(enterValue, revealValue, delay, width, height))
 
       })
 

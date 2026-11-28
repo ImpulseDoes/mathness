@@ -5,6 +5,7 @@ import { SHEET_DELAYS, liquidSheetPath } from './liquid'
 
 type LiquidSheetsProps = {
 
+  enter: SharedValue<number>
   reveal: SharedValue<number>
   colors: string[]
   width: number
@@ -14,22 +15,22 @@ type LiquidSheetsProps = {
 
 type LiquidSheetProps = Omit<LiquidSheetsProps, 'colors'> & { color: string; delay: number }
 
-function LiquidSheet({ reveal, color, delay, width, height }: LiquidSheetProps) {
+function LiquidSheet({ enter, reveal, color, delay, width, height }: LiquidSheetProps) {
 
-  const path = useDerivedValue(() => liquidSheetPath(reveal.get(), delay, width, height))
+  const path = useDerivedValue(() => liquidSheetPath(enter.get(), reveal.get(), delay, width, height))
 
   return <Path path={path} color={color} />
 
 }
 
-export function LiquidSheets({ reveal, colors, width, height }: LiquidSheetsProps) {
+export function LiquidSheets({ colors, ...sheet }: LiquidSheetsProps) {
 
   return (
 
     <Canvas style={StyleSheet.absoluteFill}>
       {SHEET_DELAYS.map((delay, index) => (
 
-        <LiquidSheet key={delay} reveal={reveal} color={colors[index]} delay={delay} width={width} height={height} />
+        <LiquidSheet key={delay} color={colors[index]} delay={delay} {...sheet} />
 
       ))}
     </Canvas>
