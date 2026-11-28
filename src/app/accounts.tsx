@@ -10,10 +10,12 @@ import { accounts } from '@/db/schema'
 import { useDatabase } from '@/db/useDatabase'
 import { enterFromBelow } from '@/lib/motion'
 import { useSessionStore } from '@/stores/sessionStore'
+import { useAppTheme } from '@/theme/appTheme'
 
 export default function AccountsScreen() {
 
   const db = useDatabase()
+  const { fg } = useAppTheme()
   const { data } = useLiveQuery(db.select().from(accounts).orderBy(accounts.createdAt))
   const activeAccountId = useSessionStore((state) => state.activeAccountId)
   const setActiveAccount = useSessionStore((state) => state.setActiveAccount)
@@ -27,21 +29,21 @@ export default function AccountsScreen() {
 
   return (
 
-    <View className="flex-1 bg-black">
+    <View className="flex-1 bg-bg">
       <GrainyGradient />
       <ScrollView contentContainerClassName="px-6 pb-12 pt-8">
         <View className="flex-row items-start justify-between gap-4">
 
-          <Text accessibilityRole="header" className="flex-1 text-[28px] font-bold leading-9 text-white">
-            Konta <Text className="text-white/50">na tym urządzeniu</Text>
+          <Text accessibilityRole="header" className="flex-1 text-[28px] font-bold leading-9 text-fg">
+            Konta <Text className="text-fg/60">na tym urządzeniu</Text>
           </Text>
 
           <PressableScale
             accessibilityLabel="Zamknij"
             onPress={() => router.back()}
-            className="h-12 w-12 items-center justify-center rounded-full border border-white/15 bg-white/10"
+            className="h-12 w-12 items-center justify-center rounded-full border border-fg/15 bg-fg/10"
           >
-            <Ionicons name="close" size={22} color="white" />
+            <Ionicons name="close" size={22} color={fg} />
           </PressableScale>
 
         </View>
@@ -59,11 +61,11 @@ export default function AccountsScreen() {
                   selected={isActive}
                   accessibilityLabel={isActive ? `${account.name}, aktywne konto` : account.name}
                   onPress={() => selectAccount(account.id)}
-                  className={`flex-row items-center gap-4 rounded-3xl border p-4 ${isActive ? 'border-white/40 bg-white/15' : 'border-white/10 bg-white/10'}`}
+                  className={`flex-row items-center gap-4 rounded-3xl border p-4 ${isActive ? 'border-fg/40 bg-fg/15' : 'border-fg/10 bg-fg/10'}`}
                 >
-                  <Avatar name={account.name} />
-                  <Text className="flex-1 text-lg font-semibold text-white">{account.name}</Text>
-                  {isActive && <Ionicons name="checkmark-circle" size={26} color="white" />}
+                  <Avatar avatar={account.avatar} palette={account.palette} />
+                  <Text className="flex-1 text-lg font-semibold text-fg">{account.name}</Text>
+                  {isActive && <Ionicons name="checkmark-circle" size={26} color={fg} />}
                 </PressableScale>
               </Animated.View>
 
@@ -74,10 +76,10 @@ export default function AccountsScreen() {
           <Animated.View entering={enterFromBelow(data.length)}>
             <PressableScale
               onPress={() => router.push('/onboarding')}
-              className="flex-row items-center justify-center gap-2 rounded-3xl border border-dashed border-white/25 p-5"
+              className="flex-row items-center justify-center gap-2 rounded-3xl border border-dashed border-fg/25 p-5"
             >
-              <Ionicons name="add" size={22} color="white" />
-              <Text className="text-lg font-semibold text-white">Dodaj konto</Text>
+              <Ionicons name="add" size={22} color={fg} />
+              <Text className="text-lg font-semibold text-fg">Dodaj konto</Text>
             </PressableScale>
           </Animated.View>
         </View>

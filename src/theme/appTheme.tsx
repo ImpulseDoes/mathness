@@ -1,0 +1,105 @@
+import { NavigationBar } from 'expo-navigation-bar'
+import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router'
+import { StatusBar } from 'expo-status-bar'
+import { colorScheme as nativewindColorScheme, useColorScheme, vars } from 'nativewind'
+import { createContext, use, useEffect, type ReactNode } from 'react'
+import { Platform, View } from 'react-native'
+import { useActiveAccount } from '@/hooks/useActiveAccount'
+import { useIntroStore } from '@/stores/introStore'
+import { useSettingsStore } from '@/stores/settingsStore'
+import { useThemePreviewStore } from '@/stores/themePreviewStore'
+import { getPalette, type Palette } from './palettes'
+
+const schemes = {
+
+  dark: { fg: [255, 255, 255], bg: [2, 3, 9] },
+  light: { fg: [11, 18, 42], bg: [246, 248, 255] },
+
+}
+
+type AppTheme = {
+
+  palette: Palette
+  isDark: boolean
+  fg: string
+  fgMuted: string
+  bg: string
+
+}
+
+const AppThemeContext = createContext<AppTheme | null>(null)
+
+const isServerRender = Platform.OS === 'web' && typeof window === 'undefined'
+
+if (!isServerRender) nativewindColorScheme.set(useSettingsStore.getState().colorScheme)
+
+function hexToRgb(hex: string) {
+
+  const value = parseInt(hex.slice(1), 16)
+
+  return [(value >> 16) & 255, (value >> 8) & 255, value & 255]
+
+}
+
+export function AppThemeProvider({ children }: { children: ReactNode }) {
+
+  const preference = useSettingsStore((state) => state.colorScheme)
+  const previewPaletteId = useThemePreviewStore((state) => state.paletteId)
+  const { colorScheme } = useColorScheme()
+  const { account } = useActiveAccount()
+  const isIntroCovering = useIntroStore((state) => state.phase === 'loading' || state.phase === 'ready')
+
+  useEffect(() => {
+
+    nativewindColorScheme.set(preference)
+
+  }, [preference])
+
+  const isDark = colorScheme !== 'light'
+  const scheme = isDark ? schemes.dark : schemes.light
+  const palette = getPalette(previewPaletteId ?? account?.palette)
+
+  const theme: AppTheme = {
+
+    palette,
+    isDark,
+    fg: `rgb(${scheme.fg.join(', ')})`,
+    fgMuted: `rgba(${scheme.fg.join(', ')}, 0.45)`,
+    bg: `rgb(${scheme.bg.join(', ')})`,
+
+  }
+
+  const navigationTheme = isDark ? DarkTheme : DefaultTheme
+
+  return (
+
+    <AppThemeContext value={theme}>
+      <View
+        style={[
+
+          { flex: 1, backgroundColor: theme.bg },
+          vars({ '--fg': scheme.fg.join(' '), '--bg': scheme.bg.join(' '), '--accent': hexToRgb(palette.accent).join(' ') }),
+
+        ]}
+      >
+        <ThemeProvider value={{ ...navigationTheme, colors: { ...navigationTheme.colors, background: theme.bg } }}>
+          <StatusBar style={isDark || isIntroCovering ? 'light' : 'dark'} />
+          <NavigationBar hidden style={isDark ? 'light' : 'dark'} />
+          {children}
+        </ThemeProvider>
+      </View>
+    </AppThemeContext>
+
+  )
+
+}
+
+export function useAppTheme() {
+
+  const theme = use(AppThemeContext)
+
+  if (!theme) throw new Error('useAppTheme must be used inside AppThemeProvider')
+
+  return theme
+
+}

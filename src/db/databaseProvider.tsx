@@ -1,8 +1,8 @@
 import { useMigrations } from 'drizzle-orm/expo-sqlite/migrator'
-import * as SplashScreen from 'expo-splash-screen'
 import { SQLiteProvider } from 'expo-sqlite'
 import { useEffect, type ReactNode } from 'react'
 import { Text, View } from 'react-native'
+import { useIntroStore } from '@/stores/introStore'
 import migrations from '../../drizzle/migrations'
 import { useDatabase } from './useDatabase'
 
@@ -25,9 +25,9 @@ function Migrations({ children }: { children: ReactNode }) {
 
   useEffect(() => {
 
-    if (success || error) SplashScreen.hideAsync()
+    if (error) useIntroStore.getState().release()
 
-  }, [success, error])
+  }, [error])
 
   if (error) {
 

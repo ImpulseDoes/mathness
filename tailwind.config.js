@@ -7,7 +7,17 @@ module.exports = {
 
   theme: {
 
-    extend: {},
+    extend: {
+
+      colors: {
+
+        fg: 'rgb(var(--fg) / <alpha-value>)',
+        bg: 'rgb(var(--bg) / <alpha-value>)',
+        accent: 'rgb(var(--accent) / <alpha-value>)',
+
+      },
+
+    },
 
   },
 

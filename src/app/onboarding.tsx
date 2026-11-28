@@ -1,15 +1,23 @@
 import Ionicons from '@expo/vector-icons/Ionicons'
-import { router } from 'expo-router'
-import { useState } from 'react'
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Text, TextInput, View } from 'react-native'
-import Animated from 'react-native-reanimated'
+import { router, useCanGoBack } from 'expo-router'
+import { useEffect, useState } from 'react'
+import { ActivityIndicator, BackHandler, Keyboard, KeyboardAvoidingView, ScrollView, Text, View } from 'react-native'
+import Animated, { FadeInLeft, FadeInRight, FadeOut } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { GrainyGradient } from '@/components/grainyGradient'
+import { AppearanceStep, AvatarStep, ErrorMessage, NameStep, PaletteStep, SettingsStep } from '@/components/onboarding/steps'
 import { PressableScale } from '@/components/pressableScale'
 import { accounts } from '@/db/schema'
 import { useDatabase } from '@/db/useDatabase'
+import { useIntroReveal } from '@/hooks/useIntroReveal'
 import { enterFromBelow } from '@/lib/motion'
 import { useSessionStore } from '@/stores/sessionStore'
+import { useThemePreviewStore } from '@/stores/themePreviewStore'
+import { useAppTheme } from '@/theme/appTheme'
+import { avatars } from '@/theme/avatars'
+
+const STEP_COUNT = 5
+const LAST_STEP = STEP_COUNT - 1
 
 type Status = 'idle' | 'saving' | 'error'
 
@@ -17,22 +25,52 @@ export default function OnboardingScreen() {
 
   const db = useDatabase()
   const insets = useSafeAreaInsets()
+  const isRevealed = useIntroReveal()
+  const { fg, bg, palette } = useAppTheme()
   const setActiveAccount = useSessionStore((state) => state.setActiveAccount)
+  const setPreviewPaletteId = useThemePreviewStore((state) => state.setPaletteId)
+  const [{ step, direction }, setPosition] = useState({ step: 0, direction: 0 })
   const [name, setName] = useState('')
+  const [avatar, setAvatar] = useState(avatars[0].id)
   const [status, setStatus] = useState<Status>('idle')
   const trimmedName = name.trim()
   const isSaving = status === 'saving'
-  const canSubmit = trimmedName.length > 0 && !isSaving
+  const canContinue = trimmedName.length > 0 && !isSaving
+  const canLeave = useCanGoBack()
+  const canGoBack = step > 0 || canLeave
+
+  useEffect(() => () => setPreviewPaletteId(null), [setPreviewPaletteId])
+
+  useEffect(() => {
+
+    if (step === 0) return
+
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+
+      setPosition({ step: step - 1, direction: -1 })
+
+      return true
+
+    })
+
+    return () => subscription.remove()
+
+  }, [step])
+
+  function goBack() {
+
+    if (step === 0) router.back()
+    else setPosition({ step: step - 1, direction: -1 })
+
+  }
 
   async function createAccount() {
-
-    if (!canSubmit) return
 
     setStatus('saving')
 
     try {
 
-      const [account] = await db.insert(accounts).values({ name: trimmedName }).returning({ id: accounts.id })
+      const [account] = await db.insert(accounts).values({ name: trimmedName, avatar, palette: palette.id }).returning({ id: accounts.id })
 
       setActiveAccount(account.id)
       router.dismissTo('/')
@@ -45,72 +83,101 @@ export default function OnboardingScreen() {
 
   }
 
+  function goForward() {
+
+    if (!canContinue) return
+
+    Keyboard.dismiss()
+
+    if (step === LAST_STEP) createAccount()
+    else setPosition({ step: step + 1, direction: 1 })
+
+  }
+
+  const stepEntering = direction === 0 ? enterFromBelow(0) : (direction > 0 ? FadeInRight : FadeInLeft).duration(280)
+  const isButtonActive = canContinue || isSaving
+
   return (
 
-    <View className="flex-1 bg-black">
+    <View className="flex-1 bg-bg">
       <GrainyGradient />
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
-        <View className="flex-1 px-7" style={{ paddingTop: insets.top + 64, paddingBottom: insets.bottom + 24 }}>
-          <Animated.View entering={enterFromBelow(0)}>
+      {isRevealed && (
 
-            <Text accessibilityRole="header" className="text-[38px] font-bold leading-[48px] text-white">
-              Cześć! <Text className="text-white/50">Jak masz na imię?</Text>
-            </Text>
+        <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
+          <View className="flex-1" style={{ paddingTop: insets.top + 16, paddingBottom: insets.bottom + 24 }}>
 
-            <Text className="mt-4 text-base text-white/60">Konto zostanie zapisane tylko na tym urządzeniu.</Text>
+            <View className="h-12 flex-row items-center gap-4 px-7">
 
-          </Animated.View>
+              {canGoBack && (
 
-          <View className="flex-1" />
-
-          <Animated.View entering={enterFromBelow(1)}>
-            <View className="gap-3">
-
-              <TextInput
-                value={name}
-                onChangeText={(value) => {
-
-                  setName(value)
-
-                  if (status === 'error') setStatus('idle')
-
-                }}
-                onSubmitEditing={createAccount}
-                editable={!isSaving}
-                placeholder="Twoje imię"
-                placeholderTextColor="rgba(255, 255, 255, 0.45)"
-                accessibilityLabel="Twoje imię"
-                autoCapitalize="words"
-                autoComplete="given-name"
-                keyboardAppearance="dark"
-                returnKeyType="done"
-                maxLength={32}
-                className={`rounded-3xl border bg-white/10 px-6 py-5 text-lg text-white ${status === 'error' ? 'border-red-400' : 'border-white/15'}`}
-              />
-
-              {status === 'error' && (
-
-                <View accessibilityLiveRegion="polite" className="flex-row items-center gap-2 px-2">
-                  <Ionicons name="alert-circle" size={18} color="#fca5a5" />
-                  <Text className="text-sm text-red-300">Nie udało się zapisać konta. Spróbuj ponownie.</Text>
-                </View>
+                <PressableScale
+                  disabled={isSaving}
+                  accessibilityLabel={step === 0 ? 'Zamknij' : 'Wstecz'}
+                  onPress={goBack}
+                  className="h-12 w-12 items-center justify-center rounded-full border border-fg/15 bg-fg/10"
+                >
+                  <Ionicons name={step === 0 ? 'close' : 'arrow-back'} size={22} color={fg} />
+                </PressableScale>
 
               )}
 
-              <PressableScale
-                disabled={!canSubmit}
-                onPress={createAccount}
-                className={`h-16 flex-row items-center justify-center gap-3 rounded-3xl ${canSubmit || isSaving ? 'bg-white' : 'bg-white/25'}`}
+              <View
+                accessibilityRole="progressbar"
+                accessibilityLabel={`Krok ${step + 1} z ${STEP_COUNT}`}
+                className="flex-1 flex-row gap-1.5"
               >
-                {isSaving && <ActivityIndicator color="#172554" />}
-                <Text className={`text-lg font-semibold ${canSubmit || isSaving ? 'text-blue-950' : 'text-white/60'}`}>
-                  {isSaving ? 'Tworzę konto' : 'Zaczynamy'}
-                </Text>
-              </PressableScale>
+                {Array.from({ length: STEP_COUNT }, (_, index) => (
+
+                  <Animated.View
+                    key={index}
+                    style={{
+
+                      flex: 1,
+                      height: 4,
+                      borderRadius: 2,
+                      backgroundColor: fg,
+                      opacity: index <= step ? 1 : 0.2,
+                      transitionProperty: 'opacity',
+                      transitionDuration: 200,
+
+                    }}
+                  />
+
+                ))}
+              </View>
+
             </View>
-          </Animated.View>
-        </View>
-      </KeyboardAvoidingView>
+
+            <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerClassName="grow justify-center px-7 py-6">
+              <Animated.View key={step} entering={stepEntering} exiting={FadeOut.duration(120)}>
+                {step === 0 && <NameStep name={name} onChangeName={setName} onSubmit={goForward} />}
+                {step === 1 && <AvatarStep name={trimmedName} avatar={avatar} onSelect={setAvatar} />}
+                {step === 2 && <PaletteStep />}
+                {step === 3 && <AppearanceStep />}
+                {step === 4 && <SettingsStep />}
+              </Animated.View>
+            </ScrollView>
+
+            <Animated.View entering={enterFromBelow(1)}>
+              <View className="gap-3 px-7">
+
+                {status === 'error' && <ErrorMessage>Nie udało się zapisać konta. Spróbuj ponownie.</ErrorMessage>}
+
+                <PressableScale
+                  disabled={!canContinue}
+                  onPress={goForward}
+                  className={`h-16 flex-row items-center justify-center gap-3 rounded-3xl ${isButtonActive ? 'bg-fg' : 'bg-fg/20'}`}
+                >
+                  {isSaving && <ActivityIndicator color={bg} />}
+                  <Text className={`text-lg font-semibold ${isButtonActive ? 'text-bg' : 'text-fg/60'}`}>
+                    {isSaving ? 'Tworzę konto' : step === LAST_STEP ? 'Zaczynamy' : 'Dalej'}
+                  </Text>
+                </PressableScale>
+              </View>
+            </Animated.View>
+          </View>
+        </KeyboardAvoidingView>
+      )}
     </View>
   )
 }

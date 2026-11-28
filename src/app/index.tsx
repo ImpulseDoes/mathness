@@ -1,6 +1,4 @@
 import Ionicons from '@expo/vector-icons/Ionicons'
-import { eq } from 'drizzle-orm'
-import { useLiveQuery } from 'drizzle-orm/expo-sqlite'
 import { Redirect, router } from 'expo-router'
 import { Text, View } from 'react-native'
 import Animated from 'react-native-reanimated'
@@ -8,81 +6,85 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Avatar } from '@/components/avatar'
 import { GrainyGradient } from '@/components/grainyGradient'
 import { PressableScale } from '@/components/pressableScale'
-import { accounts } from '@/db/schema'
-import { useDatabase } from '@/db/useDatabase'
+import type { Account } from '@/db/schema'
+import { useActiveAccount } from '@/hooks/useActiveAccount'
+import { useIntroReveal } from '@/hooks/useIntroReveal'
 import { formatShortDate, formatToday, greetingFor } from '@/lib/date'
 import { enterFromBelow } from '@/lib/motion'
-import { useSessionStore } from '@/stores/sessionStore'
+import { useAppTheme } from '@/theme/appTheme'
 
 export default function WelcomeScreen() {
 
-  const db = useDatabase()
-  const insets = useSafeAreaInsets()
-  const activeAccountId = useSessionStore((state) => state.activeAccountId)
-  const { data, updatedAt } = useLiveQuery(
+  const { account, isLoading } = useActiveAccount()
 
-    db.select().from(accounts).where(eq(accounts.id, activeAccountId ?? -1)),
-    [activeAccountId],
-
-  )
-
-  if (!updatedAt) return <GrainyGradient />
-
-  const account = data[0]
+  if (isLoading) return <GrainyGradient />
 
   if (!account) return <Redirect href="/onboarding" />
 
+  return <Welcome account={account} />
+
+}
+
+function Welcome({ account }: { account: Account }) {
+
+  const insets = useSafeAreaInsets()
+  const isRevealed = useIntroReveal()
+  const { fg } = useAppTheme()
   const { weekday, day } = formatToday()
 
   return (
 
-    <View className="flex-1 bg-black">
+    <View className="flex-1 bg-bg">
       <GrainyGradient />
-      <View className="flex-1 px-7" style={{ paddingTop: insets.top + 20, paddingBottom: insets.bottom + 28 }}>
+      {isRevealed && (
 
-        <Animated.View entering={enterFromBelow(0)}>
-          <View className="flex-row items-center justify-between">
+        <View className="flex-1 px-7" style={{ paddingTop: insets.top + 20, paddingBottom: insets.bottom + 28 }}>
 
-            <Text accessibilityRole="header" className="text-[26px] font-bold text-white">
-              {weekday}, <Text className="text-white/50">{day}</Text>
+          <Animated.View entering={enterFromBelow(0)}>
+            <View className="flex-row items-center justify-between">
+
+              <Text accessibilityRole="header" className="text-[26px] font-bold text-fg">
+                {weekday}, <Text className="text-fg/60">{day}</Text>
+              </Text>
+
+              <PressableScale accessibilityLabel={`Konto ${account.name}, zmień konto`} onPress={() => router.push('/accounts')}>
+                <Avatar avatar={account.avatar} palette={account.palette} />
+              </PressableScale>
+
+            </View>
+          </Animated.View>
+
+          <Animated.View entering={enterFromBelow(1)}>
+
+            <Text className="mt-16 text-[38px] font-bold leading-[48px] text-fg/60">
+
+              <Text className="text-fg">{greetingFor()},</Text> {account.name}! Czas na{' '}
+              <Ionicons name="calculator-outline" size={32} color={fg} importantForAccessibility="no" accessibilityElementsHidden />{' '}
+              <Text className="text-fg">trening z matmy</Text>. Zaczynamy?{' '}
+              <Ionicons name="rocket-outline" size={32} color={fg} importantForAccessibility="no" accessibilityElementsHidden />
+
             </Text>
 
-            <PressableScale accessibilityLabel={`Konto ${account.name}, zmień konto`} onPress={() => router.push('/accounts')}>
-              <Avatar name={account.name} />
-            </PressableScale>
+          </Animated.View>
 
-          </View>
-        </Animated.View>
+          <View className="flex-1" />
 
-        <Animated.View entering={enterFromBelow(1)}>
+          <Animated.View entering={enterFromBelow(2)}>
+            <View className="flex-row gap-6">
 
-          <Text className="mt-16 text-[38px] font-bold leading-[48px] text-white/50">
+              <Text className="text-sm text-fg/70">
+                Konto: <Text className="text-fg">offline</Text>
+              </Text>
 
-            <Text className="text-white">{greetingFor()},</Text> {account.name}! Czas na{' '}
-            <Ionicons name="calculator-outline" size={32} color="white" importantForAccessibility="no" accessibilityElementsHidden />{' '}
-            <Text className="text-white">trening z matmy</Text>. Zaczynamy?{' '}
-            <Ionicons name="rocket-outline" size={32} color="white" importantForAccessibility="no" accessibilityElementsHidden />
+              <Text className="text-sm text-fg/70">
+                Od: <Text className="text-fg">{formatShortDate(account.createdAt)}</Text>
+              </Text>
 
-          </Text>
+            </View>
+          </Animated.View>
+        </View>
 
-        </Animated.View>
-
-        <View className="flex-1" />
-
-        <Animated.View entering={enterFromBelow(2)}>
-          <View className="flex-row gap-6">
-
-            <Text className="text-sm text-white/60">
-              Konto: <Text className="text-white">offline</Text>
-            </Text>
-
-            <Text className="text-sm text-white/60">
-              Od: <Text className="text-white">{formatShortDate(account.createdAt)}</Text>
-            </Text>
-
-          </View>
-        </Animated.View>
-      </View>
+      )}
     </View>
 
   )

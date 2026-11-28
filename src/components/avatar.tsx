@@ -1,11 +1,28 @@
 import { Text, View } from 'react-native'
+import { getAvatar } from '@/theme/avatars'
+import { getPalette } from '@/theme/palettes'
 
-export function Avatar({ name }: { name: string }) {
+type AvatarProps = {
+
+  avatar: string
+  palette: string
+  size?: number
+
+}
+
+export function Avatar({ avatar, palette, size = 48 }: AvatarProps) {
+
+  const { stops } = getPalette(palette).dark
 
   return (
 
-    <View className="h-12 w-12 items-center justify-center rounded-full border border-white/20 bg-white/10">
-      <Text className="text-lg font-semibold text-white">{name.charAt(0).toUpperCase()}</Text>
+    <View
+      className="items-center justify-center border border-white/25"
+      style={{ width: size, height: size, borderRadius: size / 2, backgroundImage: `linear-gradient(160deg, ${stops[2]}, ${stops[3]})` }}
+    >
+      <Text allowFontScaling={false} style={{ fontSize: size * 0.5, lineHeight: size * 0.64 }}>
+        {getAvatar(avatar).emoji}
+      </Text>
     </View>
 
   )

@@ -1,30 +1,44 @@
 import '../global.css'
-import { DarkTheme, Stack, ThemeProvider } from 'expo-router'
+import { Stack } from 'expo-router'
 import * as SplashScreen from 'expo-splash-screen'
-import { StatusBar } from 'expo-status-bar'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
+import { Intro } from '@/components/intro/intro'
 import { DatabaseProvider } from '@/db/databaseProvider'
 import { setupNotifications } from '@/lib/notifications'
+import { AppThemeProvider, useAppTheme } from '@/theme/appTheme'
 
 SplashScreen.preventAutoHideAsync()
 setupNotifications()
+
+function Navigator() {
+
+  const { bg } = useAppTheme()
+
+  return (
+
+    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: bg } }}>
+      <Stack.Screen name="onboarding" options={{ animation: 'fade' }} />
+      <Stack.Screen name="accounts" options={{ presentation: 'modal' }} />
+    </Stack>
+
+  )
+
+}
 
 export default function RootLayout() {
 
   return (
 
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <ThemeProvider value={DarkTheme}>
 
-        <StatusBar style="light" />
+      <DatabaseProvider>
+        <AppThemeProvider>
+          <Navigator />
+        </AppThemeProvider>
+      </DatabaseProvider>
 
-        <DatabaseProvider>
-          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: '#020309' } }}>
-            <Stack.Screen name="accounts" options={{ presentation: 'modal' }} />
-          </Stack>
-        </DatabaseProvider>
+      <Intro />
 
-      </ThemeProvider>
     </GestureHandlerRootView>
 
   )
