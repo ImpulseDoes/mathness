@@ -40,7 +40,5 @@ export default function RootLayout() {
       <Intro />
 
     </GestureHandlerRootView>
-
   )
-
 }

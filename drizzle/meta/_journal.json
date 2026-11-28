@@ -29,6 +29,20 @@
       "when": 1795891655332,
       "tag": "0003_account_photo",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1795894227084,
+      "tag": "0004_days",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1795894815130,
+      "tag": "0005_completed_tasks",
+      "breakpoints": true
     }
   ]
 }

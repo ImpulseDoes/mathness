@@ -7,6 +7,7 @@ import { NavBar, navBarHeight } from '@/components/navBar/navBar'
 import { tabs } from '@/components/navBar/tabs'
 import type { Account } from '@/db/schema'
 import { useActiveAccount } from '@/hooks/useActiveAccount'
+import { useRecordLogin } from '@/hooks/useDays'
 import { useIntroReveal } from '@/hooks/useIntroReveal'
 import { useAppTheme } from '@/theme/appTheme'
 
@@ -23,6 +24,8 @@ export default function TabsLayout() {
   const insets = useSafeAreaInsets()
   const { bg } = useAppTheme()
   const { account, isLoading } = useActiveAccount()
+
+  useRecordLogin(account?.id)
 
   return (
 

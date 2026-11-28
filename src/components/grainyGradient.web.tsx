@@ -34,7 +34,5 @@ export function GrainyGradient() {
       <div style={{ ...layer, backgroundImage: noise(1, 1), mixBlendMode: 'soft-light' }} />
       <div style={{ ...layer, backgroundImage: noise(8, 0.06) }} />
     </div>
-
   )
-
 }

@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm'
-import { integer, sqliteTable, text } from 'drizzle-orm/sqlite-core'
+import { index, integer, primaryKey, sqliteTable, text } from 'drizzle-orm/sqlite-core'
 
 export const accounts = sqliteTable('accounts', {
 
@@ -15,5 +15,41 @@ export const accounts = sqliteTable('accounts', {
     .default(sql`(unixepoch())`),
 
 })
+
+export const days = sqliteTable(
+
+  'days',
+  {
+
+    accountId: integer('account_id')
+      .notNull()
+      .references(() => accounts.id, { onDelete: 'cascade' }),
+
+    date: text('date').notNull(),
+    progress: integer('progress').notNull().default(0),
+
+  },
+  (table) => [primaryKey({ columns: [table.accountId, table.date] })],
+
+)
+
+export const completedTasks = sqliteTable(
+
+  'completed_tasks',
+  {
+
+    id: integer('id').primaryKey({ autoIncrement: true }),
+
+    accountId: integer('account_id')
+      .notNull()
+      .references(() => accounts.id, { onDelete: 'cascade' }),
+
+    topic: text('topic').notNull(),
+    date: text('date').notNull(),
+
+  },
+  (table) => [index('completed_tasks_account_date').on(table.accountId, table.date)],
+
+)
 
 export type Account = typeof accounts.$inferSelect

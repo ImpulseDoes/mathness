@@ -1,3 +1,14 @@
+function polishPlural(count: number, one: string, few: string, many: string) {
+
+  const lastDigit = count % 10
+  const isTeen = count % 100 >= 12 && count % 100 <= 14
+
+  if (count === 1) return one
+
+  return lastDigit >= 2 && lastDigit <= 4 && !isTeen ? few : many
+
+}
+
 const pl = {
 
   common: {
@@ -18,12 +29,35 @@ const pl = {
   tabs: {
 
     home: 'Start',
-    topics: 'Tematy',
+    calendar: 'Kalendarz',
     progress: 'Postępy',
     settings: 'Ustawienia',
     switchAccount: (name: string) => `Konto ${name}, zmień konto`,
 
   },
+
+  calendar: {
+
+    months: ['Styczeń', 'Luty', 'Marzec', 'Kwiecień', 'Maj', 'Czerwiec', 'Lipiec', 'Sierpień', 'Wrzesień', 'Październik', 'Listopad', 'Grudzień'],
+    monthsInDate: ['stycznia', 'lutego', 'marca', 'kwietnia', 'maja', 'czerwca', 'lipca', 'sierpnia', 'września', 'października', 'listopada', 'grudnia'],
+    weekdays: ['Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'So', 'Nd'],
+    previousMonth: 'Poprzedni miesiąc',
+    nextMonth: 'Następny miesiąc',
+    streak: (count: number) => `Seria: ${count} ${count === 1 ? 'dzień' : 'dni'}`,
+    day: { logged: (progress: number) => `zalogowano, cel dnia ${progress}%`, missed: 'brak logowania', idle: '' },
+
+  },
+
+  activity: {
+
+    tasks: (count: number) => `${count} ${polishPlural(count, 'zadanie', 'zadania', 'zadań')}`,
+    inYear: (tasks: string, year: string) => `${tasks} w ${year} roku`,
+    onDay: (tasks: string, day: number, month: string) => `${tasks}, ${day} ${month}`,
+    topTopics: 'Najczęściej ćwiczysz:',
+
+  },
+
+  topics: { addition: 'Dodawanie', multiplication: 'Mnożenie', division: 'Dzielenie', percentages: 'Procenty', roots: 'Pierwiastki', geometry: 'Geometria' },
 
   accounts: {
 
@@ -132,12 +166,35 @@ const en: Strings = {
   tabs: {
 
     home: 'Home',
-    topics: 'Topics',
+    calendar: 'Calendar',
     progress: 'Progress',
     settings: 'Settings',
     switchAccount: (name) => `Account ${name}, switch account`,
 
   },
+
+  calendar: {
+
+    months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+    monthsInDate: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+    weekdays: ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'],
+    previousMonth: 'Previous month',
+    nextMonth: 'Next month',
+    streak: (count) => `Streak: ${count} ${count === 1 ? 'day' : 'days'}`,
+    day: { logged: (progress) => `logged in, daily goal ${progress}%`, missed: 'no login', idle: '' },
+
+  },
+
+  activity: {
+
+    tasks: (count) => `${count} ${count === 1 ? 'task' : 'tasks'}`,
+    inYear: (tasks, year) => `${tasks} in ${year}`,
+    onDay: (tasks, day, month) => `${tasks}, ${day} ${month}`,
+    topTopics: 'Top topics:',
+
+  },
+
+  topics: { addition: 'Addition', multiplication: 'Multiplication', division: 'Division', percentages: 'Percentages', roots: 'Roots', geometry: 'Geometry' },
 
   accounts: {
 

@@ -1,0 +1,60 @@
+import { useState } from 'react'
+import { Text, View } from 'react-native'
+import { TaskActivity } from '@/components/activity/taskActivity'
+import { MonthCalendar } from '@/components/calendar/monthCalendar'
+import { Icon } from '@/components/icon'
+import { TabScreen } from '@/components/tabScreen'
+import { useDays } from '@/hooks/useDays'
+import { useTaskCounts } from '@/hooks/useTaskCounts'
+import { useToday } from '@/hooks/useToday'
+import { useStrings } from '@/i18n/useStrings'
+import { getSampleTaskCounts } from '@/lib/activity'
+import { getSampleDays, getStreaks } from '@/lib/calendar'
+import { useAppTheme } from '@/theme/appTheme'
+
+const FLAME_COLOR = '#fb923c'
+
+export default function CalendarScreen() {
+
+  const t = useStrings()
+  const { fgMuted } = useAppTheme()
+  const today = useToday()
+  const savedDays = useDays()
+  const savedTaskCounts = useTaskCounts(today)
+  const [showsSample, setShowsSample] = useState(false)
+  const days = showsSample ? getSampleDays(today) : savedDays
+  const taskCounts = showsSample ? getSampleTaskCounts(today) : savedTaskCounts
+  const { current } = getStreaks(days, today)
+
+  return (
+
+    <TabScreen
+      title={t.tabs.calendar}
+      onTitleLongPress={__DEV__ ? () => setShowsSample(!showsSample) : undefined}
+      accessory={(
+
+        <View
+          accessible
+          accessibilityLabel={t.calendar.streak(current)}
+          className="h-12 flex-row items-center gap-2 rounded-full border border-fg/15 bg-fg/10 px-4"
+        >
+          <Icon name="flame" size={22} color={current > 0 ? FLAME_COLOR : fgMuted} />
+          <Text className="text-lg font-bold text-fg">{current}</Text>
+        </View>
+
+      )}
+    >
+
+      <View className="-mx-3 gap-6 pt-4">
+
+        <MonthCalendar days={days} today={today} />
+
+        <View className="mx-3 h-px bg-fg/15" />
+
+        <TaskActivity taskCounts={taskCounts} today={today} />
+
+      </View>
+
+    </TabScreen>
+  )
+}
