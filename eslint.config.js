@@ -11,4 +11,11 @@ module.exports = defineConfig([
 
   },
 
+  {
+
+    files: ['src/lib/storage.ts', 'src/lib/notifications.ts'],
+    rules: { '@typescript-eslint/no-require-imports': 'off' },
+
+  },
+
 ])

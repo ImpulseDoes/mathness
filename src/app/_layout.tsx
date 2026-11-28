@@ -1,48 +1,29 @@
 import '../global.css'
-import '@/lib/notifications'
-
-import { useMigrations } from 'drizzle-orm/expo-sqlite/migrator'
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router'
+import { DarkTheme, Stack, ThemeProvider } from 'expo-router'
 import * as SplashScreen from 'expo-splash-screen'
-import { useEffect } from 'react'
-import { Text, useColorScheme, View } from 'react-native'
+import { StatusBar } from 'expo-status-bar'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
-
-import migrations from '../../drizzle/migrations'
-import { db } from '@/db/client'
+import { DatabaseProvider } from '@/db/databaseProvider'
+import { setupNotifications } from '@/lib/notifications'
 
 SplashScreen.preventAutoHideAsync()
+setupNotifications()
 
 export default function RootLayout() {
-
-  const colorScheme = useColorScheme()
-  const { success, error } = useMigrations(db, migrations)
-
-  useEffect(() => {
-
-    if (success || error) SplashScreen.hideAsync()
-
-  }, [success, error])
-
-  if (error) {
-
-    return (
-
-      <View className="flex-1 items-center justify-center p-6">
-        <Text className="text-center text-red-500">Database migration failed: {error.message}</Text>
-      </View>
-
-    )
-
-  }
-
-  if (!success) return null
 
   return (
 
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-        <Stack screenOptions={{ headerShown: false }} />
+      <ThemeProvider value={DarkTheme}>
+
+        <StatusBar style="light" />
+
+        <DatabaseProvider>
+          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: '#020309' } }}>
+            <Stack.Screen name="accounts" options={{ presentation: 'modal' }} />
+          </Stack>
+        </DatabaseProvider>
+
       </ThemeProvider>
     </GestureHandlerRootView>
 

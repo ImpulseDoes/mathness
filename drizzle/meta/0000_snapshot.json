@@ -1,11 +1,11 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "46fab3e0-c41d-4d1f-9a4c-ac4eee0f8346",
+  "id": "0bf13a7b-2151-4c5d-98a9-f32cdc4c474f",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "tables": {
-    "notes": {
-      "name": "notes",
+    "accounts": {
+      "name": "accounts",
       "columns": {
         "id": {
           "name": "id",
@@ -14,8 +14,8 @@
           "notNull": true,
           "autoincrement": true
         },
-        "title": {
-          "name": "title",
+        "name": {
+          "name": "name",
           "type": "text",
           "primaryKey": false,
           "notNull": true,
