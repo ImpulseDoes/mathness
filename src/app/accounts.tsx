@@ -1,8 +1,9 @@
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite'
 import { router } from 'expo-router'
-import { ScrollView, Text, View } from 'react-native'
+import { Platform, ScrollView, Text, View } from 'react-native'
 import Animated from 'react-native-reanimated'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Avatar } from '@/components/avatar'
 import { GrainyGradient } from '@/components/grainyGradient'
 import { PressableScale } from '@/components/pressableScale'
@@ -17,6 +18,8 @@ export default function AccountsScreen() {
 
   const t = useStrings()
   const db = useDatabase()
+  const insets = useSafeAreaInsets()
+  const paddingTop = Platform.OS === 'ios' ? 32 : insets.top + 20
   const { fg } = useAppTheme()
   const { data } = useLiveQuery(db.select().from(accounts).orderBy(accounts.createdAt))
   const activeAccountId = useSessionStore((state) => state.activeAccountId)
@@ -33,7 +36,7 @@ export default function AccountsScreen() {
 
     <View className="flex-1 bg-bg">
       <GrainyGradient />
-      <ScrollView contentContainerClassName="px-6 pb-12 pt-8">
+      <ScrollView contentContainerStyle={{ paddingHorizontal: 24, paddingTop, paddingBottom: insets.bottom + 48 }}>
         <View className="flex-row items-start justify-between gap-4">
 
           <Text accessibilityRole="header" className="flex-1 text-[28px] font-bold leading-9 text-fg">
