@@ -3,7 +3,7 @@ import { eq } from 'drizzle-orm'
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite'
 import { Redirect, router } from 'expo-router'
 import { Text, View } from 'react-native'
-import Animated, { FadeInDown } from 'react-native-reanimated'
+import Animated from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Avatar } from '@/components/avatar'
 import { GrainyGradient } from '@/components/grainyGradient'
@@ -11,15 +11,14 @@ import { PressableScale } from '@/components/pressableScale'
 import { accounts } from '@/db/schema'
 import { useDatabase } from '@/db/useDatabase'
 import { formatShortDate, formatToday, greetingFor } from '@/lib/date'
+import { enterFromBelow } from '@/lib/motion'
 import { useSessionStore } from '@/stores/sessionStore'
 
 export default function WelcomeScreen() {
 
   const db = useDatabase()
-
   const insets = useSafeAreaInsets()
   const activeAccountId = useSessionStore((state) => state.activeAccountId)
-
   const { data, updatedAt } = useLiveQuery(
 
     db.select().from(accounts).where(eq(accounts.id, activeAccountId ?? -1)),
@@ -38,52 +37,52 @@ export default function WelcomeScreen() {
   return (
 
     <View className="flex-1 bg-black">
-
       <GrainyGradient />
-
       <View className="flex-1 px-7" style={{ paddingTop: insets.top + 20, paddingBottom: insets.bottom + 28 }}>
 
-        <Animated.View entering={FadeInDown.duration(500)}>
+        <Animated.View entering={enterFromBelow(0)}>
           <View className="flex-row items-center justify-between">
 
-            <Text className="text-[26px] font-bold text-white">
+            <Text accessibilityRole="header" className="text-[26px] font-bold text-white">
               {weekday}, <Text className="text-white/50">{day}</Text>
             </Text>
 
-            <PressableScale onPress={() => router.push('/accounts')}>
+            <PressableScale accessibilityLabel={`Konto ${account.name}, zmień konto`} onPress={() => router.push('/accounts')}>
               <Avatar name={account.name} />
             </PressableScale>
 
           </View>
         </Animated.View>
 
-        <Animated.View entering={FadeInDown.delay(150).duration(600)}>
+        <Animated.View entering={enterFromBelow(1)}>
+
           <Text className="mt-16 text-[38px] font-bold leading-[48px] text-white/50">
+
             <Text className="text-white">{greetingFor()},</Text> {account.name}! Czas na{' '}
-            <Ionicons name="calculator-outline" size={32} color="white" />{' '}
+            <Ionicons name="calculator-outline" size={32} color="white" importantForAccessibility="no" accessibilityElementsHidden />{' '}
             <Text className="text-white">trening z matmy</Text>. Zaczynamy?{' '}
-            <Ionicons name="rocket-outline" size={32} color="white" />
+            <Ionicons name="rocket-outline" size={32} color="white" importantForAccessibility="no" accessibilityElementsHidden />
+
           </Text>
+
         </Animated.View>
 
         <View className="flex-1" />
 
-        <Animated.View entering={FadeInDown.delay(300).duration(600)}>
+        <Animated.View entering={enterFromBelow(2)}>
           <View className="flex-row gap-6">
 
-            <Text className="text-sm text-white/50">
+            <Text className="text-sm text-white/60">
               Konto: <Text className="text-white">offline</Text>
             </Text>
 
-            <Text className="text-sm text-white/50">
+            <Text className="text-sm text-white/60">
               Od: <Text className="text-white">{formatShortDate(account.createdAt)}</Text>
             </Text>
 
           </View>
         </Animated.View>
-
       </View>
-
     </View>
 
   )

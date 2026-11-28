@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Pressable, View } from 'react-native'
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated'
+import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated'
 import { tapHaptic } from '@/lib/haptics'
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable)
@@ -10,11 +10,13 @@ type PressableScaleProps = {
   children: ReactNode
   className?: string
   disabled?: boolean
+  selected?: boolean
+  accessibilityLabel?: string
   onPress?: () => void
 
 }
 
-export function PressableScale({ children, className, disabled, onPress }: PressableScaleProps) {
+export function PressableScale({ children, className, disabled, selected, accessibilityLabel, onPress }: PressableScaleProps) {
 
   const scale = useSharedValue(1)
   const animatedStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }))
@@ -24,8 +26,11 @@ export function PressableScale({ children, className, disabled, onPress }: Press
     <AnimatedPressable
       disabled={disabled}
       style={animatedStyle}
-      onPressIn={() => scale.set(withSpring(0.95))}
-      onPressOut={() => scale.set(withSpring(1))}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      accessibilityState={{ disabled, selected }}
+      onPressIn={() => scale.set(withTiming(0.96, { duration: 100 }))}
+      onPressOut={() => scale.set(withSpring(1, { damping: 14, stiffness: 320 }))}
       onPress={() => {
 
         tapHaptic()
