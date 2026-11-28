@@ -1,18 +1,51 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
-import * as SplashScreen from 'expo-splash-screen';
-import { useColorScheme } from 'react-native';
+import '../global.css'
+import '@/lib/notifications'
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
+import { useMigrations } from 'drizzle-orm/expo-sqlite/migrator'
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router'
+import * as SplashScreen from 'expo-splash-screen'
+import { useEffect } from 'react'
+import { Text, useColorScheme, View } from 'react-native'
+import { GestureHandlerRootView } from 'react-native-gesture-handler'
 
-SplashScreen.preventAutoHideAsync();
+import migrations from '../../drizzle/migrations'
+import { db } from '@/db/client'
 
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
+SplashScreen.preventAutoHideAsync()
+
+export default function RootLayout() {
+
+  const colorScheme = useColorScheme()
+  const { success, error } = useMigrations(db, migrations)
+
+  useEffect(() => {
+
+    if (success || error) SplashScreen.hideAsync()
+
+  }, [success, error])
+
+  if (error) {
+
+    return (
+
+      <View className="flex-1 items-center justify-center p-6">
+        <Text className="text-center text-red-500">Database migration failed: {error.message}</Text>
+      </View>
+
+    )
+
+  }
+
+  if (!success) return null
+
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
-    </ThemeProvider>
-  );
+
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+        <Stack screenOptions={{ headerShown: false }} />
+      </ThemeProvider>
+    </GestureHandlerRootView>
+
+  )
+
 }
