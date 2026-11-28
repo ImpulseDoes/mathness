@@ -1,6 +1,10 @@
-# mathness
+<p align="center">
+  <img src="assets/images/icon.png" alt="Mathness" width="120" />
+</p>
 
-**A daily workout for your brain - Duolingo meets fitness, built for maths.**
+<h1 align="center">Mathness</h1>
+
+<p align="center"><strong>A daily workout for your brain - Duolingo meets fitness, built for maths.</strong></p>
 
 Mathness turns maths practice into a light, focused daily habit. Instead of endless textbooks or overwhelming courses, you show up for a few minutes a day, pick a topic, and build momentum one session at a time.
 
