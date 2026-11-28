@@ -1,12 +1,13 @@
 import Ionicons from '@expo/vector-icons/Ionicons'
 import type { ComponentProps, ReactNode } from 'react'
 import { useState } from 'react'
-import { ActivityIndicator, Switch, Text, TextInput, View } from 'react-native'
+import { ActivityIndicator, Text, TextInput, View } from 'react-native'
 import Animated, { FadeIn, LinearTransition } from 'react-native-reanimated'
 import { Avatar } from '@/components/avatar'
 import { FluidIcon } from '@/components/fluidIcon'
 import { FluidOrb } from '@/components/fluidOrb/fluidOrb'
 import { PressableScale } from '@/components/pressableScale'
+import { Toggle } from '@/components/toggle'
 import { useStrings } from '@/i18n/useStrings'
 import { DAILY_REMINDER_HOUR, disableDailyReminder, enableDailyReminder } from '@/lib/notifications'
 import { pickPhoto } from '@/lib/pickPhoto'
@@ -239,7 +240,7 @@ type SettingRowProps = {
 
 function SettingRow({ icon, label, hint, value, disabled, onChange }: SettingRowProps) {
 
-  const { fg, fgMuted, palette } = useAppTheme()
+  const { fg } = useAppTheme()
 
   return (
 
@@ -254,14 +255,7 @@ function SettingRow({ icon, label, hint, value, disabled, onChange }: SettingRow
         <Text className="text-sm text-fg/70">{hint}</Text>
       </View>
 
-      <Switch
-        value={value}
-        disabled={disabled}
-        onValueChange={onChange}
-        accessibilityLabel={label}
-        trackColor={{ true: palette.accent, false: fgMuted }}
-        thumbColor="white"
-      />
+      <Toggle value={value} disabled={disabled} accessibilityLabel={label} onChange={onChange} />
     </View>
   )
 }
