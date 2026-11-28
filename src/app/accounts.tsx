@@ -8,12 +8,14 @@ import { GrainyGradient } from '@/components/grainyGradient'
 import { PressableScale } from '@/components/pressableScale'
 import { accounts } from '@/db/schema'
 import { useDatabase } from '@/db/useDatabase'
+import { useStrings } from '@/i18n/useStrings'
 import { enterFromBelow } from '@/lib/motion'
 import { useSessionStore } from '@/stores/sessionStore'
 import { useAppTheme } from '@/theme/appTheme'
 
 export default function AccountsScreen() {
 
+  const t = useStrings()
   const db = useDatabase()
   const { fg } = useAppTheme()
   const { data } = useLiveQuery(db.select().from(accounts).orderBy(accounts.createdAt))
@@ -35,11 +37,11 @@ export default function AccountsScreen() {
         <View className="flex-row items-start justify-between gap-4">
 
           <Text accessibilityRole="header" className="flex-1 text-[28px] font-bold leading-9 text-fg">
-            Konta <Text className="text-fg/60">na tym urządzeniu</Text>
+            {t.accounts.title} <Text className="text-fg/60">{t.accounts.subtitle}</Text>
           </Text>
 
           <PressableScale
-            accessibilityLabel="Zamknij"
+            accessibilityLabel={t.common.close}
             onPress={() => router.back()}
             className="h-12 w-12 items-center justify-center rounded-full border border-fg/15 bg-fg/10"
           >
@@ -59,7 +61,7 @@ export default function AccountsScreen() {
               <Animated.View key={account.id} entering={enterFromBelow(index)}>
                 <PressableScale
                   selected={isActive}
-                  accessibilityLabel={isActive ? `${account.name}, aktywne konto` : account.name}
+                  accessibilityLabel={isActive ? t.accounts.active(account.name) : account.name}
                   onPress={() => selectAccount(account.id)}
                   className={`flex-row items-center gap-4 rounded-3xl border p-4 ${isActive ? 'border-fg/40 bg-fg/15' : 'border-fg/10 bg-fg/10'}`}
                 >
@@ -79,7 +81,7 @@ export default function AccountsScreen() {
               className="flex-row items-center justify-center gap-2 rounded-3xl border border-dashed border-fg/25 p-5"
             >
               <Ionicons name="add" size={22} color={fg} />
-              <Text className="text-lg font-semibold text-fg">Dodaj konto</Text>
+              <Text className="text-lg font-semibold text-fg">{t.accounts.add}</Text>
             </PressableScale>
           </Animated.View>
         </View>

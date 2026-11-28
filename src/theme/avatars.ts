@@ -1,9 +1,9 @@
+import type { Strings } from '@/i18n/strings'
 import { fluidShape, type FluidShape } from './fluidPath'
 
 export type AvatarOption = {
 
-  id: string
-  label: string
+  id: keyof Strings['avatars']
   shape: FluidShape
 
 }
@@ -12,7 +12,6 @@ export const avatars: AvatarOption[] = [
 
   {
     id: 'pi',
-    label: 'Liczba pi',
     shape: fluidShape([
       '##############',
       '##############',
@@ -30,7 +29,6 @@ export const avatars: AvatarOption[] = [
   },
   {
     id: 'sqrt',
-    label: 'Pierwiastek',
     shape: fluidShape([
       '......#########',
       '......#########',
@@ -48,7 +46,6 @@ export const avatars: AvatarOption[] = [
   },
   {
     id: 'sigma',
-    label: 'Suma',
     shape: fluidShape([
       '############',
       '############',
@@ -66,7 +63,6 @@ export const avatars: AvatarOption[] = [
   },
   {
     id: 'integral',
-    label: 'Całka',
     shape: fluidShape([
       '.....########',
       '.....########',
@@ -86,7 +82,6 @@ export const avatars: AvatarOption[] = [
   },
   {
     id: 'infinity',
-    label: 'Nieskończoność',
     shape: fluidShape([
       '########...########',
       '########...########',
@@ -102,7 +97,6 @@ export const avatars: AvatarOption[] = [
   },
   {
     id: 'delta',
-    label: 'Delta',
     shape: fluidShape([
       '......###......',
       '......###......',
@@ -121,7 +115,6 @@ export const avatars: AvatarOption[] = [
   },
   {
     id: 'lambda',
-    label: 'Lambda',
     shape: fluidShape([
       '#####........',
       '#####........',
@@ -141,7 +134,6 @@ export const avatars: AvatarOption[] = [
   },
   {
     id: 'omega',
-    label: 'Omega',
     shape: fluidShape([
       '...#########...',
       '.#############.',
@@ -160,7 +152,6 @@ export const avatars: AvatarOption[] = [
   },
   {
     id: 'percent',
-    label: 'Procent',
     shape: fluidShape([
       '#####......###',
       '#####.....###.',
@@ -180,7 +171,6 @@ export const avatars: AvatarOption[] = [
   },
   {
     id: 'plus',
-    label: 'Plus',
     shape: fluidShape([
       '....####....',
       '....####....',
@@ -198,7 +188,6 @@ export const avatars: AvatarOption[] = [
   },
   {
     id: 'times',
-    label: 'Mnożenie',
     shape: fluidShape([
       '####......####',
       '####......####',
@@ -218,7 +207,6 @@ export const avatars: AvatarOption[] = [
   },
   {
     id: 'divide',
-    label: 'Dzielenie',
     shape: fluidShape([
       '.....####.....',
       '.....####.....',

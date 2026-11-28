@@ -10,7 +10,7 @@ import { useSettingsStore } from '@/stores/settingsStore'
 import { useThemePreviewStore } from '@/stores/themePreviewStore'
 import { getPalette, type Palette } from './palettes'
 
-const schemes = {
+export const schemes = {
 
   dark: { fg: [255, 255, 255], bg: [2, 3, 9] },
   light: { fg: [11, 18, 42], bg: [246, 248, 255] },

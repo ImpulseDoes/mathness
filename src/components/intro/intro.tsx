@@ -3,6 +3,7 @@ import * as SplashScreen from 'expo-splash-screen'
 import { useEffect, useState } from 'react'
 import { StyleSheet, useWindowDimensions } from 'react-native'
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated'
+import { useStrings } from '@/i18n/useStrings'
 import { useIntroStore } from '@/stores/introStore'
 import { INTRO_BACKGROUND, liquidCarryY, liquidCrestY } from './liquid'
 import { LiquidSheets } from './liquidSheets'
@@ -29,6 +30,7 @@ export function Intro() {
 
 function IntroOverlay() {
 
+  const t = useStrings()
   const { width, height } = useWindowDimensions()
   const reducedMotion = useReducedMotion()
   const isLoading = useIntroStore((state) => state.phase === 'loading')
@@ -96,7 +98,7 @@ function IntroOverlay() {
 
     <Animated.View
       accessibilityRole="progressbar"
-      accessibilityLabel="Ładowanie"
+      accessibilityLabel={t.common.loading}
       style={[StyleSheet.absoluteFill, styles.overlay, overlayStyle]}
     >
       {!reducedMotion && (

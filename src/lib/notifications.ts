@@ -1,4 +1,5 @@
 import { Platform } from 'react-native'
+import { getStrings } from '@/i18n/useStrings'
 import { devBuildFeaturesEnabled } from './runtime'
 
 type NotificationsModule = typeof import('expo-notifications')
@@ -60,7 +61,7 @@ export async function enableDailyReminder(): Promise<boolean> {
   await Notifications.scheduleNotificationAsync({
 
     identifier: DAILY_REMINDER_ID,
-    content: { title: 'Czas na matmę', body: 'Kilka minut treningu i masz to z głowy.' },
+    content: getStrings().reminder,
     trigger: { type: Notifications.SchedulableTriggerInputTypes.DAILY, hour: DAILY_REMINDER_HOUR, minute: 0 },
 
   })

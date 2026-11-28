@@ -5,11 +5,14 @@ import { ActivityIndicator, BackHandler, Keyboard, KeyboardAvoidingView, ScrollV
 import Animated, { FadeInLeft, FadeInRight, FadeOut } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { GrainyGradient } from '@/components/grainyGradient'
-import { AppearanceStep, AvatarStep, ErrorMessage, NameStep, PaletteStep, SettingsStep } from '@/components/onboarding/steps'
+import { LanguageStep } from '@/components/onboarding/languageStep'
+import { AvatarStep, ErrorMessage, NameStep, SettingsStep } from '@/components/onboarding/steps'
+import { ThemeStep } from '@/components/onboarding/themeStep'
 import { PressableScale } from '@/components/pressableScale'
 import { accounts } from '@/db/schema'
 import { useDatabase } from '@/db/useDatabase'
 import { useIntroReveal } from '@/hooks/useIntroReveal'
+import { useStrings } from '@/i18n/useStrings'
 import { enterFromBelow } from '@/lib/motion'
 import { deletePhoto, savePhoto } from '@/lib/photos'
 import { useSessionStore } from '@/stores/sessionStore'
@@ -19,12 +22,14 @@ import { avatars } from '@/theme/avatars'
 import { orbs } from '@/theme/orbs'
 
 const STEP_COUNT = 5
+const NAME_STEP = 1
 const LAST_STEP = STEP_COUNT - 1
 
 type Status = 'idle' | 'saving' | 'error'
 
 export default function OnboardingScreen() {
 
+  const t = useStrings()
   const db = useDatabase()
   const insets = useSafeAreaInsets()
   const isRevealed = useIntroReveal()
@@ -39,7 +44,7 @@ export default function OnboardingScreen() {
   const [status, setStatus] = useState<Status>('idle')
   const trimmedName = name.trim()
   const isSaving = status === 'saving'
-  const canContinue = trimmedName.length > 0 && !isSaving
+  const canContinue = (step < NAME_STEP || trimmedName.length > 0) && !isSaving
   const canLeave = useCanGoBack()
   const canGoBack = step > 0 || canLeave
 
@@ -125,7 +130,7 @@ export default function OnboardingScreen() {
 
                 <PressableScale
                   disabled={isSaving}
-                  accessibilityLabel={step === 0 ? 'Zamknij' : 'Wstecz'}
+                  accessibilityLabel={step === 0 ? t.common.close : t.common.back}
                   onPress={goBack}
                   className="h-12 w-12 items-center justify-center rounded-full border border-fg/15 bg-fg/10"
                 >
@@ -136,7 +141,7 @@ export default function OnboardingScreen() {
 
               <View
                 accessibilityRole="progressbar"
-                accessibilityLabel={`Krok ${step + 1} z ${STEP_COUNT}`}
+                accessibilityLabel={t.onboarding.progress(step + 1, STEP_COUNT)}
                 className="flex-1 flex-row gap-1.5"
               >
                 {Array.from({ length: STEP_COUNT }, (_, index) => (
@@ -163,8 +168,9 @@ export default function OnboardingScreen() {
 
             <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerClassName="grow justify-center px-7 py-6">
               <Animated.View key={step} entering={stepEntering} exiting={FadeOut.duration(120)}>
-                {step === 0 && <NameStep name={name} onChangeName={setName} onSubmit={goForward} />}
-                {step === 1 && (
+                {step === 0 && <LanguageStep />}
+                {step === NAME_STEP && <NameStep name={name} onChangeName={setName} onSubmit={goForward} />}
+                {step === 2 && (
                   <AvatarStep
                     name={trimmedName}
                     avatar={avatar}
@@ -180,8 +186,7 @@ export default function OnboardingScreen() {
                     }}
                   />
                 )}
-                {step === 2 && <PaletteStep />}
-                {step === 3 && <AppearanceStep />}
+                {step === 3 && <ThemeStep />}
                 {step === 4 && <SettingsStep />}
               </Animated.View>
             </ScrollView>
@@ -189,7 +194,7 @@ export default function OnboardingScreen() {
             <Animated.View entering={enterFromBelow(1)}>
               <View className="gap-3 px-7">
 
-                {status === 'error' && <ErrorMessage>Nie udało się zapisać konta. Spróbuj ponownie.</ErrorMessage>}
+                {status === 'error' && <ErrorMessage>{t.onboarding.createError}</ErrorMessage>}
 
                 <PressableScale
                   disabled={!canContinue}
@@ -198,7 +203,7 @@ export default function OnboardingScreen() {
                 >
                   {isSaving && <ActivityIndicator color={bg} />}
                   <Text className={`text-lg font-semibold ${isButtonActive ? 'text-bg' : 'text-fg/60'}`}>
-                    {isSaving ? 'Tworzę konto' : step === LAST_STEP ? 'Zaczynamy' : 'Dalej'}
+                    {isSaving ? t.onboarding.creating : step === LAST_STEP ? t.onboarding.start : t.onboarding.next}
                   </Text>
                 </PressableScale>
               </View>

@@ -1,0 +1,201 @@
+import Ionicons from '@expo/vector-icons/Ionicons'
+import { Pressable, StyleSheet, Text, View } from 'react-native'
+import Animated, { Easing, FadeIn, LinearTransition } from 'react-native-reanimated'
+import { FluidOrb } from '@/components/fluidOrb/fluidOrb'
+import { PressableScale } from '@/components/pressableScale'
+import { useStrings } from '@/i18n/useStrings'
+import { tapHaptic } from '@/lib/haptics'
+import { useSettingsStore, type ColorSchemePreference } from '@/stores/settingsStore'
+import { useThemePreviewStore } from '@/stores/themePreviewStore'
+import { schemes, useAppTheme } from '@/theme/appTheme'
+import { palettes } from '@/theme/palettes'
+import { StepTitle } from './steps'
+
+type Scheme = keyof typeof schemes
+
+const STRIP_HEIGHT = 128
+const modes: ColorSchemePreference[] = ['system', 'light', 'dark']
+const stripTransition = LinearTransition.duration(280).easing(Easing.bezier(0.77, 0, 0.175, 1))
+
+function PaletteStrips() {
+
+  const t = useStrings()
+  const { palette: selected, fg } = useAppTheme()
+  const setPaletteId = useThemePreviewStore((state) => state.setPaletteId)
+
+  return (
+
+    <View accessibilityRole="radiogroup" accessibilityLabel={t.onboarding.theme.color} className="flex-row gap-2" style={{ height: STRIP_HEIGHT }}>
+      {palettes.map((palette) => {
+
+        const isSelected = palette.id === selected.id
+        const { stops, glow } = palette.dark
+
+        return (
+
+          <Animated.View
+            key={palette.id}
+            layout={stripTransition}
+            style={{
+
+              flex: isSelected ? 3 : 1,
+              borderRadius: 22,
+              borderWidth: 2,
+              borderColor: isSelected ? fg : 'transparent',
+              overflow: 'hidden',
+              backgroundImage: `linear-gradient(170deg, rgb(${glow}), ${stops[3]} 45%, ${stops[2]})`,
+
+            }}
+          >
+            <Pressable
+              accessibilityRole="radio"
+              accessibilityLabel={t.palettes[palette.id]}
+              accessibilityState={{ selected: isSelected }}
+              hitSlop={4}
+              className="flex-1 justify-between p-3"
+              onPress={() => {
+
+                tapHaptic()
+                setPaletteId(palette.id)
+
+              }}
+            >
+              {isSelected && (
+
+                <Animated.View entering={FadeIn.delay(140).duration(180)} style={styles.stripLabel}>
+                  <Ionicons name="checkmark-circle" size={22} color="white" style={styles.stripCheck} />
+                  <Text numberOfLines={1} className="text-base font-semibold text-white">
+                    {t.palettes[palette.id]}
+                  </Text>
+                </Animated.View>
+
+              )}
+            </Pressable>
+          </Animated.View>
+        )
+      })}
+    </View>
+  )
+}
+
+function AppPreview({ scheme }: { scheme: Scheme }) {
+
+  const { palette } = useAppTheme()
+  const { stops } = palette[scheme]
+  const fg = `rgb(${schemes[scheme].fg.join(', ')})`
+  const bg = `rgb(${schemes[scheme].bg.join(', ')})`
+
+  return (
+
+    <View style={[styles.preview, { backgroundImage: `linear-gradient(165deg, ${stops[0]}, ${stops[1]} 30%, ${stops[2]} 72%, ${stops[3]})` }]}>
+
+      <View style={styles.previewHeader}>
+        <View style={[styles.bar, { width: '40%', backgroundColor: fg }]} />
+        <FluidOrb size={16} color={palette.accent} />
+      </View>
+
+      <View style={styles.previewText}>
+        <View style={[styles.bar, styles.boldBar, { width: '85%', backgroundColor: fg }]} />
+        <View style={[styles.bar, styles.boldBar, { width: '60%', backgroundColor: fg, opacity: 0.5 }]} />
+        <View style={[styles.bar, styles.boldBar, { width: '72%', backgroundColor: fg, opacity: 0.5 }]} />
+      </View>
+
+      <View style={[styles.previewButton, { backgroundColor: fg }]}>
+        <View style={[styles.bar, { width: '35%', backgroundColor: bg }]} />
+      </View>
+
+    </View>
+  )
+}
+
+function ModePicker() {
+
+  const t = useStrings().onboarding.theme
+  const { fg } = useAppTheme()
+  const colorScheme = useSettingsStore((state) => state.colorScheme)
+  const setColorScheme = useSettingsStore((state) => state.setColorScheme)
+
+  return (
+
+    <View accessibilityRole="radiogroup" accessibilityLabel={t.mode} className="flex-row gap-3">
+      {modes.map((mode) => {
+
+        const isSelected = mode === colorScheme
+
+        return (
+
+          <View key={mode} className="flex-1">
+            <PressableScale selected={isSelected} accessibilityLabel={t.modes[mode]} onPress={() => setColorScheme(mode)} className="items-center gap-2.5">
+
+              <View style={[styles.frame, { borderColor: isSelected ? fg : 'transparent' }]}>
+                <View style={styles.screen}>
+
+                  <AppPreview scheme={mode === 'dark' ? 'dark' : 'light'} />
+
+                  {mode === 'system' && (
+
+                    <View style={styles.rightHalf}>
+                      <View style={styles.rightHalfContent}>
+                        <AppPreview scheme="dark" />
+                      </View>
+                    </View>
+
+                  )}
+
+                </View>
+              </View>
+
+              <View className={`rounded-full px-3 py-1 ${isSelected ? 'bg-fg' : ''}`}>
+                <Text numberOfLines={1} className={`text-sm font-semibold ${isSelected ? 'text-bg' : 'text-fg/70'}`}>
+                  {t.modes[mode]}
+                </Text>
+              </View>
+
+            </PressableScale>
+          </View>
+        )
+      })}
+    </View>
+  )
+}
+
+export function ThemeStep() {
+
+  const t = useStrings().onboarding.theme
+
+  return (
+
+    <View className="gap-7">
+
+      <StepTitle lead={t.lead}>{t.title}</StepTitle>
+
+      <View className="gap-3">
+        <Text className="text-sm font-semibold text-fg/70">{t.color}</Text>
+        <PaletteStrips />
+      </View>
+
+      <View className="gap-3">
+        <Text className="text-sm font-semibold text-fg/70">{t.mode}</Text>
+        <ModePicker />
+      </View>
+
+    </View>
+  )
+}
+
+const styles = StyleSheet.create({
+
+  stripLabel: { flex: 1, justifyContent: 'space-between' },
+  stripCheck: { alignSelf: 'flex-end' },
+  frame: { width: '100%', aspectRatio: 0.62, padding: 3, borderWidth: 2, borderRadius: 24 },
+  screen: { flex: 1, borderRadius: 18, overflow: 'hidden' },
+  rightHalf: { position: 'absolute', top: 0, bottom: 0, right: 0, width: '50%', overflow: 'hidden' },
+  rightHalfContent: { position: 'absolute', top: 0, bottom: 0, right: 0, width: '200%' },
+  preview: { flex: 1, padding: 10 },
+  previewHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  previewText: { flex: 1, justifyContent: 'center', gap: 5 },
+  previewButton: { height: 20, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
+  bar: { height: 4, borderRadius: 2 },
+  boldBar: { height: 7, borderRadius: 4 },
+
+})

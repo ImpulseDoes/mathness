@@ -7,28 +7,19 @@ import { Avatar } from '@/components/avatar'
 import { FluidIcon } from '@/components/fluidIcon'
 import { FluidOrb } from '@/components/fluidOrb/fluidOrb'
 import { PressableScale } from '@/components/pressableScale'
+import { useStrings } from '@/i18n/useStrings'
 import { DAILY_REMINDER_HOUR, disableDailyReminder, enableDailyReminder } from '@/lib/notifications'
 import { pickPhoto } from '@/lib/pickPhoto'
-import { useSettingsStore, type ColorSchemePreference } from '@/stores/settingsStore'
-import { useThemePreviewStore } from '@/stores/themePreviewStore'
+import { useSettingsStore } from '@/stores/settingsStore'
 import { useAppTheme } from '@/theme/appTheme'
-import { avatars } from '@/theme/avatars'
-import { orbs } from '@/theme/orbs'
-import { palettes } from '@/theme/palettes'
+import { avatars, type AvatarOption } from '@/theme/avatars'
+import { orbs, type Orb } from '@/theme/orbs'
 
 type IconName = ComponentProps<typeof Ionicons>['name']
 
 const COLLAPSED_AVATAR_COUNT = 6
 
-const appearanceOptions: { value: ColorSchemePreference; label: string; hint: string; icon: IconName }[] = [
-
-  { value: 'system', label: 'Jak w systemie', hint: 'Zmienia się razem z telefonem', icon: 'phone-portrait-outline' },
-  { value: 'light', label: 'Jasny', hint: 'Dobry w dzień', icon: 'sunny-outline' },
-  { value: 'dark', label: 'Ciemny', hint: 'Lżejszy dla oczu wieczorem', icon: 'moon-outline' },
-
-]
-
-function StepTitle({ lead, children }: { lead: string; children: ReactNode }) {
+export function StepTitle({ lead, children }: { lead: string; children: ReactNode }) {
 
   return (
 
@@ -61,21 +52,22 @@ type NameStepProps = {
 
 export function NameStep({ name, onChangeName, onSubmit }: NameStepProps) {
 
+  const t = useStrings().onboarding.name
   const { fgMuted, isDark } = useAppTheme()
 
   return (
 
     <View className="gap-8">
 
-      <StepTitle lead="Cześć!">Jaką nazwę wybierasz?</StepTitle>
+      <StepTitle lead={t.lead}>{t.title}</StepTitle>
 
       <TextInput
         value={name}
         onChangeText={onChangeName}
         onSubmitEditing={onSubmit}
-        placeholder="Twoja nazwa"
+        placeholder={t.placeholder}
         placeholderTextColor={fgMuted}
-        accessibilityLabel="Twoja nazwa"
+        accessibilityLabel={t.placeholder}
         autoCapitalize="none"
         autoComplete="off"
         autoCorrect={false}
@@ -91,17 +83,19 @@ export function NameStep({ name, onChangeName, onSubmit }: NameStepProps) {
 type AvatarStepProps = {
 
   name: string
-  avatar: string
-  orb: string
+  avatar: AvatarOption['id']
+  orb: Orb['id']
   photo: string | null
   onSelectPhoto: (photo: string | null) => void
-  onSelectAvatar: (avatar: string) => void
-  onSelectOrb: (orb: string) => void
+  onSelectAvatar: (avatar: AvatarOption['id']) => void
+  onSelectOrb: (orb: Orb['id']) => void
 
 }
 
 export function AvatarStep({ name, avatar, orb, photo, onSelectAvatar, onSelectOrb, onSelectPhoto }: AvatarStepProps) {
 
+  const strings = useStrings()
+  const t = strings.onboarding.avatar
   const { fg } = useAppTheme()
   const [isExpanded, setIsExpanded] = useState(() => avatars.findIndex((option) => option.id === avatar) >= COLLAPSED_AVATAR_COUNT)
   const [photoStatus, setPhotoStatus] = useState<'idle' | 'picking' | 'error'>('idle')
@@ -131,13 +125,13 @@ export function AvatarStep({ name, avatar, orb, photo, onSelectAvatar, onSelectO
 
     <View className="gap-6">
 
-      <StepTitle lead={`${name},`}>wybierz swój profil.</StepTitle>
+      <StepTitle lead={`${name},`}>{t.title}</StepTitle>
 
       <View className="items-center">
         <Avatar avatar={avatar} orb={orb} photo={photo} size={120} animated />
       </View>
 
-      <View accessibilityRole="radiogroup" accessibilityLabel="Kolor orba" className="-mx-1 flex-row">
+      <View accessibilityRole="radiogroup" accessibilityLabel={t.orb} className="-mx-1 flex-row">
         {orbs.map((option) => {
 
           const isSelected = option.id === orb
@@ -147,7 +141,7 @@ export function AvatarStep({ name, avatar, orb, photo, onSelectAvatar, onSelectO
             <View key={option.id} className="w-1/6 items-center">
               <PressableScale
                 selected={isSelected}
-                accessibilityLabel={option.label}
+                accessibilityLabel={strings.orbs[option.id]}
                 onPress={() => onSelectOrb(option.id)}
                 className={`rounded-full border-2 p-1 ${isSelected ? 'border-fg' : 'border-transparent'}`}
               >
@@ -158,7 +152,7 @@ export function AvatarStep({ name, avatar, orb, photo, onSelectAvatar, onSelectO
         })}
       </View>
 
-      <View accessibilityRole="radiogroup" accessibilityLabel="Symbol" className="-mx-1 flex-row flex-wrap">
+      <View accessibilityRole="radiogroup" accessibilityLabel={t.symbol} className="-mx-1 flex-row flex-wrap">
         {visibleAvatars.map((option, index) => {
 
           const isSelected = !photo && option.id === avatar
@@ -172,7 +166,7 @@ export function AvatarStep({ name, avatar, orb, photo, onSelectAvatar, onSelectO
             >
               <PressableScale
                 selected={isSelected}
-                accessibilityLabel={option.label}
+                accessibilityLabel={strings.avatars[option.id]}
                 onPress={() => onSelectAvatar(option.id)}
                 className={`h-14 items-center justify-center rounded-2xl border-2 ${isSelected ? 'border-fg bg-fg/20' : 'border-transparent bg-fg/10'}`}
               >
@@ -187,14 +181,14 @@ export function AvatarStep({ name, avatar, orb, photo, onSelectAvatar, onSelectO
 
         <View className="items-center">
           <PressableScale onPress={() => setIsExpanded(!isExpanded)} className="h-11 flex-row items-center gap-1.5 px-4">
-            <Text className="text-sm font-semibold text-fg">{isExpanded ? 'Pokaż mniej' : 'Pokaż więcej'}</Text>
+            <Text className="text-sm font-semibold text-fg">{isExpanded ? t.showLess : t.showMore}</Text>
             <Ionicons name={isExpanded ? 'chevron-up' : 'chevron-down'} size={16} color={fg} />
           </PressableScale>
         </View>
 
         <View className="flex-row items-center gap-3">
           <View className="h-px flex-1 bg-fg/20" />
-          <Text className="text-sm text-fg/70">Albo ustaw własny</Text>
+          <Text className="text-sm text-fg/70">{t.separator}</Text>
           <View className="h-px flex-1 bg-fg/20" />
         </View>
 
@@ -207,14 +201,14 @@ export function AvatarStep({ name, avatar, orb, photo, onSelectAvatar, onSelectO
               className={`h-14 flex-row items-center justify-center gap-3 rounded-2xl border-2 ${photo ? 'border-fg bg-fg/20' : 'border-transparent bg-fg/10'}`}
             >
               {photoStatus === 'picking' ? <ActivityIndicator color={fg} /> : <Ionicons name="image-outline" size={20} color={fg} />}
-              <Text className="text-base font-semibold text-fg">{photo ? 'Zmień zdjęcie' : 'Wybierz z galerii'}</Text>
+              <Text className="text-base font-semibold text-fg">{photo ? t.changePhoto : t.pickPhoto}</Text>
             </PressableScale>
           </View>
 
           {photo && (
 
             <PressableScale
-              accessibilityLabel="Usuń zdjęcie"
+              accessibilityLabel={t.removePhoto}
               onPress={() => onSelectPhoto(null)}
               className="h-14 w-14 items-center justify-center rounded-2xl bg-fg/10"
             >
@@ -225,101 +219,9 @@ export function AvatarStep({ name, avatar, orb, photo, onSelectAvatar, onSelectO
 
         </View>
 
-        {photoStatus === 'error' && <ErrorMessage>Nie udało się otworzyć galerii. Spróbuj ponownie.</ErrorMessage>}
+        {photoStatus === 'error' && <ErrorMessage>{t.photoError}</ErrorMessage>}
 
       </Animated.View>
-    </View>
-  )
-}
-
-export function PaletteStep() {
-
-  const { palette: selected } = useAppTheme()
-  const setPaletteId = useThemePreviewStore((state) => state.setPaletteId)
-
-  return (
-
-    <View className="gap-8">
-
-      <StepTitle lead="Twój kolor.">Zmienisz go, kiedy chcesz.</StepTitle>
-
-      <View accessibilityRole="radiogroup" className="-mx-1.5 flex-row flex-wrap">
-        {palettes.map((palette) => {
-
-          const isSelected = palette.id === selected.id
-          const { stops, glow } = palette.dark
-
-          return (
-
-            <View key={palette.id} className="w-1/3 p-1.5">
-              <PressableScale
-                selected={isSelected}
-                accessibilityLabel={palette.name}
-                onPress={() => setPaletteId(palette.id)}
-                className={`items-center gap-3 rounded-3xl border-2 px-2 py-4 ${isSelected ? 'border-fg bg-fg/20' : 'border-transparent bg-fg/10'}`}
-              >
-
-                <View
-                  className="h-14 w-14 items-center justify-center rounded-full"
-                  style={{ backgroundImage: `linear-gradient(155deg, ${stops[2]} 10%, ${stops[3]} 60%, rgb(${glow}))` }}
-                >
-                  {isSelected && <Ionicons name="checkmark" size={26} color="white" />}
-                </View>
-
-                <Text numberOfLines={1} className="text-sm font-semibold text-fg">
-                  {palette.name}
-                </Text>
-              </PressableScale>
-            </View>
-          )
-        })}
-      </View>
-    </View>
-  )
-}
-
-export function AppearanceStep() {
-
-  const { fg } = useAppTheme()
-  const colorScheme = useSettingsStore((state) => state.colorScheme)
-  const setColorScheme = useSettingsStore((state) => state.setColorScheme)
-
-  return (
-
-    <View className="gap-8">
-
-      <StepTitle lead="Jasno czy ciemno?">Wybierz wygląd aplikacji.</StepTitle>
-
-      <View accessibilityRole="radiogroup" className="gap-3">
-        {appearanceOptions.map((option) => {
-
-          const isSelected = option.value === colorScheme
-
-          return (
-
-            <PressableScale
-              key={option.value}
-              selected={isSelected}
-              accessibilityLabel={option.label}
-              onPress={() => setColorScheme(option.value)}
-              className={`flex-row items-center gap-4 rounded-3xl border-2 p-4 ${isSelected ? 'border-fg bg-fg/20' : 'border-transparent bg-fg/10'}`}
-            >
-
-              <View className="h-12 w-12 items-center justify-center rounded-full bg-fg/10">
-                <Ionicons name={option.icon} size={24} color={fg} />
-              </View>
-
-              <View className="flex-1">
-                <Text className="text-lg font-semibold text-fg">{option.label}</Text>
-                <Text className="text-sm text-fg/70">{option.hint}</Text>
-              </View>
-
-              {isSelected && <Ionicons name="checkmark-circle" size={26} color={fg} />}
-
-            </PressableScale>
-          )
-        })}
-      </View>
     </View>
   )
 }
@@ -366,6 +268,7 @@ function SettingRow({ icon, label, hint, value, disabled, onChange }: SettingRow
 
 export function SettingsStep() {
 
+  const t = useStrings().onboarding.settings
   const hapticsEnabled = useSettingsStore((state) => state.hapticsEnabled)
   const remindersEnabled = useSettingsStore((state) => state.remindersEnabled)
   const setHapticsEnabled = useSettingsStore((state) => state.setHapticsEnabled)
@@ -396,28 +299,28 @@ export function SettingsStep() {
 
     <View className="gap-8">
 
-      <StepTitle lead="Ostatnia rzecz.">Ustaw resztę pod siebie.</StepTitle>
+      <StepTitle lead={t.lead}>{t.title}</StepTitle>
 
       <View className="gap-3">
 
         <SettingRow
           icon="pulse-outline"
-          label="Wibracje"
-          hint="Lekkie stuknięcie przy dotyku"
+          label={t.haptics}
+          hint={t.hapticsHint}
           value={hapticsEnabled}
           onChange={setHapticsEnabled}
         />
 
         <SettingRow
           icon="notifications-outline"
-          label="Przypomnienia"
-          hint={`Codziennie o ${DAILY_REMINDER_HOUR}:00`}
+          label={t.reminders}
+          hint={t.remindersHint(DAILY_REMINDER_HOUR)}
           value={remindersEnabled}
           disabled={reminderStatus === 'saving'}
           onChange={toggleReminders}
         />
 
-        {reminderStatus === 'error' && <ErrorMessage>Nie udało się zmienić przypomnień. Sprawdź zgodę na powiadomienia w ustawieniach telefonu.</ErrorMessage>}
+        {reminderStatus === 'error' && <ErrorMessage>{t.remindersError}</ErrorMessage>}
 
       </View>
     </View>

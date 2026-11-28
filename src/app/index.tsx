@@ -9,7 +9,8 @@ import { PressableScale } from '@/components/pressableScale'
 import type { Account } from '@/db/schema'
 import { useActiveAccount } from '@/hooks/useActiveAccount'
 import { useIntroReveal } from '@/hooks/useIntroReveal'
-import { formatShortDate, formatToday, greetingFor } from '@/lib/date'
+import { useStrings } from '@/i18n/useStrings'
+import { formatShortDate, formatToday, partOfDay } from '@/lib/date'
 import { enterFromBelow } from '@/lib/motion'
 import { useAppTheme } from '@/theme/appTheme'
 
@@ -27,10 +28,11 @@ export default function WelcomeScreen() {
 
 function Welcome({ account }: { account: Account }) {
 
+  const t = useStrings()
   const insets = useSafeAreaInsets()
   const isRevealed = useIntroReveal()
   const { fg } = useAppTheme()
-  const { weekday, day } = formatToday()
+  const { weekday, day } = formatToday(t.locale)
 
   return (
 
@@ -47,7 +49,7 @@ function Welcome({ account }: { account: Account }) {
                 {weekday}, <Text className="text-fg/60">{day}</Text>
               </Text>
 
-              <PressableScale accessibilityLabel={`Konto ${account.name}, zmień konto`} onPress={() => router.push('/accounts')}>
+              <PressableScale accessibilityLabel={t.home.switchAccount(account.name)} onPress={() => router.push('/accounts')}>
                 <Avatar avatar={account.avatar} orb={account.orb} photo={account.photo} animated />
               </PressableScale>
 
@@ -58,9 +60,9 @@ function Welcome({ account }: { account: Account }) {
 
             <Text className="mt-16 text-[38px] font-bold leading-[48px] text-fg/60">
 
-              <Text className="text-fg">{greetingFor()},</Text> {account.name}! Czas na{' '}
+              <Text className="text-fg">{t.home.greeting[partOfDay()]},</Text> {account.name}! {t.home.timeFor}{' '}
               <Ionicons name="calculator-outline" size={32} color={fg} importantForAccessibility="no" accessibilityElementsHidden />{' '}
-              <Text className="text-fg">trening z matmy</Text>. Zaczynamy?{' '}
+              <Text className="text-fg">{t.home.training}</Text>. {t.home.ready}{' '}
               <Ionicons name="rocket-outline" size={32} color={fg} importantForAccessibility="no" accessibilityElementsHidden />
 
             </Text>
@@ -73,20 +75,17 @@ function Welcome({ account }: { account: Account }) {
             <View className="flex-row gap-6">
 
               <Text className="text-sm text-fg/70">
-                Konto: <Text className="text-fg">offline</Text>
+                {t.home.account} <Text className="text-fg">{t.home.offline}</Text>
               </Text>
 
               <Text className="text-sm text-fg/70">
-                Od: <Text className="text-fg">{formatShortDate(account.createdAt)}</Text>
+                {t.home.since} <Text className="text-fg">{formatShortDate(t.locale, account.createdAt)}</Text>
               </Text>
 
             </View>
           </Animated.View>
         </View>
-
       )}
     </View>
-
   )
-
 }

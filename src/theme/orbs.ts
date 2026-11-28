@@ -1,7 +1,8 @@
+import type { Strings } from '@/i18n/strings'
+
 export type Orb = {
 
-  id: string
-  label: string
+  id: keyof Strings['orbs']
   color: string
   ink: string
 
@@ -9,12 +10,12 @@ export type Orb = {
 
 export const orbs: Orb[] = [
 
-  { id: 'blue', label: 'Niebieski', color: '#1a73f2', ink: '#04173a' },
-  { id: 'teal', label: 'Morski', color: '#0fb5a2', ink: '#02312c' },
-  { id: 'violet', label: 'Fioletowy', color: '#8b5cf6', ink: '#1d0b47' },
-  { id: 'pink', label: 'Różowy', color: '#ec4899', ink: '#450a28' },
-  { id: 'orange', label: 'Pomarańczowy', color: '#f97316', ink: '#431a04' },
-  { id: 'lime', label: 'Limonkowy', color: '#84cc16', ink: '#1d3005' },
+  { id: 'blue', color: '#1a73f2', ink: '#04173a' },
+  { id: 'teal', color: '#0fb5a2', ink: '#02312c' },
+  { id: 'violet', color: '#8b5cf6', ink: '#1d0b47' },
+  { id: 'pink', color: '#ec4899', ink: '#450a28' },
+  { id: 'orange', color: '#f97316', ink: '#431a04' },
+  { id: 'lime', color: '#84cc16', ink: '#1d3005' },
 
 ]
 
