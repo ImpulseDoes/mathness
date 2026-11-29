@@ -1,4 +1,3 @@
-import { useIsFocused } from 'expo-router'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { Text, useWindowDimensions, View } from 'react-native'
 import Animated, { Easing, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated'
@@ -33,7 +32,6 @@ export function MonthCalendar({ days, today }: MonthCalendarProps) {
   const { width: windowWidth } = useWindowDimensions()
   const [currentYear, currentMonthNumber] = today.split('-').map(Number)
   const currentMonth = currentMonthNumber - 1
-  const isFocused = useIsFocused()
   const isMotionReduced = useReducedMotion()
   const [{ year, month }, setShown] = useState({ year: currentYear, month: currentMonth })
   const { swap, style: swapStyle } = useSwap()
@@ -74,13 +72,13 @@ export function MonthCalendar({ days, today }: MonthCalendarProps) {
 
     const shownMonth = `${year}-${month}`
 
-    if (!isFocused || revealedMonth.current === shownMonth) return
+    if (revealedMonth.current === shownMonth) return
 
     revealedMonth.current = shownMonth
     reveal.set(0)
     reveal.set(withTiming(1, { duration: REVEAL_MS, easing: Easing.linear }))
 
-  }, [year, month, isFocused, reveal])
+  }, [year, month, reveal])
 
   function showMonth(step: 1 | -1) {
 

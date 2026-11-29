@@ -7,8 +7,8 @@ const PALETTE_ICONS = ['ocean', 'aurora', 'violet', 'rose', 'sunset', 'graphite'
 
 const VARIANTS = {
 
-  development: { name: 'mathness client', id: 'pl.idoes.math.devclient', scheme: 'mathness-client' },
-  nightly: { name: 'mathness nightly', id: 'pl.idoes.math.dev', scheme: 'mathness-nightly' },
+  development: { name: 'Mathness (Client)', id: 'pl.idoes.math.devclient', scheme: 'mathness-client' },
+  nightly: { name: 'Mathness (Nightly)', id: 'pl.idoes.math.dev', scheme: 'mathness-nightly' },
 
 }
 

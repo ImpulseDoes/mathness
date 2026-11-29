@@ -11,7 +11,8 @@ const DRAGGING = 1
 const SETTLING = 2
 const NO_PAGE = -1
 const OFFSCREEN = 10_000
-const ACTIVATION_DISTANCE = 12
+const ACTIVATION_DISTANCE = 18
+const VERTICAL_FAIL = 10
 const MIN_RELEASE_MS = 160
 const EXTRA_RELEASE_MS = 160
 const SHRINK = 0.08
@@ -168,7 +169,7 @@ export function usePagerGesture({ count, width, from, to, progress, overscroll, 
     enabled,
     maxPointers: 1,
     activeOffsetX: [-ACTIVATION_DISTANCE, ACTIVATION_DISTANCE],
-    failOffsetY: [-ACTIVATION_DISTANCE, ACTIVATION_DISTANCE],
+    failOffsetY: [-VERTICAL_FAIL, VERTICAL_FAIL],
 
     onActivate: ({ translationX }) => {
 

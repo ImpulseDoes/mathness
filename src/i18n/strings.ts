@@ -354,6 +354,8 @@ const pl = {
     appIcon: 'Ikona aplikacji',
     appIconHint: 'Wybierz kolor ikony na ekranie głównym',
     iconNightly: 'Nightly',
+    showMore: 'Pokaż więcej',
+    showLess: 'Pokaż mniej',
     version: (version: string) => `v${version}`,
     copyright: (year: number) => `© ${year} idoes. Wszelkie prawa zastrzeżone.`
 
@@ -729,6 +731,8 @@ const en: Strings = {
     appIcon: 'App icon',
     appIconHint: 'Pick the icon colour on your home screen',
     iconNightly: 'Nightly',
+    showMore: 'See more',
+    showLess: 'See less',
     version: (version) => `v${version}`,
     copyright: (year) => `© ${year} idoes. All rights reserved.`
 

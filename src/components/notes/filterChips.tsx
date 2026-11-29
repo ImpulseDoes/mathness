@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { ScrollView, StyleSheet, Text, View } from 'react-native'
+import { StyleSheet, Text, View } from 'react-native'
+import { ScrollView } from 'react-native-gesture-handler'
 import Animated, { Easing, useDerivedValue, useSharedValue, withTiming } from 'react-native-reanimated'
 import { FluidIndicator } from '@/components/fluidIndicator'
 import { PressableScale } from '@/components/pressableScale'
