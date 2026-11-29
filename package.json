@@ -61,8 +61,7 @@
     "icons": "bun scripts/buildIconFont.ts",
     "app-icons": "bun scripts/buildAppIcons.ts",
     "typecheck": "tsc --noEmit",
-    "build:dev:android": "eas-cli build --profile development --platform android",
-    "build:dev:ios": "eas-cli build --profile development --platform ios"
+    "build:client": "bunx eas-cli build --profile development --platform android"
   },
   "private": true,
   "patchedDependencies": {
