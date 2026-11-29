@@ -77,3 +77,33 @@ export async function disableDailyReminder() {
   await Notifications?.cancelScheduledNotificationAsync(DAILY_REMINDER_ID)
 
 }
+
+const FOCUS_END_ID = 'focus-end'
+
+export async function scheduleFocusEnd(endsAt: number, minutes: number) {
+
+  if (!Notifications || Platform.OS === 'web') return
+
+  await Notifications.cancelScheduledNotificationAsync(FOCUS_END_ID)
+
+  if (!(await ensureNotificationPermissions())) return
+
+  const { sessions } = getStrings()
+
+  await Notifications.scheduleNotificationAsync({
+
+    identifier: FOCUS_END_ID,
+    content: { title: sessions.doneTitle, body: sessions.doneBody(minutes) },
+    trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: endsAt },
+
+  })
+
+}
+
+export async function cancelFocusEnd() {
+
+  if (!Notifications || Platform.OS === 'web') return
+
+  await Notifications.cancelScheduledNotificationAsync(FOCUS_END_ID)
+
+}

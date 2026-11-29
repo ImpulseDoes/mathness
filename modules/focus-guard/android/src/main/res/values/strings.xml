@@ -1,0 +1,5 @@
+<resources>
+  <string name="focus_blocker_label">mathness: blocking during sessions</string>
+  <string name="focus_blocker_description">While a study session is running, mathness closes distracting apps such as Instagram, TikTok and YouTube. It only reads which app is opened and nothing else.</string>
+  <string name="focus_channel_name">Study sessions</string>
+</resources>

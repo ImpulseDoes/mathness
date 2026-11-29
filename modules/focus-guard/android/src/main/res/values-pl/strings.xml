@@ -1,0 +1,5 @@
+<resources>
+  <string name="focus_blocker_label">mathness: blokada podczas sesji</string>
+  <string name="focus_blocker_description">Gdy trwa sesja nauki, mathness zamyka rozpraszające aplikacje, takie jak Instagram, TikTok czy YouTube. Sprawdza tylko, która aplikacja się otwiera, i nic więcej.</string>
+  <string name="focus_channel_name">Sesje nauki</string>
+</resources>

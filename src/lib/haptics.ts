@@ -1,5 +1,5 @@
 import * as Haptics from 'expo-haptics'
-import { Platform } from 'react-native'
+import { Platform, Vibration } from 'react-native'
 
 import { useSettingsStore } from '@/stores/settingsStore'
 
@@ -25,5 +25,15 @@ export function resultHaptic(isCorrect: boolean) {
   if (!useSettingsStore.getState().hapticsEnabled) return
 
   Haptics.notificationAsync(isCorrect ? Haptics.NotificationFeedbackType.Success : Haptics.NotificationFeedbackType.Error)
+
+}
+
+export function tickHaptic(isMajor: boolean) {
+
+  if (!useSettingsStore.getState().hapticsEnabled) return
+
+  if (Platform.OS === 'android') Vibration.vibrate(isMajor ? 28 : 14)
+  else if (isMajor) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
+  else Haptics.selectionAsync()
 
 }

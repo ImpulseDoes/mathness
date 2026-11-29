@@ -1,0 +1,77 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: EAS build profile
+        type: choice
+        options: [development, preview]
+        default: development
+
+permissions:
+  contents: write
+
+concurrency:
+  group: eas-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '--build')
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+
+    steps:
+      - name: Pick profile
+        id: profile
+        env:
+          MESSAGE: ${{ github.event.head_commit.message }}
+          INPUT: ${{ inputs.profile }}
+        run: |
+          profile="${INPUT:-development}"
+          if [[ "$MESSAGE" =~ --build[[:space:]]+(development|preview) ]]; then
+            profile="${BASH_REMATCH[1]}"
+          fi
+          echo "name=$profile" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Build on EAS
+        id: eas
+        run: |
+          eas build --platform android --profile "${{ steps.profile.outputs.name }}" --non-interactive --wait --json > build.json
+          echo "url=$(jq -r '.[0].artifacts.buildUrl' build.json)" >> "$GITHUB_OUTPUT"
+          echo "version=$(jq -r '.[0].appVersion' build.json)" >> "$GITHUB_OUTPUT"
+          echo "page=https://expo.dev/accounts/$(jq -r '.expo.owner' app.json)/projects/$(jq -r '.expo.slug' app.json)/builds/$(jq -r '.[0].id' build.json)" >> "$GITHUB_OUTPUT"
+
+      - name: Download APK
+        run: curl --fail --location --output "mathness-${{ steps.profile.outputs.name }}.apk" "${{ steps.eas.outputs.url }}"
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          profile="${{ steps.profile.outputs.name }}"
+          tag="build-${{ github.run_number }}-$profile"
+          notes="$(printf '%s\n\nCommit: %s\nEAS: %s' "${MESSAGE:-Manual build}" "${GITHUB_SHA::7}" "${{ steps.eas.outputs.page }}")"
+          flags=()
+          if [[ "$profile" == "development" ]]; then flags+=(--prerelease); fi
+          gh release create "$tag" "mathness-$profile.apk" \
+            --target "$GITHUB_SHA" \
+            --title "mathness ${{ steps.eas.outputs.version }} ($profile #${{ github.run_number }})" \
+            --notes "$notes" \
+            "${flags[@]}"
