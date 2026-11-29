@@ -1,46 +1,48 @@
 import { router } from 'expo-router'
-import { useTabTrigger } from 'expo-router/ui'
-import { useEffect, useEffectEvent, useRef } from 'react'
 import { StyleSheet, View } from 'react-native'
-import Animated, { useAnimatedStyle, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated'
+import Animated, { useAnimatedStyle, useDerivedValue, type SharedValue } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Avatar } from '@/components/avatar'
+import { FluidIndicator } from '@/components/fluidIndicator'
 import { Icon } from '@/components/icon'
 import { PressableScale } from '@/components/pressableScale'
+import { useTabPager } from '@/components/tabPager/tabPagerProvider'
 import type { Account } from '@/db/schema'
 import { useStrings } from '@/i18n/useStrings'
-import { EASE_OUT, enterFromBelow } from '@/lib/motion'
+import { getFluidPath } from '@/lib/fluid'
+import { enterFromBelow } from '@/lib/motion'
+import { getFluidSpan } from '@/lib/pager'
 import { useAppTheme } from '@/theme/appTheme'
 import { tabs, type Tab } from './tabs'
 
 const SIZE = 52
+const RADIUS = SIZE / 2
 const GAP = 6
 const STEP = SIZE + GAP
+const TABS_WIDTH = tabs.length * STEP - GAP
 const ICON_SIZE = 22
 const PADDING = 16
-const LEAD_MS = 170
-const TRAIL_MS = 250
 
 type TabButtonProps = {
 
   tab: Tab
   index: number
   isActive: boolean
-  start: SharedValue<number>
-  end: SharedValue<number>
+  span: SharedValue<{ start: number, end: number }>
   onPress: () => void
 
 }
 
-function TabButton({ tab, index, isActive, start, end, onPress }: TabButtonProps) {
+function TabButton({ tab, index, isActive, span, onPress }: TabButtonProps) {
 
   const t = useStrings()
   const { fg, bg } = useAppTheme()
-  const left = index * STEP
 
   const coveredStyle = useAnimatedStyle(() => {
 
-    const covered = (Math.min(end.get(), left + SIZE) - Math.max(start.get(), left)) / SIZE
+    const left = index * STEP
+    const { start, end } = span.get()
+    const covered = (Math.min(end * STEP, left) - Math.max(start * STEP, left) + SIZE) / SIZE
 
     return { opacity: Math.max(0, Math.min(1, covered)) }
 
@@ -67,52 +69,17 @@ export function NavBar({ account }: { account: Account }) {
   const t = useStrings()
   const insets = useSafeAreaInsets()
   const { fg } = useAppTheme()
-  const { getTrigger, switchTab } = useTabTrigger({ name: tabs[0].name })
-  const activeIndex = Math.max(0, tabs.findIndex((tab) => getTrigger(tab.name)?.isFocused))
-  const targetIndex = useRef(activeIndex)
-  const start = useSharedValue(activeIndex * STEP)
-  const end = useSharedValue(activeIndex * STEP + SIZE)
-  const startStyle = useAnimatedStyle(() => ({ transform: [{ translateX: start.get() }] }))
-  const endStyle = useAnimatedStyle(() => ({ transform: [{ translateX: end.get() - SIZE }] }))
+  const { pager, activeIndex } = useTabPager()
+  const { from, to, progress, goTo } = pager
+  const span = useDerivedValue(() => getFluidSpan(from.get(), to.get(), progress.get()))
 
-  const bridgeStyle = useAnimatedStyle(() => ({
+  const path = useDerivedValue(() => {
 
-    transform: [
+    const { start, end } = span.get()
 
-      { translateX: (start.get() + end.get() - SIZE) / 2 },
-      { scaleX: Math.max(0.001, (end.get() - start.get()) / SIZE - 1) },
+    return getFluidPath(start * STEP + RADIUS, end * STEP + RADIUS, RADIUS, RADIUS, end - start)
 
-    ],
-
-  }))
-
-  function moveIndicator(index: number) {
-
-    if (index === targetIndex.current) return
-
-    const movesRight = index > targetIndex.current
-    const target = index * STEP
-
-    targetIndex.current = index
-    start.set(withTiming(target, { duration: movesRight ? TRAIL_MS : LEAD_MS, easing: EASE_OUT }))
-    end.set(withTiming(target + SIZE, { duration: movesRight ? LEAD_MS : TRAIL_MS, easing: EASE_OUT }))
-
-  }
-
-  const followActiveTab = useEffectEvent(moveIndicator)
-
-  useEffect(() => {
-
-    followActiveTab(activeIndex)
-
-  }, [activeIndex])
-
-  function openTab(index: number) {
-
-    moveIndicator(index)
-    switchTab(tabs[index].name, {})
-
-  }
+  })
 
   return (
 
@@ -127,9 +94,7 @@ export function NavBar({ account }: { account: Account }) {
 
           ))}
 
-          <Animated.View style={[styles.circle, { backgroundColor: fg }, startStyle]} />
-          <Animated.View style={[styles.circle, { backgroundColor: fg }, endStyle]} />
-          <Animated.View style={[styles.bridge, { backgroundColor: fg }, bridgeStyle]} />
+          <FluidIndicator width={TABS_WIDTH} height={SIZE} color={fg} path={path} />
 
           {tabs.map((tab, index) => (
 
@@ -138,9 +103,8 @@ export function NavBar({ account }: { account: Account }) {
               tab={tab}
               index={index}
               isActive={index === activeIndex}
-              start={start}
-              end={end}
-              onPress={() => openTab(index)}
+              span={span}
+              onPress={() => goTo(index)}
             />
 
           ))}
@@ -166,8 +130,7 @@ const styles = StyleSheet.create({
 
   bar: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: PADDING, paddingTop: PADDING },
   tabs: { flexDirection: 'row', gap: GAP },
-  circle: { position: 'absolute', left: 0, width: SIZE, height: SIZE, borderRadius: SIZE / 2 },
-  bridge: { position: 'absolute', left: 0, width: SIZE, height: SIZE },
+  circle: { position: 'absolute', left: 0, width: SIZE, height: SIZE, borderRadius: RADIUS },
   button: { width: SIZE, height: SIZE, alignItems: 'center', justifyContent: 'center' },
   covered: { position: 'absolute', top: 0, left: 0 },
 

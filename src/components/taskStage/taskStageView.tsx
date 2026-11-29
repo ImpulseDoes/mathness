@@ -1,4 +1,4 @@
-import { useDeferredValue, type RefObject } from 'react'
+import type { RefObject } from 'react'
 import { StyleSheet, View, type ViewInstance } from 'react-native'
 import Animated, { interpolate, useAnimatedStyle, useDerivedValue, type SharedValue } from 'react-native-reanimated'
 import { useSafeAreaFrame } from 'react-native-safe-area-context'
@@ -7,33 +7,37 @@ import { TaskTile } from '@/components/challenge/taskTile'
 import { GrainyGradient } from '@/components/grainyGradient'
 import { OFFSCREEN, TouchShield } from '@/components/overlay/touchShield'
 import { useChallenge } from '@/hooks/useChallenge'
+import type { Pager } from '@/hooks/usePager'
+import { usePreloadReady } from '@/hooks/usePreloadReady'
 import { useToday } from '@/hooks/useToday'
-import { getExpandFrame, type Rect } from '@/lib/expand'
-import { useIntroStore } from '@/stores/introStore'
+import { getExpandFrame, getPull, type Rect } from '@/lib/expand'
 import { useOverlayStore } from '@/stores/overlayStore'
 import { useSessionStore } from '@/stores/sessionStore'
 import { useAppTheme } from '@/theme/appTheme'
 import { NO_TASK } from './taskStageContext'
 
 const SCRIM_OPACITY = 0.6
+const PULL_REVEAL = 0.5
 
 type TaskStageViewProps = {
 
   ref: RefObject<ViewInstance | null>
+  pager: Pager
   slot: number
   session: number
   tileWidth: number
   progress: SharedValue<number>
   origin: SharedValue<Rect | null>
   coveredSlot: SharedValue<number>
+  dragX: SharedValue<number>
+  dragY: SharedValue<number>
   isVisible: SharedValue<boolean>
   isShielded: SharedValue<boolean>
-  onChangeSlot: (slot: number) => void
   onClose: () => void
 
 }
 
-export function TaskStageView({ ref, slot, session, tileWidth, progress, origin, coveredSlot, isVisible, isShielded, onChangeSlot, onClose }: TaskStageViewProps) {
+export function TaskStageView({ ref, pager, slot, session, tileWidth, progress, origin, coveredSlot, dragX, dragY, isVisible, isShielded, onClose }: TaskStageViewProps) {
 
   const { width, height } = useSafeAreaFrame()
   const { bg } = useAppTheme()
@@ -41,13 +45,12 @@ export function TaskStageView({ ref, slot, session, tileWidth, progress, origin,
   const { problems, answers, isLoading } = useChallenge(today)
   const accountId = useSessionStore((state) => state.activeAccountId)
   const isTaskOpen = useOverlayStore((state) => state.isTaskOpen)
-  const isIntroDone = useIntroStore((state) => state.phase === 'done')
-  const canPreload = useDeferredValue(isIntroDone, false)
-  const frame = useDerivedValue(() => getExpandFrame(origin.get(), progress.get(), width, height))
+  const canPreload = usePreloadReady()
+  const frame = useDerivedValue(() => getExpandFrame(origin.get(), progress.get(), width, height, dragX.get(), dragY.get()))
 
   const scrimStyle = useAnimatedStyle(() => ({
 
-    opacity: progress.get() * SCRIM_OPACITY,
+    opacity: progress.get() * SCRIM_OPACITY * (1 - getPull(dragY.get(), height) * PULL_REVEAL),
     transform: [{ translateX: isVisible.get() ? 0 : OFFSCREEN }],
 
   }))
@@ -118,13 +121,14 @@ export function TaskStageView({ ref, slot, session, tileWidth, progress, origin,
 
               <Animated.View style={[StyleSheet.absoluteFill, sessionStyle]}>
                 <ChallengeSession
-                  key={`${accountId}/${today}/${session}`}
+                  key={`${accountId}/${today}`}
                   accountId={accountId}
                   date={today}
                   problems={problems}
                   answers={answers}
+                  pager={pager}
                   slot={slot}
-                  onChangeSlot={onChangeSlot}
+                  session={session}
                   onClose={onClose}
                 />
               </Animated.View>

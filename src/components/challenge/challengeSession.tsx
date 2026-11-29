@@ -1,6 +1,7 @@
 import { router } from 'expo-router'
-import { useRef, useState } from 'react'
-import { ScrollView, Text, View, type ScrollViewInstance } from 'react-native'
+import { useState } from 'react'
+import { Text, View } from 'react-native'
+import { GestureDetector } from 'react-native-gesture-handler'
 import Animated, { ZoomIn } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { ErrorMessage } from '@/components/errorMessage'
@@ -9,17 +10,35 @@ import { PrimaryButton } from '@/components/primaryButton'
 import { saveChallengeAnswer } from '@/db/challenges'
 import type { ChallengeAnswer } from '@/db/schema'
 import { useDatabase } from '@/db/useDatabase'
+import { useCloseGesture } from '@/hooks/useCloseGesture'
+import { usePagerGesture, type Pager } from '@/hooks/usePager'
 import { useSwap } from '@/hooks/useSwap'
 import { useStrings } from '@/i18n/useStrings'
 import type { Problem } from '@/lib/challenge/problems'
 import { resultHaptic } from '@/lib/haptics'
 import { EASE_OUT, enterFromBelow } from '@/lib/motion'
+import { useOverlayStore } from '@/stores/overlayStore'
 import { ChallengeProgress } from './challengeProgress'
 import { HintSheet } from './hintSheet'
-import { ProblemView } from './problemView'
-import { TaskToolbar } from './taskToolbar'
+import { TaskPage } from './taskPage'
 
 const GOOD_SCORE = 0.6
+
+type SessionState = {
+
+  id: number
+  picks: Record<number, number>
+  checked: number[]
+  failedSlot: number | null
+  showsSummary: boolean
+
+}
+
+function createSession(id: number): SessionState {
+
+  return { id, picks: {}, checked: [], failedSlot: null, showsSummary: false }
+
+}
 
 type ChallengeSessionProps = {
 
@@ -27,58 +46,72 @@ type ChallengeSessionProps = {
   date: string
   problems: Problem[]
   answers: Map<number, ChallengeAnswer>
+  pager: Pager
   slot: number
-  onChangeSlot: (slot: number) => void
+  session: number
   onClose: () => void
 
 }
 
-export function ChallengeSession({ accountId, date, problems, answers, slot, onChangeSlot, onClose }: ChallengeSessionProps) {
+export function ChallengeSession({ accountId, date, problems, answers, pager, slot, session, onClose }: ChallengeSessionProps) {
 
   const { challenges: t, common } = useStrings()
   const db = useDatabase()
   const insets = useSafeAreaInsets()
-  const scrollView = useRef<ScrollViewInstance>(null)
-  const [selected, setSelected] = useState<number | null>(null)
-  const [isChecked, setIsChecked] = useState(false)
-  const [hasAnswered, setHasAnswered] = useState(false)
-  const [hasError, setHasError] = useState(false)
-  const [showsSummary, setShowsSummary] = useState(false)
+  const isTaskOpen = useOverlayStore((state) => state.isTaskOpen)
+  const [state, setState] = useState(() => createSession(session))
   const [showsHints, setShowsHints] = useState(false)
   const { swap, style: swapStyle } = useSwap()
+  const { picks, checked, failedSlot, showsSummary } = state
+  const headerCloseGesture = useCloseGesture()
+  const summaryCloseGesture = useCloseGesture()
+  const gesture = usePagerGesture(pager, isTaskOpen && !showsSummary && !showsHints)
+
+  if (state.id !== session) setState(createSession(session))
+
   const problem = problems[slot]
-  const saved = answers.get(slot)
-  const answer = saved?.answer ?? selected
-  const isRevealed = saved !== undefined || isChecked
+  const selected = picks[slot] ?? null
+  const isRevealed = answers.has(slot) || checked.includes(slot)
+  const hasAnswered = checked.length > 0
   const nextSlot = problems.map((_, index) => (slot + 1 + index) % problems.length).find((index) => index !== slot && !answers.has(index))
   const correctCount = [...answers.values()].filter(({ isCorrect }) => isCorrect).length
   const score = correctCount / problems.length
 
-  const results = problems.map((_, index) => {
+  const results = problems.map(({ correct }, index) => {
 
-    if (index === slot && isChecked && !saved) return selected === problem.correct
+    const saved = answers.get(index)
 
-    return answers.get(index)?.isCorrect
+    return saved || !checked.includes(index) ? saved?.isCorrect : picks[index] === correct
 
   })
 
+  function selectAnswer(answeredSlot: number, answer: number) {
+
+    setState((current) => ({ ...current, picks: { ...current.picks, [answeredSlot]: answer } }))
+
+  }
+
+  function openScratchpad(openedSlot: number) {
+
+    router.push({ pathname: '/scratchpad', params: { date, slot: openedSlot } })
+
+  }
+
   function check() {
 
-    if (selected === null || isRevealed) return
+    if (selected === null) return
 
     const isCorrect = selected === problem.correct
 
     try {
 
       saveChallengeAnswer(db, { accountId, date, slot, topic: problem.topic, answer: selected, isCorrect })
-      setHasError(false)
-      setIsChecked(true)
-      setHasAnswered(true)
+      setState((current) => ({ ...current, checked: [...current.checked, slot], failedSlot: null }))
       resultHaptic(isCorrect)
 
     } catch {
 
-      setHasError(true)
+      setState((current) => ({ ...current, failedSlot: slot }))
 
     }
 
@@ -86,22 +119,21 @@ export function ChallengeSession({ accountId, date, problems, answers, slot, onC
 
   function advance() {
 
-    if (nextSlot !== undefined) {
-
-      swap(1, () => {
-
-        onChangeSlot(nextSlot)
-        setSelected(null)
-        setIsChecked(false)
-
-      })
-
-    } else if (hasAnswered && !showsSummary) swap(1, () => setShowsSummary(true))
+    if (nextSlot !== undefined) pager.goTo(nextSlot)
+    else if (hasAnswered && !showsSummary) swap(1, () => setState((current) => ({ ...current, showsSummary: true })))
     else onClose()
 
   }
 
-  const canPress = isRevealed || selected !== null
+  function pressMainButton() {
+
+    if (!pager.isShowing(slot)) return
+
+    if (isRevealed) advance()
+    else check()
+
+  }
+
   const advanceLabel = nextSlot !== undefined ? t.next : hasAnswered && !showsSummary ? t.showResult : t.done
 
   return (
@@ -114,81 +146,74 @@ export function ChallengeSession({ accountId, date, problems, answers, slot, onC
         style={{ paddingTop: insets.top + 16, paddingBottom: insets.bottom + 24 }}
       >
 
-        <View className="h-12 flex-row items-center gap-4 px-5">
+        <GestureDetector gesture={headerCloseGesture}>
+          <View collapsable={false} className="h-12 flex-row items-center gap-4 px-5">
 
-          <IconButton icon="close" label={common.close} onPress={onClose} />
+            <IconButton icon="close" label={common.close} onPress={onClose} />
 
-          <View className="flex-1">
-            <ChallengeProgress
-              results={results}
-              current={showsSummary ? undefined : slot}
-              label={showsSummary ? t.score(correctCount, problems.length) : t.task(slot + 1, problems.length)}
-            />
-          </View>
-
-        </View>
-
-        <Animated.View style={[{ flex: 1 }, swapStyle]}>
-
-          {!showsSummary && (
-
-            <View className="px-5 pt-5">
-              <TaskToolbar
-                problem={problem}
-                onOpenScratchpad={() => router.push({ pathname: '/scratchpad', params: { date, slot } })}
-                onOpenHints={() => setShowsHints(true)}
+            <View className="flex-1">
+              <ChallengeProgress
+                results={results}
+                pager={showsSummary ? undefined : pager}
+                label={showsSummary ? t.score(correctCount, problems.length) : t.task(slot + 1, problems.length)}
               />
             </View>
 
-          )}
+          </View>
+        </GestureDetector>
 
-          {showsSummary ? (
+        <GestureDetector gesture={gesture}>
+          <Animated.View style={[{ flex: 1 }, swapStyle]}>
+            {showsSummary ? (
 
-            <View className="flex-1 items-center justify-center gap-4 px-7">
+              <GestureDetector gesture={summaryCloseGesture}>
+                <View collapsable={false} className="flex-1 items-center justify-center gap-4 px-7">
 
-              <Animated.View entering={ZoomIn.duration(280).easing(EASE_OUT)}>
-                <Text accessibilityLabel={t.score(correctCount, problems.length)} className="text-[96px] font-bold leading-[112px] text-fg">
-                  {correctCount}<Text className="text-fg/50">/{problems.length}</Text>
-                </Text>
-              </Animated.View>
+                  <Animated.View entering={ZoomIn.duration(280).easing(EASE_OUT)}>
+                    <Text accessibilityLabel={t.score(correctCount, problems.length)} className="text-[96px] font-bold leading-[112px] text-fg">
+                      {correctCount}<Text className="text-fg/50">/{problems.length}</Text>
+                    </Text>
+                  </Animated.View>
 
-              <Animated.View entering={enterFromBelow(1)}>
-                <Text accessibilityRole="header" className="text-center text-[28px] font-bold leading-10 text-fg">
-                  {score === 1 ? t.results.perfect : score >= GOOD_SCORE ? t.results.good : t.results.weak}
-                </Text>
-                <Text className="text-center text-lg text-fg">{t.tomorrow}</Text>
-              </Animated.View>
+                  <Animated.View entering={enterFromBelow(1)}>
+                    <Text accessibilityRole="header" className="text-center text-[28px] font-bold leading-10 text-fg">
+                      {score === 1 ? t.results.perfect : score >= GOOD_SCORE ? t.results.good : t.results.weak}
+                    </Text>
+                    <Text className="text-center text-lg text-fg">{t.tomorrow}</Text>
+                  </Animated.View>
 
-            </View>
+                </View>
+              </GestureDetector>
 
-          ) : (
+            ) : problems.map((pageProblem, index) => (
 
-            <ScrollView
-              key={slot}
-              ref={scrollView}
-              showsVerticalScrollIndicator={false}
-              contentContainerClassName="grow px-5 pb-3 pt-6"
-              onContentSizeChange={() => {
+              <TaskPage
+                key={pageProblem.topic}
+                pager={pager}
+                slot={index}
+                session={session}
+                problem={pageProblem}
+                answer={answers.get(index)?.answer ?? picks[index] ?? null}
+                isCurrent={index === slot}
+                isRevealed={answers.has(index) || checked.includes(index)}
+                isJustChecked={checked.includes(index)}
+                onSelect={selectAnswer}
+                onOpenScratchpad={openScratchpad}
+                onOpenHints={() => setShowsHints(true)}
+              />
 
-                if (isChecked) scrollView.current?.scrollToEnd()
-
-              }}
-            >
-              <ProblemView problem={problem} selected={answer} isRevealed={isRevealed} onSelect={setSelected} />
-            </ScrollView>
-
-          )}
-
-        </Animated.View>
+            ))}
+          </Animated.View>
+        </GestureDetector>
 
         <View className="gap-3 px-5 pt-3">
 
-          {hasError && <ErrorMessage>{t.saveError}</ErrorMessage>}
+          {failedSlot === slot && <ErrorMessage>{t.saveError}</ErrorMessage>}
 
           <PrimaryButton
             label={isRevealed ? advanceLabel : t.check}
-            disabled={!canPress}
-            onPress={isRevealed ? advance : check}
+            disabled={!isRevealed && selected === null}
+            onPress={pressMainButton}
           />
 
         </View>

@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { BackHandler, View, type NativeEventSubscription, type ViewInstance } from 'react-native'
-import { useSharedValue, withTiming } from 'react-native-reanimated'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { useSharedValue, withTiming, type WithTimingConfig } from 'react-native-reanimated'
+import { useSafeAreaFrame, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { scheduleOnRN } from 'react-native-worklets'
 import { navBarHeight } from '@/components/navBar/navBar'
+import { usePager } from '@/hooks/usePager'
+import { CHALLENGE_SIZE } from '@/lib/challenge/daily'
 import type { Rect } from '@/lib/expand'
-import { CLOSE_SCREEN, OPEN_SCREEN } from '@/lib/motion'
+import { CLOSE_DRAGGED_SCREEN, CLOSE_SCREEN, OPEN_SCREEN } from '@/lib/motion'
 import { useOverlayStore } from '@/stores/overlayStore'
 import { NO_TASK, TaskStageContext } from './taskStageContext'
 import { TaskStageView } from './taskStageView'
@@ -15,6 +17,7 @@ type Phase = 'closed' | 'opening' | 'open' | 'closing'
 export function TaskStageProvider({ children }: { children: ReactNode }) {
 
   const insets = useSafeAreaInsets()
+  const { width } = useSafeAreaFrame()
   const isTaskOpen = useOverlayStore((state) => state.isTaskOpen)
   const stage = useRef<ViewInstance>(null)
   const tiles = useRef(new Map<number, ViewInstance>())
@@ -29,6 +32,10 @@ export function TaskStageProvider({ children }: { children: ReactNode }) {
   const coveredSlot = useSharedValue(NO_TASK)
   const isVisible = useSharedValue(false)
   const isShielded = useSharedValue(false)
+  const isOriginReady = useSharedValue(false)
+  const dragX = useSharedValue(0)
+  const dragY = useSharedValue(0)
+  const pager = usePager({ count: CHALLENGE_SIZE, width, onSettle: changeSlot })
 
   useEffect(() => () => {
 
@@ -53,7 +60,10 @@ export function TaskStageProvider({ children }: { children: ReactNode }) {
 
   function prepare(newSlot: number) {
 
-    if (phase.current === 'closed') changeSlot(newSlot)
+    if (phase.current !== 'closed') return
+
+    changeSlot(newSlot)
+    pager.jumpTo(newSlot)
 
   }
 
@@ -92,6 +102,8 @@ export function TaskStageProvider({ children }: { children: ReactNode }) {
 
   function finishClosing() {
 
+    if (phase.current !== 'closing') return
+
     phase.current = 'closed'
     backSubscription.current?.remove()
     backSubscription.current = null
@@ -100,30 +112,75 @@ export function TaskStageProvider({ children }: { children: ReactNode }) {
 
   }
 
-  function close() {
+  function aimAtTile() {
 
-    if (phase.current !== 'open' && phase.current !== 'opening') return
-
-    phase.current = 'closing'
+    changeSlot(pager.getDestination())
     moveOrigin(currentSlot.current)
+
+  }
+
+  function collapse(config: WithTimingConfig) {
+
+    'worklet'
+
     isShielded.set(true)
 
-    progress.set(withTiming(0, CLOSE_SCREEN, (finished) => {
+    progress.set(withTiming(0, config, (finished) => {
 
       if (!finished) return
 
       coveredSlot.set(NO_TASK)
       isVisible.set(false)
       isShielded.set(false)
+      dragX.set(0)
+      dragY.set(0)
       scheduleOnRN(finishClosing)
 
     }))
+  }
+
+  function closeWith(config: WithTimingConfig) {
+
+    if (phase.current !== 'open' && phase.current !== 'opening') return
+
+    phase.current = 'closing'
+    aimAtTile()
+    collapse(config)
+
+  }
+
+  function close() {
+
+    closeWith(CLOSE_SCREEN)
+
+  }
+
+  function closeDragged() {
+
+    closeWith(CLOSE_DRAGGED_SCREEN)
+
+  }
+
+  function prepareClose() {
+
+    if (phase.current !== 'open') return
+
+    aimAtTile()
+    isOriginReady.set(true)
+
+  }
+
+  function markClosing() {
+
+    if (phase.current === 'open') phase.current = 'closing'
+
   }
 
   function open(newSlot: number) {
 
     if (phase.current !== 'closed' || !stage.current) return
 
+    prepare(newSlot)
     phase.current = 'opening'
 
     backSubscription.current = BackHandler.addEventListener('hardwareBackPress', () => {
@@ -134,8 +191,9 @@ export function TaskStageProvider({ children }: { children: ReactNode }) {
 
     })
 
-    changeSlot(newSlot)
     moveOrigin(newSlot)
+    dragX.set(0)
+    dragY.set(0)
     isVisible.set(true)
     isShielded.set(true)
 
@@ -149,9 +207,11 @@ export function TaskStageProvider({ children }: { children: ReactNode }) {
     }))
   }
 
+  const closeDrag = { x: dragX, y: dragY, isShielded, isOriginReady, prepareClose, markClosing, collapse, closeDragged }
+
   return (
 
-    <TaskStageContext value={{ coveredSlot, registerTile, setTileWidth, prepare, open }}>
+    <TaskStageContext value={{ coveredSlot, closeDrag, registerTile, setTileWidth, prepare, open }}>
 
       <View
         collapsable={false}
@@ -164,15 +224,17 @@ export function TaskStageProvider({ children }: { children: ReactNode }) {
 
       <TaskStageView
         ref={stage}
+        pager={pager}
         slot={slot}
         session={session}
         tileWidth={tileWidth}
         progress={progress}
         origin={origin}
         coveredSlot={coveredSlot}
+        dragX={dragX}
+        dragY={dragY}
         isVisible={isVisible}
         isShielded={isShielded}
-        onChangeSlot={changeSlot}
         onClose={close}
       />
 

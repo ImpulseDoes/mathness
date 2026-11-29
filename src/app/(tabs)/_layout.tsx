@@ -1,12 +1,12 @@
 import { router, useFocusEffect } from 'expo-router'
-import { TabList, Tabs, TabSlot, TabTrigger } from 'expo-router/ui'
+import { TabList, Tabs, TabTrigger } from 'expo-router/ui'
 import { useCallback } from 'react'
 import { View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { GrainyGradient } from '@/components/grainyGradient'
 import { NavBar, navBarHeight } from '@/components/navBar/navBar'
 import { tabs } from '@/components/navBar/tabs'
-import { TabScene } from '@/components/tabScene'
+import { TabPagerProvider } from '@/components/tabPager/tabPagerProvider'
+import { TabPages } from '@/components/tabPager/tabPages'
 import { TaskStageProvider } from '@/components/taskStage/taskStageProvider'
 import type { Account } from '@/db/schema'
 import { useActiveAccount } from '@/hooks/useActiveAccount'
@@ -42,23 +42,15 @@ export default function TabsLayout() {
     <TaskStageProvider>
       <Tabs style={{ flex: 1, backgroundColor: bg }}>
 
-        <View style={{ flex: 1, overflow: 'hidden', borderBottomLeftRadius: 36, borderBottomRightRadius: 36 }}>
-          <GrainyGradient />
-          <TabSlot
-            detachInactiveScreens={false}
-            renderFn={(descriptor, { isFocused, loaded }) => (
+        <TabPagerProvider>
 
-              <TabScene key={descriptor.route.key} isFocused={isFocused} isLoaded={loaded}>
-                {descriptor.render()}
-              </TabScene>
+          <TabPages />
 
-            )}
-          />
-        </View>
+          <View style={{ height: navBarHeight(insets.bottom) }}>
+            {account && <RevealedNavBar account={account} />}
+          </View>
 
-        <View style={{ height: navBarHeight(insets.bottom) }}>
-          {account && <RevealedNavBar account={account} />}
-        </View>
+        </TabPagerProvider>
 
         <TabList style={{ display: 'none' }}>
           {tabs.map((tab) => (
