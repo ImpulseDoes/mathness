@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { AccountMenu } from '@/components/navBar/accountMenu'
 import { NavBar, navBarHeight } from '@/components/navBar/navBar'
 import { tabs } from '@/components/navBar/tabs'
+import { NoteBackdrop } from '@/components/notes/noteBackdrop'
 import { NotificationsSheet } from '@/components/notificationsSheet'
 import { TabPagerProvider } from '@/components/tabPager/tabPagerProvider'
 import { TabPages } from '@/components/tabPager/tabPages'
@@ -55,6 +56,8 @@ export default function TabsLayout() {
           <NotificationsSheet />
 
           {account && <AccountMenu account={account} />}
+
+          <NoteBackdrop />
 
         </TabPagerProvider>
 

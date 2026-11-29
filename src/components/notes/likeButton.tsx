@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useEffectEvent, useState } from 'react'
 import { Pressable, StyleSheet, View, type ViewStyle } from 'react-native'
 import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming, type SharedValue } from 'react-native-reanimated'
+import { scheduleOnRN } from 'react-native-worklets'
 import { Icon } from '@/components/icon'
 import { tapHaptic } from '@/lib/haptics'
 import { EASE_OUT } from '@/lib/motion'
@@ -51,14 +52,26 @@ function Particle({ index, reach, progress }: ParticleProps) {
 
 }
 
-function Burst({ size }: { size: number }) {
+function Burst({ size, onDone }: { size: number, onDone: () => void }) {
 
   const progress = useSharedValue(0)
   const wave = useSharedValue(0)
 
+  const finish = useEffectEvent(onDone)
+
   useEffect(() => {
 
-    progress.set(withTiming(1, { duration: BURST_MS, easing: EASE_OUT }))
+    function end() {
+
+      finish()
+
+    }
+
+    progress.set(withTiming(1, { duration: BURST_MS, easing: EASE_OUT }, (finished) => {
+
+      if (finished) scheduleOnRN(end)
+
+    }))
     wave.set(withTiming(1, { duration: BURST_MS * 0.6, easing: EASE_OUT }))
 
   }, [progress, wave])
@@ -94,6 +107,7 @@ type LikeButtonProps = {
 export function LikeButton({ isLiked, label, size, iconSize, iconColor, style, onToggle }: LikeButtonProps) {
 
   const [burst, setBurst] = useState(0)
+  const [isBursting, setIsBursting] = useState(false)
   const scaleX = useSharedValue(1)
   const scaleY = useSharedValue(1)
   const heartStyle = useAnimatedStyle(() => ({ transform: [{ scaleX: scaleX.get() }, { scaleY: scaleY.get() }] }))
@@ -110,6 +124,7 @@ export function LikeButton({ isLiked, label, size, iconSize, iconColor, style, o
     } else {
 
       setBurst(burst + 1)
+      setIsBursting(true)
       scaleX.set(withSequence(withTiming(1.35, { duration: 100 }), withSpring(1, JELLY)))
       scaleY.set(withSequence(withTiming(0.7, { duration: 100 }), withSpring(1, JELLY)))
 
@@ -129,7 +144,7 @@ export function LikeButton({ isLiked, label, size, iconSize, iconColor, style, o
       onPress={press}
       style={[{ width: size, height: size, borderRadius: size / 2, alignItems: 'center', justifyContent: 'center' }, style]}
     >
-      {burst > 0 && <Burst key={burst} size={size} />}
+      {isBursting && <Burst key={burst} size={size} onDone={() => setIsBursting(false)} />}
       <Animated.View style={heartStyle}>
         <Icon name={isLiked ? 'heart' : 'heartOutline'} size={iconSize} color={iconColor} />
       </Animated.View>

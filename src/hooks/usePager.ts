@@ -1,10 +1,11 @@
 import { useLayoutEffect, useRef } from 'react'
 import { usePanGesture } from 'react-native-gesture-handler'
-import { cancelAnimation, Easing, useAnimatedStyle, useSharedValue, withTiming, type WithTimingConfig } from 'react-native-reanimated'
+import { cancelAnimation, Easing, useAnimatedReaction, useAnimatedStyle, useSharedValue, withTiming, type WithTimingConfig } from 'react-native-reanimated'
 import { scheduleOnRN, scheduleOnUI } from 'react-native-worklets'
 import { tapHaptic } from '@/lib/haptics'
 import { EASE_OUT } from '@/lib/motion'
 import { getDrag, getGrabOffset, getPageDistance, shouldCommit } from '@/lib/pager'
+import { isPagerMoving } from '@/lib/screenMotion'
 
 const IDLE = 0
 const DRAGGING = 1
@@ -42,12 +43,19 @@ export function usePager({ count, width, initialPage = 0, onSettle }: PagerOptio
   const queued = useSharedValue(NO_PAGE)
   const settledPage = useRef(initialPage)
   const settleHandler = useRef(onSettle)
+  const goToHandler = useRef<(page: number) => void>(() => { })
 
-  useLayoutEffect(() => {
+  useAnimatedReaction(
 
-    settleHandler.current = onSettle
+    () => phase.get() !== IDLE,
 
-  })
+    (isMoving, wasMoving) => {
+
+      if (wasMoving !== null && isMoving !== wasMoving) isPagerMoving.set(isMoving)
+
+    },
+
+  )
 
   function handleSettle(page: number, nextPage: number) {
 
@@ -58,7 +66,7 @@ export function usePager({ count, width, initialPage = 0, onSettle }: PagerOptio
 
     }
 
-    if (nextPage !== NO_PAGE) goTo(nextPage)
+    if (nextPage !== NO_PAGE) goToHandler.current(nextPage)
 
   }
 
@@ -122,6 +130,13 @@ export function usePager({ count, width, initialPage = 0, onSettle }: PagerOptio
 
     })
   }
+
+  useLayoutEffect(() => {
+
+    settleHandler.current = onSettle
+    goToHandler.current = goTo
+
+  })
 
   function jumpTo(page: number) {
 
@@ -227,7 +242,5 @@ export function usePageStyle({ width, from, to, progress, overscroll }: Pager, p
       transform: [{ translateX: (distance + overscroll.get()) * width }, { scale: 1 - Math.abs(distance) * SHRINK }],
 
     }
-
   })
-
 }

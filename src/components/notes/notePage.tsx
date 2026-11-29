@@ -10,6 +10,7 @@ import { useStrings } from '@/i18n/useStrings'
 import { tapHaptic } from '@/lib/haptics'
 import { appear, disappear } from '@/lib/motion'
 import { deletePhoto, photoUri, savePhoto } from '@/lib/photos'
+import { pickNotePhoto } from '@/lib/pickPhoto'
 import { createId, hasContent, useNotebookStore, type Note } from '@/stores/notebookStore'
 import { useAppTheme } from '@/theme/appTheme'
 import { noteFonts } from '@/theme/fonts'
@@ -23,6 +24,7 @@ const SHEET_ALPHA = 'd9'
 const SHEET_HEIGHT = 0.75
 const INK_MUTED = 'rgba(28, 20, 9, 0.55)'
 const INK_SOFT = 'rgba(28, 20, 9, 0.08)'
+const { save, remove } = useNotebookStore.getState()
 
 type ToolButtonProps = {
 
@@ -67,7 +69,6 @@ export function NotePage({ noteId, draft, showsOptions, index, width, position, 
   const { height: windowHeight } = useWindowDimensions()
   const { fg } = useAppTheme()
   const stored = useNotebookStore((state) => state.notes.find((saved) => saved.id === noteId))
-  const { save, remove } = useNotebookStore.getState()
   const [photoStatus, setPhotoStatus] = useState<'idle' | 'picking' | 'error'>('idle')
   const scrollY = useSharedValue(0)
   const note = stored ?? draft
@@ -128,24 +129,23 @@ export function NotePage({ noteId, draft, showsOptions, index, width, position, 
 
   }
 
+  function replacePhoto(photo: string) {
+
+    if (note.photo) deletePhoto(note.photo)
+
+    update({ photo })
+
+  }
+
   async function addPhoto() {
 
     setPhotoStatus('picking')
 
     try {
 
-      const { launchImageLibraryAsync } = await import('expo-image-picker')
-      const result = await launchImageLibraryAsync({ mediaTypes: 'images', allowsEditing: true, quality: 0.8 })
+      const uri = await pickNotePhoto()
 
-      if (!result.canceled) {
-
-        const photo = await savePhoto(result.assets[0].uri, 'note')
-
-        if (note.photo) deletePhoto(note.photo)
-
-        update({ photo })
-
-      }
+      if (uri) replacePhoto(await savePhoto(uri, 'note'))
 
       setPhotoStatus('idle')
 

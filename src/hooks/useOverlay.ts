@@ -1,7 +1,7 @@
 import { router, useIsFocused, type Href } from 'expo-router'
 import { useEffect, useEffectEvent, useRef } from 'react'
 import { BackHandler } from 'react-native'
-import { useSharedValue, withTiming } from 'react-native-reanimated'
+import { useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated'
 import { scheduleOnRN } from 'react-native-worklets'
 import { CLOSE_SCREEN, OPEN_SCREEN } from '@/lib/motion'
 import { useIntroStore } from '@/stores/introStore'
@@ -10,6 +10,7 @@ import { useOverlayStore } from '@/stores/overlayStore'
 type OverlayOptions = {
 
   fallback: Href
+  sharedProgress?: SharedValue<number>
   onBack?: () => boolean
 
 }
@@ -23,13 +24,20 @@ type CloseOptions = {
 
 export type Overlay = ReturnType<typeof useOverlay>
 
-export function useOverlay({ fallback, onBack }: OverlayOptions) {
+function getInitialProgress() {
+
+  return useIntroStore.getState().phase === 'done' ? 0 : 1
+
+}
+
+export function useOverlay({ fallback, sharedProgress, onBack }: OverlayOptions) {
 
   const isFocused = useIsFocused()
   const isDismissingAll = useOverlayStore((state) => state.isDismissingAll)
   const isClosing = useRef(false)
   const isShielded = useSharedValue(false)
-  const progress = useSharedValue(useIntroStore.getState().phase === 'done' ? 0 : 1)
+  const ownProgress = useSharedValue(getInitialProgress())
+  const progress = sharedProgress ?? ownProgress
 
   useEffect(() => {
 

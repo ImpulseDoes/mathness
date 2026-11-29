@@ -1,7 +1,7 @@
 import { create } from 'zustand'
-import { createJSONStorage, persist } from 'zustand/middleware'
+import { persist } from 'zustand/middleware'
+import { createDelayedStorage } from '@/lib/delayedStorage'
 import { deletePhoto } from '@/lib/photos'
-import { zustandStorage } from '@/lib/storage'
 import type { NoteColor } from '@/theme/noteColors'
 
 export type ChecklistItem = {
@@ -203,7 +203,7 @@ export const useNotebookStore = create<NotebookState>()(
 
       name: 'notebook',
       version: 1,
-      storage: createJSONStorage(() => zustandStorage),
+      storage: createDelayedStorage(),
       migrate: (state) => {
 
         const { notes = [], ...rest } = state as { notes?: Note[] }

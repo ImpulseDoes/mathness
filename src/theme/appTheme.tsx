@@ -2,7 +2,7 @@ import { NavigationBar } from 'expo-navigation-bar'
 import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
 import { colorScheme as nativewindColorScheme, useColorScheme, vars } from 'nativewind'
-import { createContext, use, useEffect, type ReactNode } from 'react'
+import { createContext, use, useDeferredValue, useEffect, type ReactNode } from 'react'
 import { Platform, View } from 'react-native'
 import { useActiveAccount } from '@/hooks/useActiveAccount'
 import { useIntroStore } from '@/stores/introStore'
@@ -48,7 +48,8 @@ export function AppThemeProvider({ children }: { children: ReactNode }) {
   const previewPaletteId = useThemePreviewStore((state) => state.paletteId)
   const { colorScheme } = useColorScheme()
   const { account } = useActiveAccount()
-  const isIntroCovering = useIntroStore((state) => state.phase === 'loading' || state.phase === 'ready')
+  const introPhase = useIntroStore((state) => state.phase)
+  const isIntroCovering = introPhase === 'loading' || introPhase === 'ready'
 
   useEffect(() => {
 
@@ -56,8 +57,12 @@ export function AppThemeProvider({ children }: { children: ReactNode }) {
 
   }, [preference])
 
-  const isDark = colorScheme !== 'light'
-  const palette = getPalette(previewPaletteId ?? account?.palette)
+  const latestIsDark = colorScheme !== 'light'
+  const latestPalette = getPalette(previewPaletteId ?? account?.palette)
+  const deferredIsDark = useDeferredValue(latestIsDark)
+  const deferredPalette = useDeferredValue(latestPalette)
+  const isDark = introPhase === 'done' ? deferredIsDark : latestIsDark
+  const palette = introPhase === 'done' ? deferredPalette : latestPalette
   const scheme = getScheme(palette, isDark ? 'dark' : 'light')
 
   const theme: AppTheme = {

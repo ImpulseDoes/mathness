@@ -1,9 +1,8 @@
 import { create } from 'zustand'
-import { createJSONStorage, persist } from 'zustand/middleware'
+import { persist } from 'zustand/middleware'
+import { createDelayedStorage } from '@/lib/delayedStorage'
 import { emptyEditor, type Editor } from '@/lib/scratchpad/editor'
-import { zustandStorage } from '@/lib/storage'
 
-const SAVE_DELAY_MS = 300
 const HISTORY_LIMIT = 100
 const DATE_LENGTH = 10
 
@@ -13,21 +12,6 @@ type NotesState = {
   history: Record<string, Editor[]>
   update: (key: string, change: (editor: Editor) => Editor) => void
   undo: (key: string) => void
-
-}
-
-let saveTimer: ReturnType<typeof setTimeout> | undefined
-
-const delayedStorage = {
-
-  ...zustandStorage,
-
-  setItem: (name: string, value: string) => {
-
-    clearTimeout(saveTimer)
-    saveTimer = setTimeout(() => zustandStorage.setItem(name, value), SAVE_DELAY_MS)
-
-  },
 
 }
 
@@ -82,7 +66,7 @@ export const useNotesStore = create<NotesState>()(
 
     }),
 
-    { name: 'notes', storage: createJSONStorage(() => delayedStorage), partialize: ({ notes }) => ({ notes }) },
+    { name: 'notes', storage: createDelayedStorage(), partialize: ({ notes }) => ({ notes }) },
 
   ),
 )

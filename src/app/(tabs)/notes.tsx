@@ -1,5 +1,5 @@
-import { router, useFocusEffect } from 'expo-router'
-import { useState } from 'react'
+import { router, useFocusEffect, useIsFocused, type Href } from 'expo-router'
+import { useCallback, useDeferredValue, useRef, useState } from 'react'
 import { BackHandler, StyleSheet, Text, TextInput, View } from 'react-native'
 import Animated, { FadeIn, FadeOut, SlideInLeft, SlideInRight } from 'react-native-reanimated'
 import { EmptyState } from '@/components/emptyState'
@@ -23,6 +23,7 @@ import { useAppTheme } from '@/theme/appTheme'
 const FAB_SIZE = 64
 const FAB_GAP = 16
 const filters: NoteFilter[] = ['all', 'important', 'todo']
+const { save, reorder, merge, ungroup } = useNotebookStore.getState()
 const enterGroup = SlideInRight.duration(280).easing(EASE_OUT)
 const enterRoot = SlideInLeft.duration(280).easing(EASE_OUT)
 const fadeIn = FadeIn.duration(220)
@@ -34,17 +35,26 @@ export default function NotesScreen() {
   const { fg, bg } = useAppTheme()
   const now = useNow()
   const accountId = useSessionStore((state) => state.activeAccountId)
-  const allNotes = useNotebookStore((state) => state.notes)
+  const isFocused = useIsFocused()
+  const latestNotes = useNotebookStore((state) => state.notes)
+  const settledNotes = useDeferredValue(latestNotes)
+  const allNotes = isFocused ? latestNotes : settledNotes
   const hasDragged = useNotebookStore((state) => state.hasDragged)
-  const { save, reorder, merge, ungroup } = useNotebookStore.getState()
   const [filter, setFilter] = useState<NoteFilter>('all')
   const [openGroupId, setOpenGroupId] = useState<string | null>(null)
+  const isOpening = useRef(false)
   const notes = allNotes.filter((note) => note.accountId === accountId)
   const group = notes.find((note) => note.id === openGroupId && note.isGroup) ?? null
   const groupId = group?.id ?? null
   const shown = getVisibleNotes(notes, filter, groupId)
   const noteCount = notes.filter((note) => !note.isGroup).length
   const canDrag = groupId !== null || filter === 'all'
+
+  useFocusEffect(useCallback(() => {
+
+    isOpening.current = false
+
+  }, []))
 
   useFocusEffect(() => {
 
@@ -74,16 +84,26 @@ export default function NotesScreen() {
 
   }
 
+  async function openEditor(tileId: string, href: Href) {
+
+    if (isOpening.current) return
+
+    isOpening.current = true
+    await moveStageOrigin(tileId)
+    router.push(href)
+
+  }
+
   function open(note: Note) {
 
     if (note.isGroup) setOpenGroupId(note.id)
-    else moveStageOrigin(note.id).then(() => router.push({ pathname: '/note', params: { id: note.id } }))
+    else openEditor(note.id, { pathname: '/note', params: { id: note.id } })
 
   }
 
   function addNote() {
 
-    moveStageOrigin(NEW_NOTE_TILE).then(() => router.push(groupId ? { pathname: '/note', params: { groupId } } : '/note'))
+    openEditor(NEW_NOTE_TILE, groupId ? { pathname: '/note', params: { groupId } } : '/note')
 
   }
 

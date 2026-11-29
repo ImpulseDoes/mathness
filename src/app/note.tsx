@@ -22,6 +22,13 @@ import { getErrorColor } from '@/theme/results'
 const DONE_SIZE = 48
 const SHEET_TOP = 80
 const SHEET_HEIGHT = 0.75
+const { save, remove } = useNotebookStore.getState()
+
+function findNote(id: string | undefined) {
+
+  return useNotebookStore.getState().notes.find((note) => note.id === id)
+
+}
 
 function createNote(accountId: number, groupId: string | null): Note {
 
@@ -36,15 +43,16 @@ export default function NoteScreen() {
   const { fg, isDark } = useAppTheme()
   const { id, groupId } = useLocalSearchParams<{ id?: string, groupId?: string }>()
   const accountId = useSessionStore((state) => state.activeAccountId) ?? -1
-  const [isCreating] = useState(() => !useNotebookStore.getState().notes.some((saved) => saved.id === id))
-  const [draft, setDraft] = useState(() => useNotebookStore.getState().notes.find((saved) => saved.id === id) ?? createNote(accountId, groupId ?? null))
+  const [isCreating] = useState(() => !findNote(id))
+  const [draft, setDraft] = useState(() => findNote(id) ?? createNote(accountId, groupId ?? null))
   const [activeId, setActiveId] = useState(draft.id)
+  const [deleted, setDeleted] = useState<{ note: Note, pages: Note[] } | null>(null)
   const allNotes = useNotebookStore((state) => state.notes)
-  const { save, remove } = useNotebookStore.getState()
   const { width, height } = useWindowDimensions()
   const overlay = useOverlay({
 
     fallback: '/notes',
+    sharedProgress: noteStage.progress,
 
     onBack: () => {
 
@@ -57,10 +65,11 @@ export default function NoteScreen() {
   })
 
   const active = allNotes.find((note) => note.id === activeId)
-  const current = active ?? draft
-  const pages = active ? allNotes.filter((note) => !note.isGroup && note.accountId === active.accountId && note.groupId === active.groupId) : [draft]
+  const current = active ?? deleted?.note ?? draft
+  const pages = deleted ? deleted.pages : active ? allNotes.filter((note) => !note.isGroup && note.accountId === active.accountId && note.groupId === active.groupId) : [draft]
   const activeIndex = Math.max(0, pages.findIndex((note) => note.id === activeId))
   const [isOpened, setIsOpened] = useState(false)
+  const [isClosing, setIsClosing] = useState(false)
   const visible = isOpened ? pages.slice(Math.max(0, activeIndex - 1), activeIndex + 2) : pages.slice(activeIndex, activeIndex + 1)
 
   const gestures = useNoteGestures({
@@ -129,6 +138,7 @@ export default function NoteScreen() {
 
   async function closeEditor() {
 
+    setIsClosing(true)
     Keyboard.dismiss()
     await prepareClose()
     overlay.close()
@@ -137,6 +147,9 @@ export default function NoteScreen() {
 
   function deleteNote() {
 
+    setIsClosing(true)
+    setDeleted({ note: current, pages })
+    Keyboard.dismiss()
     remove(current.id)
     noteStage.origin.set(null)
     overlay.close()
@@ -184,7 +197,7 @@ export default function NoteScreen() {
           </View>
 
           <GestureDetector gesture={gestures.swipeGesture}>
-            <KeyboardAvoidingView behavior="padding" style={styles.fill}>
+            <KeyboardAvoidingView behavior="padding" enabled={!isClosing} style={styles.fill}>
               {visible.map((note) => (
 
                 <NotePage

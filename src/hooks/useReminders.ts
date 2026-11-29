@@ -2,6 +2,16 @@ import { useState } from 'react'
 import { disableDailyReminder, enableDailyReminder } from '@/lib/notifications'
 import { useSettingsStore } from '@/stores/settingsStore'
 
+async function changeReminders(enabled: boolean) {
+
+  if (enabled) return enableDailyReminder()
+
+  await disableDailyReminder()
+
+  return true
+
+}
+
 export function useReminders() {
 
   const isEnabled = useSettingsStore((state) => state.remindersEnabled)
@@ -12,19 +22,11 @@ export function useReminders() {
 
     setStatus('saving')
 
-    try {
+    const succeeded = await changeReminders(enabled).catch(() => false)
 
-      const succeeded = enabled ? await enableDailyReminder() : await disableDailyReminder().then(() => true)
+    if (succeeded) setRemindersEnabled(enabled)
 
-      if (succeeded) setRemindersEnabled(enabled)
-
-      setStatus(succeeded ? 'idle' : 'error')
-
-    } catch {
-
-      setStatus('error')
-
-    }
+    setStatus(succeeded ? 'idle' : 'error')
 
   }
 

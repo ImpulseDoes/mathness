@@ -15,16 +15,38 @@ export type StageRect = {
 }
 
 export const NEW_NOTE_TILE = 'new'
+export const COVERED_AT = 0.12
 
 export const noteStage = {
 
   origin: makeMutable<StageRect | null>(null),
   hiddenId: makeMutable(''),
-  tileOpacity: makeMutable(1),
+  progress: makeMutable(0),
 
 }
 
 const tiles = new Map<string, TileView>()
+let isBackdropReady = false
+
+export function hasBackdrop() {
+
+  return isBackdropReady
+
+}
+
+export function setBackdropReady(isReady: boolean) {
+
+  isBackdropReady = isReady
+
+}
+
+export function getBackdropOpacity(progress: number) {
+
+  'worklet'
+
+  return Math.min(1, Math.max(0, (progress - 0.1) / 0.6))
+
+}
 
 export function registerTile(id: string, view: TileView | null) {
 

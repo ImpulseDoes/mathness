@@ -2,6 +2,7 @@ import { Canvas, Circle, Shader, Skia } from '@shopify/react-native-skia'
 import { useIsFocused } from 'expo-router'
 import { useEffect } from 'react'
 import { useDerivedValue, useFrameCallback, useSharedValue } from 'react-native-reanimated'
+import { isPagerMoving } from '@/lib/screenMotion'
 import { useOverlayStore } from '@/stores/overlayStore'
 import { FLUID_COLOR, STILL_TIME, hexToUnitRgb, type AnimatedOrbProps } from './shader'
 
@@ -32,6 +33,8 @@ export function AnimatedOrb({ size, color }: AnimatedOrbProps) {
   const uniforms = useDerivedValue(() => ({ resolution: [size, size], color: rgb, time: time.get() }))
 
   const frames = useFrameCallback(({ timeSincePreviousFrame }) => {
+
+    if (isPagerMoving.get()) return
 
     const elapsed = pending.get() + Math.min(timeSincePreviousFrame ?? 0, MAX_STEP_MS)
 

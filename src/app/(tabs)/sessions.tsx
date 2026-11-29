@@ -1,6 +1,7 @@
 import { useIsFocused } from 'expo-router'
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { StyleSheet, TextInput, useWindowDimensions, View } from 'react-native'
+import { create } from 'zustand'
 import { Icon, type IconName } from '@/components/icon'
 import { PressableScale } from '@/components/pressableScale'
 import { FocusDial } from '@/components/sessions/focusDial'
@@ -18,28 +19,37 @@ import { useAppTheme } from '@/theme/appTheme'
 const TICK_MS = 250
 const MAX_DIAL = 340
 
-export default function SessionsScreen() {
+const useClock = create(() => ({ now: Date.now() }))
 
-  const { tabs, sessions: t } = useStrings()
-  const { fg, bg, fgMuted } = useAppTheme()
-  const { width } = useWindowDimensions()
-  const accountId = useSessionStore((state) => state.activeAccountId)
-  const { minutes, label, startedAt, endsAt, remainingMs, history, setMinutes, setLabel, start, pause, finish, reset } = useFocusStore()
-  const [now, setNow] = useState(() => Date.now())
+function tick() {
+
+  useClock.setState({ now: Date.now() })
+
+}
+
+function changeMinutes(next: number) {
+
+  tickHaptic(next % 5 === 0)
+  useFocusStore.getState().setMinutes(next)
+
+}
+
+function SessionDial({ size }: { size: number }) {
+
+  const t = useStrings().sessions
+  const { fg, bg } = useAppTheme()
+  const { minutes, startedAt, endsAt, remainingMs } = useFocusStore()
+  const now = useClock((state) => state.now)
+  const isFocused = useIsFocused()
   const plannedMs = minutes * MINUTE_MS
   const isIdle = startedAt === null
   const isRunning = endsAt !== null
   const leftMs = isRunning ? Math.min(plannedMs, Math.max(0, endsAt - now)) : (remainingMs ?? plannedMs)
-  const caption = isRunning ? t.running : isIdle ? t.idle : t.paused
-  const isFocused = useIsFocused()
-
-  useFocusSync()
 
   useEffect(() => {
 
     if (endsAt === null || !isFocused) return
 
-    const tick = () => setNow(Date.now())
     const first = setTimeout(tick, 0)
     const ticker = setInterval(tick, TICK_MS)
 
@@ -51,6 +61,37 @@ export default function SessionsScreen() {
     }
 
   }, [endsAt, isFocused])
+
+  return (
+
+    <FocusDial
+      size={size}
+      fg={fg}
+      bg={bg}
+      minutes={minutes}
+      remainingMs={leftMs}
+      isIdle={isIdle}
+      isRunning={isRunning}
+      clock={formatClock(leftMs)}
+      caption={isRunning ? t.running : isIdle ? t.idle : t.paused}
+      accessibilityLabel={t.dial}
+      accessibilityValue={t.minutes(minutes)}
+      onMinutesChange={changeMinutes}
+    />
+  )
+}
+
+export default function SessionsScreen() {
+
+  const { tabs, sessions: t } = useStrings()
+  const { fg, bg, fgMuted } = useAppTheme()
+  const { width } = useWindowDimensions()
+  const accountId = useSessionStore((state) => state.activeAccountId)
+  const { label, startedAt, endsAt, history, setLabel, start, pause, finish, reset } = useFocusStore()
+  const isIdle = startedAt === null
+  const isRunning = endsAt !== null
+
+  useFocusSync()
 
   useEffect(() => {
 
@@ -79,7 +120,7 @@ export default function SessionsScreen() {
 
     }
 
-    setNow(Date.now())
+    tick()
     start()
 
   }
@@ -98,32 +139,12 @@ export default function SessionsScreen() {
 
   }
 
-  function changeMinutes(next: number) {
-
-    tickHaptic(next % 5 === 0)
-    setMinutes(next)
-
-  }
-
   return (
 
     <TabScreen title={tabs.sessions} paddingBottom={40}>
 
       <View className="mt-7 items-center">
-        <FocusDial
-          size={Math.min(MAX_DIAL, width - 56)}
-          fg={fg}
-          bg={bg}
-          minutes={minutes}
-          remainingMs={leftMs}
-          isIdle={isIdle}
-          isRunning={isRunning}
-          clock={formatClock(leftMs)}
-          caption={caption}
-          accessibilityLabel={t.dial}
-          accessibilityValue={t.minutes(minutes)}
-          onMinutesChange={changeMinutes}
-        />
+        <SessionDial size={Math.min(MAX_DIAL, width - 56)} />
       </View>
 
       <TextInput

@@ -1,23 +1,20 @@
-import { Canvas, Path } from '@shopify/react-native-skia'
-import { useRef, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { StyleSheet, View } from 'react-native'
 import Animated, { useAnimatedReaction, useAnimatedStyle, useDerivedValue, useSharedValue } from 'react-native-reanimated'
 import { scheduleOnRN } from 'react-native-worklets'
-import { useSafeAreaFrame } from 'react-native-safe-area-context'
-import { GrainyGradient } from '@/components/grainyGradient'
 import { TouchShield } from '@/components/overlay/touchShield'
 import type { Overlay } from '@/hooks/useOverlay'
-import { getMorphPath, NOTE_BODY_TOP, NOTE_RADIUS } from '@/lib/noteShape'
-import { noteStage, type TileView } from '@/lib/noteStage'
-import { useAppTheme } from '@/theme/appTheme'
+import { getFilletImage, getMorphFrame, getScaledBox, TAB_HEIGHT, TAB_WIDTH, type Box } from '@/lib/noteShape'
+import { COVERED_AT, hasBackdrop, noteStage, type TileView } from '@/lib/noteStage'
+import { NoteBackgroundLayer } from './noteBackdrop'
 
-const SHEET_RADIUS = 32
-const FALLBACK_SCALE = 0.86
-const COVERED_AT = 0.12
 const CONTENT_FROM = 0.7
 const SHEET_OPACITY = 0.85
-
-type Box = { x: number, y: number, width: number, height: number }
+const BASE_HEIGHT = 2400
+const FILLET = TAB_HEIGHT / 2
+const TAB_BASE_WIDTH = TAB_WIDTH + FILLET * 2
+const OVERLAP = 1
+const { origin, hiddenId } = noteStage
 
 type NoteExpandScreenProps = {
 
@@ -48,22 +45,19 @@ function getContentOpacity(progress: number) {
 export function NoteExpandScreen({ overlay, color, sheet, children, onOpened }: NoteExpandScreenProps) {
 
   const { progress, isShielded, isHidden } = overlay
-  const { bg } = useAppTheme()
-  const frame = useSafeAreaFrame()
+  const [ownsBackground] = useState(() => !hasBackdrop())
   const root = useRef<TileView>(null)
   const offset = useSharedValue({ x: 0, y: 0 })
   const hasOpened = useSharedValue(false)
   const hasStarted = useSharedValue(false)
+
+  useEffect(() => () => progress.set(0), [progress])
 
   useAnimatedReaction(
 
     () => progress.get(),
 
     (value) => {
-
-      const tileOpacity = value < COVERED_AT ? 1 : 0
-
-      if (tileOpacity !== noteStage.tileOpacity.get()) noteStage.tileOpacity.set(tileOpacity)
 
       if (value === 1 && !hasOpened.get()) {
 
@@ -73,53 +67,56 @@ export function NoteExpandScreen({ overlay, color, sheet, children, onOpened }: 
       }
 
       if (value > 0.05) hasStarted.set(true)
-      if (value === 0 && hasStarted.get()) noteStage.hiddenId.set('')
+      if (value === 0 && hasStarted.get()) hiddenId.set('')
 
     },
 
   )
 
-  const path = useDerivedValue(() => {
+  const frame = useDerivedValue(() => getMorphFrame(origin.get(), offset.get(), sheet, progress.get()))
+  const box = useDerivedValue(() => getScaledBox(frame.get(), sheet.width, BASE_HEIGHT))
 
-    const p = progress.get()
-    const origin = noteStage.origin.get()
-    const horizontal = 1 - (1 - p) ** 1.4
-    const vertical = p ** 1.3
-
-    if (!origin) {
-
-      const scale = FALLBACK_SCALE + (1 - FALLBACK_SCALE) * horizontal
-      const width = sheet.width * scale
-      const height = sheet.height * scale
-
-      return getMorphPath(sheet.x + (sheet.width - width) / 2, sheet.y + (sheet.height - height) / 2, width, height, SHEET_RADIUS, 0)
-
-    }
-
-    const tabTop = origin.isRound ? 0 : NOTE_BODY_TOP
-    const from = { x: origin.x - offset.get().x, y: origin.y - offset.get().y + tabTop, width: origin.width, height: origin.height - tabTop }
-    const fromRadius = origin.isRound ? origin.width / 2 : NOTE_RADIUS
-    const x = from.x + (sheet.x - from.x) * horizontal
-    const width = from.width + (sheet.width - from.width) * horizontal
-    const y = from.y + (sheet.y - from.y) * vertical
-    const height = from.height + (sheet.height - from.height) * vertical
-    const tab = origin.isRound ? 0 : (1 - p) * (1 + Math.sin(p * Math.PI) * 0.8)
-
-    return getMorphPath(x, y, width, height, fromRadius + (SHEET_RADIUS - fromRadius) * horizontal, tab)
-
-  })
-
-  const morphOpacity = useDerivedValue(() => {
+  const morphStyle = useAnimatedStyle(() => {
 
     const p = progress.get()
     const content = getContentOpacity(p)
     const handOver = 1 - ((1 - SHEET_OPACITY) * content) / (1 - SHEET_OPACITY * content)
 
-    return clamp(p / (noteStage.origin.get() ? COVERED_AT : 0.4)) * clamp(handOver)
+    return { opacity: clamp(p / (origin.get() ? COVERED_AT : 0.4)) * clamp(handOver) }
 
   })
 
-  const backgroundStyle = useAnimatedStyle(() => ({ opacity: clamp((progress.get() - 0.1) / 0.6) }))
+  const bodyStyle = useAnimatedStyle(() => {
+
+    const { translateX, translateY, scale } = box.get()
+
+    return { transform: [{ translateX }, { translateY }, { scale }] }
+
+  })
+
+  const clipStyle = useAnimatedStyle(() => ({ borderRadius: box.get().radius }))
+  const fillStyle = useAnimatedStyle(() => ({ borderRadius: box.get().radius, transform: [{ translateY: -box.get().hiddenHeight }] }))
+
+  const tabStyle = useAnimatedStyle(() => {
+
+    const { x, y, width, tabWidth, tabHeight } = frame.get()
+
+    return {
+
+      opacity: tabHeight > 0 ? 1 : 0,
+      transform: [
+
+        { translateX: x + (width - TAB_BASE_WIDTH) / 2 },
+        { translateY: y - (tabHeight + TAB_HEIGHT) / 2 },
+        { scaleX: tabWidth / TAB_WIDTH },
+        { scaleY: tabHeight / TAB_HEIGHT },
+
+      ],
+
+    }
+
+  })
+
   const contentStyle = useAnimatedStyle(() => ({ opacity: getContentOpacity(progress.get()) }))
 
   function measureRoot() {
@@ -132,13 +129,28 @@ export function NoteExpandScreen({ overlay, color, sheet, children, onOpened }: 
 
     <View ref={root} collapsable={false} onLayout={measureRoot} style={[StyleSheet.absoluteFill, { opacity: isHidden ? 0 : 1 }]}>
 
-      <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: bg }, backgroundStyle]}>
-        <GrainyGradient />
-      </Animated.View>
+      {ownsBackground && <NoteBackgroundLayer />}
 
-      <Canvas pointerEvents="none" style={{ position: 'absolute', width: frame.width, height: frame.height }}>
-        <Path path={path} color={color} opacity={morphOpacity} />
-      </Canvas>
+      <Animated.View
+        pointerEvents="none"
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+        style={[styles.morph, morphStyle]}
+      >
+
+        <Animated.View style={[styles.body, { width: sheet.width }, bodyStyle]}>
+          <Animated.View style={[styles.clip, clipStyle]}>
+            <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: color }, fillStyle]} />
+          </Animated.View>
+        </Animated.View>
+
+        <Animated.View style={[styles.tab, tabStyle]}>
+          <View style={[styles.tabCenter, { backgroundColor: color }]} />
+          <View style={[styles.fillet, styles.leftFillet, { backgroundImage: getFilletImage(color, '0%') }]} />
+          <View style={[styles.fillet, styles.rightFillet, { backgroundImage: getFilletImage(color, '100%') }]} />
+        </Animated.View>
+
+      </Animated.View>
 
       <Animated.View style={[StyleSheet.absoluteFill, contentStyle]}>
         {children}
@@ -149,3 +161,16 @@ export function NoteExpandScreen({ overlay, color, sheet, children, onOpened }: 
     </View>
   )
 }
+
+const styles = StyleSheet.create({
+
+  morph: { ...StyleSheet.absoluteFill, overflow: 'hidden' },
+  body: { position: 'absolute', top: 0, left: 0, height: BASE_HEIGHT },
+  clip: { ...StyleSheet.absoluteFill, overflow: 'hidden' },
+  tab: { position: 'absolute', top: 0, left: 0, width: TAB_BASE_WIDTH, height: TAB_HEIGHT },
+  tabCenter: { position: 'absolute', top: 0, left: FILLET, width: TAB_WIDTH, height: TAB_HEIGHT + OVERLAP, borderTopLeftRadius: FILLET, borderTopRightRadius: FILLET },
+  fillet: { position: 'absolute', top: TAB_HEIGHT - FILLET, width: FILLET, height: FILLET },
+  leftFillet: { left: 0 },
+  rightFillet: { right: 0 },
+
+})

@@ -29,6 +29,27 @@ const NAME_STEP = 1
 const LAST_STEP = STEP_COUNT - 1
 
 type Status = 'idle' | 'saving' | 'error'
+type Database = ReturnType<typeof useDatabase>
+
+async function insertAccount(db: Database, { photo, ...values }: Omit<typeof accounts.$inferInsert, 'photo'> & { photo: string | null }) {
+
+  const savedPhoto = photo && (await savePhoto(photo))
+
+  try {
+
+    const [account] = await db.insert(accounts).values({ ...values, photo: savedPhoto }).returning({ id: accounts.id })
+
+    return account.id
+
+  } catch (error) {
+
+    if (savedPhoto) deletePhoto(savedPhoto)
+
+    throw error
+
+  }
+
+}
 
 export default function OnboardingScreen() {
 
@@ -80,23 +101,12 @@ export default function OnboardingScreen() {
 
     setStatus('saving')
 
-    let savedPhoto: string | null = null
-
     try {
 
-      savedPhoto = photo && (await savePhoto(photo))
-
-      const [account] = await db
-        .insert(accounts)
-        .values({ name: trimmedName, avatar, orb, photo: savedPhoto, palette: palette.id })
-        .returning({ id: accounts.id })
-
-      setActiveAccount(account.id)
+      setActiveAccount(await insertAccount(db, { name: trimmedName, avatar, orb, photo, palette: palette.id }))
       overlay.close({ dismissesAll: true })
 
     } catch {
-
-      if (savedPhoto) deletePhoto(savedPhoto)
 
       setStatus('error')
 

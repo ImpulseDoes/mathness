@@ -6,8 +6,8 @@ import { scheduleOnRN } from 'react-native-worklets'
 import { PressableScale } from '@/components/pressableScale'
 import { tapHaptic } from '@/lib/haptics'
 import { EASE_OUT } from '@/lib/motion'
-import { noteStage, registerTile } from '@/lib/noteStage'
-import { findDropTarget, getNoteFrames, moveId, NOTE_GAP } from '@/lib/notes'
+import { COVERED_AT, noteStage, registerTile } from '@/lib/noteStage'
+import { findDropTarget, getNoteFrames, moveId, NOTE_GAP, type NoteFrame } from '@/lib/notes'
 import type { Note } from '@/stores/notebookStore'
 import { noteColors } from '@/theme/noteColors'
 import { NoteShape } from './noteShape'
@@ -19,14 +19,51 @@ const DROP_SPRING = { damping: 32, stiffness: 300, mass: 0.9 }
 const DROP_TIMING = { duration: 280, easing: EASE_OUT }
 const MERGE_TIMING = { duration: 240, easing: EASE_OUT }
 const APPEAR_TIMING = { duration: 220, easing: EASE_OUT }
+const { hiddenId: openedId, progress: openProgress } = noteStage
+const lastHeights = new Map<string, number>()
+let lastWidth = 0
+
+function rememberWidth(width: number) {
+
+  if (width !== lastWidth) lastHeights.clear()
+
+  lastWidth = width
+
+}
+
+function rememberHeight(id: string, height: number) {
+
+  lastHeights.set(id, height)
+
+}
+
+function getInitialGrid(notes: Note[]) {
+
+  const order = notes.map((note) => note.id)
+  const wide = Object.fromEntries(notes.map((note) => [note.id, note.isGroup]))
+  const heights: Record<string, number> = {}
+
+  for (const id of order) {
+
+    const height = lastHeights.get(id)
+
+    if (height !== undefined) heights[id] = height
+
+  }
+
+  return { order, wide, heights, width: lastWidth, height: lastWidth > 0 ? getNoteFrames(order, heights, wide, lastWidth).height : 0 }
+
+}
 
 type GridState = {
 
+  layout: SharedValue<{ frames: Record<string, NoteFrame>, height: number }>
   order: SharedValue<string[]>
   heights: SharedValue<Record<string, number>>
   wide: SharedValue<Record<string, boolean>>
   width: SharedValue<number>
   canMerge: SharedValue<boolean>
+  openedOpacity: SharedValue<number>
   activeId: SharedValue<string>
   hiddenId: SharedValue<string>
   dragX: SharedValue<number>
@@ -35,7 +72,6 @@ type GridState = {
   touchY: SharedValue<number>
   mergeTarget: SharedValue<string>
   lastSwap: SharedValue<string>
-  ghostHeight: SharedValue<number>
   ghostVisible: SharedValue<number>
   ghostLift: SharedValue<number>
   ghostLeave: SharedValue<number>
@@ -60,23 +96,23 @@ type GridItemProps = {
 function GridItem({ note, itemWidth, grid, canDrag, label, children, onPrepare, onOpen, onDrop, onMerge }: GridItemProps) {
 
   const id = note.id
+  const { layout: gridLayout, activeId, hiddenId, openedOpacity, mergeTarget: currentTarget } = grid
   const x = useSharedValue(0)
   const y = useSharedValue(0)
   const start = useSharedValue({ x: 0, y: 0 })
   const height = useSharedValue(0)
   const appear = useSharedValue(0)
   const hover = useSharedValue(0)
-  const shapeLift = useDerivedValue(() => hover.get())
 
   useAnimatedReaction(
 
-    () => getNoteFrames(grid.order.get(), grid.heights.get(), grid.wide.get(), grid.width.get()).frames[id] ?? null,
+    () => gridLayout.get().frames[id] ?? null,
 
     (frame) => {
 
-      if (!frame || grid.activeId.get() === id) return
+      if (!frame || activeId.get() === id) return
 
-      if (appear.get() === 0 || grid.hiddenId.get() === id) {
+      if (appear.get() === 0 || hiddenId.get() === id) {
 
         x.set(frame.x)
         y.set(frame.y)
@@ -94,7 +130,7 @@ function GridItem({ note, itemWidth, grid, canDrag, label, children, onPrepare, 
 
   useAnimatedReaction(
 
-    () => grid.mergeTarget.get() === id,
+    () => currentTarget.get() === id,
 
     (isTarget, wasTarget) => {
 
@@ -125,7 +161,6 @@ function GridItem({ note, itemWidth, grid, canDrag, label, children, onPrepare, 
       grid.touchY.set(touchY)
       grid.lastSwap.set('')
       grid.mergeTarget.set('')
-      grid.ghostHeight.set(height.get())
       grid.ghostLeave.set(0)
       grid.ghostVisible.set(1)
       grid.ghostLift.set(withSpring(1, LIFT_SPRING))
@@ -230,7 +265,7 @@ function GridItem({ note, itemWidth, grid, canDrag, label, children, onPrepare, 
 
   const style = useAnimatedStyle(() => ({
 
-    opacity: grid.hiddenId.get() === id ? 0 : appear.get() * (noteStage.hiddenId.get() === id ? noteStage.tileOpacity.get() : 1),
+    opacity: hiddenId.get() === id ? 0 : appear.get() * (openedId.get() === id ? openedOpacity.get() : 1),
     transform: [{ translateX: x.get() }, { translateY: y.get() }, { scale: 1 + hover.get() * 0.03 }],
 
   }))
@@ -239,6 +274,7 @@ function GridItem({ note, itemWidth, grid, canDrag, label, children, onPrepare, 
 
     const measured = layout.height
 
+    rememberHeight(id, measured)
     height.set(measured)
     grid.heights.modify((current) => {
 
@@ -267,7 +303,7 @@ function GridItem({ note, itemWidth, grid, canDrag, label, children, onPrepare, 
           collapsable={false}
           onLayout={measure}
         >
-          <NoteShape width={itemWidth} height={height} lift={shapeLift} color={noteColors[note.color]} />
+          <NoteShape width={itemWidth} lift={hover} color={noteColors[note.color]} />
           <PressableScale accessibilityLabel={label} onPress={() => onOpen(note)}>
             {children}
           </PressableScale>
@@ -288,16 +324,17 @@ type DragGhostProps = {
 
 function DragGhost({ note, width, grid, children }: DragGhostProps) {
 
-  const lift = useDerivedValue(() => grid.ghostLift.get() * 0.5)
+  const { dragX, dragY, ghostVisible, ghostLift, ghostLeave } = grid
+  const lift = useDerivedValue(() => ghostLift.get() * 0.5)
 
   const style = useAnimatedStyle(() => ({
 
-    opacity: grid.ghostVisible.get() * (1 - grid.ghostLeave.get() * 0.9),
+    opacity: ghostVisible.get() * (1 - ghostLeave.get() * 0.9),
     transform: [
 
-      { translateX: grid.dragX.get() },
-      { translateY: grid.dragY.get() },
-      { scale: (1 + grid.ghostLift.get() * 0.04) * (1 - grid.ghostLeave.get() * 0.5) },
+      { translateX: dragX.get() },
+      { translateY: dragY.get() },
+      { scale: (1 + ghostLift.get() * 0.04) * (1 - ghostLeave.get() * 0.5) },
 
     ],
 
@@ -311,7 +348,7 @@ function DragGhost({ note, width, grid, children }: DragGhostProps) {
       accessibilityElementsHidden
       style={[styles.item, { width }, style]}
     >
-      <NoteShape width={width} height={grid.ghostHeight} lift={lift} color={note ? noteColors[note.color] : 'transparent'} />
+      {note && <NoteShape width={width} lift={lift} color={noteColors[note.color]} />}
       {children}
     </Animated.View>
   )
@@ -332,21 +369,29 @@ type NoteGridProps = {
 
 export function NoteGrid({ notes, canDrag, canMerge, getLabel, renderContent, onOpen, onReorder, onMerge }: NoteGridProps) {
 
-  const [width, setWidth] = useState(0)
+  const [initial] = useState(() => getInitialGrid(notes))
+  const [width, setWidth] = useState(initial.width)
   const [ghostId, setGhostId] = useState<string | null>(null)
-  const containerHeight = useSharedValue(0)
-  const ids = notes.map((note) => note.id)
-  const idsKey = ids.join()
+  const containerHeight = useSharedValue(initial.height)
+  const idsKey = notes.map((note) => note.id).join()
   const wideKey = notes.map((note) => (note.isGroup ? 1 : 0)).join()
   const ghostNote = notes.find((note) => note.id === ghostId) ?? null
 
+  const order = useSharedValue(initial.order)
+  const heights = useSharedValue(initial.heights)
+  const wide = useSharedValue(initial.wide)
+  const gridWidth = useSharedValue(initial.width)
+  const gridLayout = useDerivedValue(() => getNoteFrames(order.get(), heights.get(), wide.get(), gridWidth.get()))
+
   const grid: GridState = {
 
-    order: useSharedValue(ids),
-    heights: useSharedValue<Record<string, number>>({}),
-    wide: useSharedValue(Object.fromEntries(notes.map((note) => [note.id, note.isGroup]))),
-    width: useSharedValue(0),
+    layout: gridLayout,
+    order,
+    heights,
+    wide,
+    width: gridWidth,
     canMerge: useSharedValue(canMerge),
+    openedOpacity: useDerivedValue<number>(() => (openProgress.get() < COVERED_AT ? 1 : 0)),
     activeId: useSharedValue(''),
     hiddenId: useSharedValue(''),
     dragX: useSharedValue(0),
@@ -355,14 +400,13 @@ export function NoteGrid({ notes, canDrag, canMerge, getLabel, renderContent, on
     touchY: useSharedValue(0),
     mergeTarget: useSharedValue(''),
     lastSwap: useSharedValue(''),
-    ghostHeight: useSharedValue(0),
     ghostVisible: useSharedValue(0),
     ghostLift: useSharedValue(0),
     ghostLeave: useSharedValue(0),
 
   }
 
-  const { order, wide, canMerge: canMergeValue } = grid
+  const { canMerge: canMergeValue } = grid
 
   useEffect(() => {
 
@@ -379,7 +423,7 @@ export function NoteGrid({ notes, canDrag, canMerge, getLabel, renderContent, on
 
   useAnimatedReaction(
 
-    () => getNoteFrames(grid.order.get(), grid.heights.get(), grid.wide.get(), grid.width.get()).height,
+    () => gridLayout.get().height,
 
     (height, previous) => {
 
@@ -393,6 +437,7 @@ export function NoteGrid({ notes, canDrag, canMerge, getLabel, renderContent, on
 
   function layout({ nativeEvent }: LayoutChangeEvent) {
 
+    rememberWidth(nativeEvent.layout.width)
     setWidth(nativeEvent.layout.width)
     grid.width.set(nativeEvent.layout.width)
 
