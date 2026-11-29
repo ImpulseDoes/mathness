@@ -34,8 +34,8 @@ jobs:
           INPUT: ${{ inputs.target }}
         run: |
           target="${INPUT:-nightly}"
-          if [[ "$MESSAGE" =~ --build[[:space:]]+(dev|nightly|live|both) ]]; then
-            target="${BASH_REMATCH[1]}"
+          if [[ "$MESSAGE" =~ --build([[:space:]]+--profile)?[[:space:]]+(dev|nightly|live|both) ]]; then
+            target="${BASH_REMATCH[2]}"
           fi
           case "$target" in
             live) profiles='["preview"]'; label="live" ;;
@@ -112,7 +112,7 @@ jobs:
           if [[ -n "$previous" ]] && git rev-parse -q --verify "refs/tags/$previous" > /dev/null; then
             range="$previous..$GITHUB_SHA"
           fi
-          notes="$(git log --no-merges --max-count=100 --format='- %s %h' "$range" | sed -E 's/[[:space:]]*--build([[:space:]]+(dev|nightly|live|both))?//')"
+          notes="$(git log --no-merges --max-count=100 --format='- %s %h' "$range" | sed -E 's/[[:space:]]*--build([[:space:]]+--profile)?([[:space:]]+(dev|nightly|live|both))?//')"
           gh release create "$tag" apks/*.apk \
             --target "$GITHUB_SHA" \
             --title "mathness v$version ($LABEL #${{ github.run_number }})" \
