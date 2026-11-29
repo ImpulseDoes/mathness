@@ -1,11 +1,12 @@
 import Constants from 'expo-constants'
 import { StyleSheet, Text, View } from 'react-native'
 import { useStrings } from '@/i18n/useStrings'
+import { appVariant } from '@/lib/variant'
 
 const YEAR = new Date().getFullYear()
 const VERSION = Constants.expoConfig?.version ?? '0.0.0'
 const COMMIT: unknown = Constants.expoConfig?.extra?.commit
-const MODE = __DEV__ ? 'dev' : 'release'
+const MODE = __DEV__ ? 'dev' : appVariant
 
 export function AppInfo() {
 

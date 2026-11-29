@@ -1,9 +1,19 @@
 import type { ConfigContext, ExpoConfig } from 'expo/config'
 
 type ChildProcess = { execSync: (command: string, options: { stdio: string[] }) => { toString: () => string } }
+type Variant = 'development' | 'nightly' | 'release'
 
 const PALETTE_ICONS = ['ocean', 'aurora', 'violet', 'rose', 'sunset', 'graphite']
-const isDev = (process.env.APP_VARIANT ?? 'development') === 'development'
+
+const VARIANTS = {
+
+  development: { name: 'mathness client', id: 'pl.idoes.math.devclient', scheme: 'mathness-client' },
+  nightly: { name: 'mathness nightly', id: 'pl.idoes.math.dev', scheme: 'mathness-nightly' },
+
+}
+
+const variant: Variant = ['nightly', 'release'].includes(process.env.APP_VARIANT ?? '') ? (process.env.APP_VARIANT as Variant) : 'development'
+const isUnstable = variant !== 'release'
 
 function getCommit() {
 
@@ -27,35 +37,41 @@ function getCommit() {
 
 function getIcons() {
 
-  const ids = isDev ? ['nightly', ...PALETTE_ICONS] : PALETTE_ICONS
+  const ids = isUnstable ? ['nightly', ...PALETTE_ICONS] : PALETTE_ICONS
 
   return ids.map((id) => ({ id, folder: `assets/appIcons/${id}` }))
 
 }
 
-export default ({ config }: ConfigContext) => ({
+export default ({ config }: ConfigContext) => {
 
-  ...config,
-  name: isDev ? 'mathness dev' : config.name,
-  scheme: isDev ? 'mathness-dev' : config.scheme,
-  icon: isDev ? './assets/appIcons/nightly/icon.png' : config.icon,
+  const unstable = variant === 'release' ? null : VARIANTS[variant]
 
-  ios: {
+  return {
 
-    ...config.ios,
-    bundleIdentifier: isDev ? 'pl.idoes.math.dev' : config.ios?.bundleIdentifier,
+    ...config,
+    name: unstable?.name ?? config.name,
+    scheme: unstable?.scheme ?? config.scheme,
+    icon: unstable ? './assets/appIcons/nightly/icon.png' : config.icon,
 
-  },
+    ios: {
 
-  android: {
+      ...config.ios,
+      bundleIdentifier: unstable?.id ?? config.ios?.bundleIdentifier,
 
-    ...config.android,
-    package: isDev ? 'pl.idoes.math.dev' : config.android?.package,
-    adaptiveIcon: { ...config.android?.adaptiveIcon, ...(isDev && { backgroundColor: '#05031a', backgroundImage: './assets/appIcons/nightly/background.png' }) },
+    },
 
-  },
+    android: {
 
-  plugins: [...(config.plugins ?? []), ['./plugins/withAppIcons', { icons: getIcons(), defaultId: isDev ? 'nightly' : 'ocean' }]],
-  extra: { ...config.extra, commit: getCommit(), variant: isDev ? 'development' : 'release' },
+      ...config.android,
+      package: unstable?.id ?? config.android?.package,
+      adaptiveIcon: { ...config.android?.adaptiveIcon, ...(unstable && { backgroundColor: '#0f1034', backgroundImage: './assets/appIcons/nightly/background.png' }) },
 
-}) as ExpoConfig
+    },
+
+    plugins: [...(config.plugins ?? []), ['./plugins/withAppIcons', { icons: getIcons(), defaultId: isUnstable ? 'nightly' : 'ocean' }]],
+    extra: { ...config.extra, commit: getCommit(), variant },
+
+  } as ExpoConfig
+
+}

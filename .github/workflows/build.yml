@@ -8,8 +8,8 @@ on:
       target:
         description: What to build
         type: choice
-        options: [dev, live, both]
-        default: dev
+        options: [nightly, live, both]
+        default: nightly
 
 permissions:
   contents: write
@@ -33,14 +33,14 @@ jobs:
           MESSAGE: ${{ github.event.head_commit.message }}
           INPUT: ${{ inputs.target }}
         run: |
-          target="${INPUT:-dev}"
-          if [[ "$MESSAGE" =~ --build[[:space:]]+(dev|live|both) ]]; then
+          target="${INPUT:-nightly}"
+          if [[ "$MESSAGE" =~ --build[[:space:]]+(dev|nightly|live|both) ]]; then
             target="${BASH_REMATCH[1]}"
           fi
           case "$target" in
             live) profiles='["preview"]'; label="live" ;;
-            both) profiles='["development","preview"]'; label="dev + live" ;;
-            *) profiles='["development"]'; label="dev" ;;
+            both) profiles='["nightly","preview"]'; label="nightly + live" ;;
+            *) profiles='["nightly"]'; label="nightly" ;;
           esac
           echo "profiles=$profiles" >> "$GITHUB_OUTPUT"
           echo "label=$label" >> "$GITHUB_OUTPUT"
@@ -70,7 +70,7 @@ jobs:
       - name: Build on EAS
         run: |
           eas build --platform android --profile "${{ matrix.profile }}" --non-interactive --wait --json > build.json
-          name="$([[ "${{ matrix.profile }}" == "development" ]] && echo "mathness-dev.apk" || echo "mathness.apk")"
+          name="$([[ "${{ matrix.profile }}" == "nightly" ]] && echo "mathness-nightly.apk" || echo "mathness.apk")"
           curl --fail --location --output "$name" "$(jq -r '.[0].artifacts.buildUrl' build.json)"
 
       - uses: actions/upload-artifact@v4
@@ -101,7 +101,7 @@ jobs:
         run: |
           version="$(jq -r '.expo.version' app.json)"
           tag="v$version-build.${{ github.run_number }}"
-          if [[ "$LABEL" == "dev" ]]; then
+          if [[ "$LABEL" == "nightly" ]]; then
             kind=(--prerelease --latest=false)
             previous="$(gh release list --limit 1 --json tagName --jq '.[0].tagName // empty')"
           else
@@ -112,7 +112,7 @@ jobs:
           if [[ -n "$previous" ]] && git rev-parse -q --verify "refs/tags/$previous" > /dev/null; then
             range="$previous..$GITHUB_SHA"
           fi
-          notes="$(git log --no-merges --max-count=100 --format='- %s %h' "$range" | sed -E 's/[[:space:]]*--build([[:space:]]+(dev|live|both))?//')"
+          notes="$(git log --no-merges --max-count=100 --format='- %s %h' "$range" | sed -E 's/[[:space:]]*--build([[:space:]]+(dev|nightly|live|both))?//')"
           gh release create "$tag" apks/*.apk \
             --target "$GITHUB_SHA" \
             --title "mathness v$version ($LABEL #${{ github.run_number }})" \
