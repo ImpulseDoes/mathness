@@ -277,7 +277,7 @@ const pl = {
     stopped: 'Przerwana',
     doneTitle: 'Sesja zakończona',
     doneBody: (minutes: number) => `${minutes} min skupienia. Zrób krótką przerwę.`,
-    liveText: (time: string) => `Skupienie do ${time}`,
+    liveText: (time: string) => `do ${time}`,
     blockedToast: 'Ta aplikacja jest zablokowana do końca sesji.',
     guardTitle: 'Podczas sesji',
     dnd: 'Nie przeszkadzać',
@@ -350,6 +350,9 @@ const pl = {
     reminders: 'Przypomnienia',
     remindersHint: (hour: number) => `Codziennie o ${hour}:00`,
     remindersError: 'Nie udało się zmienić przypomnień. Sprawdź zgodę na powiadomienia w ustawieniach telefonu.',
+    tagline: 'Najlepszy sposób na naukę matematyki',
+    version: (version: string) => `v${version}`,
+    copyright: (year: number) => `© ${year} idoes. Wszelkie prawa zastrzeżone.`
 
   },
 
@@ -646,7 +649,7 @@ const en: Strings = {
     stopped: 'Stopped',
     doneTitle: 'Session finished',
     doneBody: (minutes) => `${minutes} min of focus. Take a short break.`,
-    liveText: (time) => `Focus until ${time}`,
+    liveText: (time) => `until ${time}`,
     blockedToast: 'This app is blocked until the session ends.',
     guardTitle: 'During a session',
     dnd: 'Do not disturb',
@@ -719,6 +722,9 @@ const en: Strings = {
     reminders: 'Reminders',
     remindersHint: (hour) => `Every day at ${hour}:00`,
     remindersError: "We couldn't change reminders. Check notification access in your phone settings.",
+    tagline: 'The best way to learn math',
+    version: (version) => `v${version}`,
+    copyright: (year) => `© ${year} idoes. All rights reserved.`
 
   },
 

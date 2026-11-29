@@ -2,6 +2,7 @@ import * as Linking from 'expo-linking'
 import { useEffect } from 'react'
 import { processColor } from 'react-native'
 import { useStrings } from '@/i18n/useStrings'
+import { MINUTE_MS } from '@/lib/focus'
 import { DISTRACTING_APPS, focusGuard } from '@/lib/focusGuard'
 import { cancelFocusEnd, scheduleFocusEnd } from '@/lib/notifications'
 import { useFocusStore } from '@/stores/focusStore'
@@ -46,6 +47,7 @@ export function useFocusSync() {
       focusGuard.start({
 
         endsAt,
+        totalMs: minutes * MINUTE_MS,
         title: label.trim() || t.untitled,
         text: t.liveText(formatTime(endsAt)),
         color: Number(processColor(accent) ?? 0),

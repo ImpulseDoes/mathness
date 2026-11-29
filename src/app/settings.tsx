@@ -3,6 +3,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Avatar } from '@/components/avatar'
 import { IconButton } from '@/components/iconButton'
 import { SlideScreen } from '@/components/overlay/slideScreen'
+import { AppInfo } from '@/components/settings/appInfo'
 import { GeneralSettings } from '@/components/settings/generalSettings'
 import { SettingRow } from '@/components/settings/settingRow'
 import { useActiveAccount } from '@/hooks/useActiveAccount'
@@ -48,6 +49,8 @@ export default function SettingsScreen() {
           </View>
 
         )}
+
+        <AppInfo />
       </ScrollView>
     </SlideScreen>
   )

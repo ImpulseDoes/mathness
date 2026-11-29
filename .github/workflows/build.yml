@@ -38,6 +38,8 @@ jobs:
           echo "name=$profile" >> "$GITHUB_OUTPUT"
 
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: oven-sh/setup-bun@v2
 
@@ -55,7 +57,6 @@ jobs:
           eas build --platform android --profile "${{ steps.profile.outputs.name }}" --non-interactive --wait --json > build.json
           echo "url=$(jq -r '.[0].artifacts.buildUrl' build.json)" >> "$GITHUB_OUTPUT"
           echo "version=$(jq -r '.[0].appVersion' build.json)" >> "$GITHUB_OUTPUT"
-          echo "page=https://expo.dev/accounts/$(jq -r '.expo.owner' app.json)/projects/$(jq -r '.expo.slug' app.json)/builds/$(jq -r '.[0].id' build.json)" >> "$GITHUB_OUTPUT"
 
       - name: Download APK
         run: curl --fail --location --output "mathness-${{ steps.profile.outputs.name }}.apk" "${{ steps.eas.outputs.url }}"
@@ -63,11 +64,15 @@ jobs:
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
-          MESSAGE: ${{ github.event.head_commit.message }}
         run: |
           profile="${{ steps.profile.outputs.name }}"
           tag="build-${{ github.run_number }}-$profile"
-          notes="$(printf '%s\n\nCommit: %s\nEAS: %s' "${MESSAGE:-Manual build}" "${GITHUB_SHA::7}" "${{ steps.eas.outputs.page }}")"
+          previous="$(gh release list --limit 1 --json tagName --jq '.[0].tagName // empty')"
+          range="$GITHUB_SHA"
+          if [[ -n "$previous" ]] && git rev-parse -q --verify "refs/tags/$previous" > /dev/null; then
+            range="$previous..$GITHUB_SHA"
+          fi
+          notes="$(git log --no-merges --max-count=100 --format='- %s %h' "$range" | sed -E 's/[[:space:]]*--build([[:space:]]+(development|preview))?//')"
           flags=()
           if [[ "$profile" == "development" ]]; then flags+=(--prerelease); fi
           gh release create "$tag" "mathness-$profile.apk" \

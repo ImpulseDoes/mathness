@@ -12,6 +12,7 @@ import expo.modules.kotlin.records.Record
 class FocusStartOptions : Record {
 
   @Field val endsAt: Double = 0.0
+  @Field val totalMs: Double = 0.0
   @Field val title: String = ""
   @Field val text: String = ""
   @Field val color: Double = 0.0

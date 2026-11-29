@@ -26,6 +26,7 @@ export const DISTRACTING_APPS = [
 export type FocusGuardOptions = {
 
   endsAt: number
+  totalMs: number
   title: string
   text: string
   color: number

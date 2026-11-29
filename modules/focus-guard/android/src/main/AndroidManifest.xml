@@ -3,6 +3,8 @@
   <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
   <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
   <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
 
   <application>
 
@@ -17,6 +19,15 @@
       <meta-data
         android:name="android.accessibilityservice"
         android:resource="@xml/focus_blocker_config" />
+    </service>
+
+    <service
+      android:name="expo.modules.focusguard.FocusTimerService"
+      android:exported="false"
+      android:foregroundServiceType="specialUse">
+      <property
+        android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+        android:value="Countdown timer for a study session the user started" />
     </service>
 
     <receiver
