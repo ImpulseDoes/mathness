@@ -24,9 +24,9 @@ Mathness turns maths practice into a light, focused daily habit. Instead of endl
 
 ## Credits
 
-Fluid Orb and GitHub Activity by [Rare UI](https://rareui.com), Copyright (c) 2026 Swami Malode.
-Icons adapted from [Hugeicons](https://hugeicons.com) free icons (MIT).
-Notes use the [Lexend](https://www.lexend.com) font (SIL Open Font License 1.1).
+- Fluid Orb and GitHub Activity by [Rare UI](https://rareui.com), Copyright (c) 2026 Swami Malode.
+- Icons adapted from [Hugeicons](https://hugeicons.com) free icons (MIT).
+- Notes use the [Lexend](https://www.lexend.com) font (SIL Open Font License 1.1).
 
 ## License
 
