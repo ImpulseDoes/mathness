@@ -1,3 +1,4 @@
+import { useIsFocused } from 'expo-router'
 import { useEffect, useState } from 'react'
 import { StyleSheet, TextInput, useWindowDimensions, View } from 'react-native'
 import { Icon, type IconName } from '@/components/icon'
@@ -30,14 +31,30 @@ export default function SessionsScreen() {
   const isRunning = endsAt !== null
   const leftMs = isRunning ? Math.min(plannedMs, Math.max(0, endsAt - now)) : (remainingMs ?? plannedMs)
   const caption = isRunning ? t.running : isIdle ? t.idle : t.paused
+  const isFocused = useIsFocused()
 
   useFocusSync()
 
   useEffect(() => {
 
-    if (endsAt === null) return
+    if (endsAt === null || !isFocused) return
 
-    const ticker = setInterval(() => setNow(Date.now()), TICK_MS)
+    const tick = () => setNow(Date.now())
+    const first = setTimeout(tick, 0)
+    const ticker = setInterval(tick, TICK_MS)
+
+    return () => {
+
+      clearTimeout(first)
+      clearInterval(ticker)
+
+    }
+
+  }, [endsAt, isFocused])
+
+  useEffect(() => {
+
+    if (endsAt === null) return
 
     const timeout = setTimeout(() => {
 
@@ -46,12 +63,7 @@ export default function SessionsScreen() {
 
     }, Math.max(0, endsAt - Date.now()))
 
-    return () => {
-
-      clearInterval(ticker)
-      clearTimeout(timeout)
-
-    }
+    return () => clearTimeout(timeout)
 
   }, [endsAt, accountId, finish])
 

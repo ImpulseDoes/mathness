@@ -42,7 +42,7 @@ export default function TabsLayout() {
   return (
 
     <TaskStageProvider>
-      <Tabs style={{ flex: 1, backgroundColor: bg }}>
+      <Tabs activityEnabled={false} style={{ flex: 1, backgroundColor: bg }}>
 
         <TabPagerProvider>
 
