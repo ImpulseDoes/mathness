@@ -22,9 +22,9 @@ export function TabPages() {
         <GrainyGradient />
         <TabSlot
           detachInactiveScreens={false}
-          renderFn={(descriptor, { isFocused, loaded }) => (
+          renderFn={(descriptor, { isFocused }) => (
 
-            <TabScene key={descriptor.route.key} route={descriptor.route.name} isFocused={isFocused} isLoaded={loaded}>
+            <TabScene key={descriptor.route.key} route={descriptor.route.name} isFocused={isFocused}>
               {descriptor.render()}
             </TabScene>
 

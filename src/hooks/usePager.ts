@@ -10,7 +10,7 @@ const IDLE = 0
 const DRAGGING = 1
 const SETTLING = 2
 const NO_PAGE = -1
-const OFFSCREEN = 10_000
+const PARKED = 1.05
 const ACTIVATION_DISTANCE = 18
 const VERTICAL_FAIL = 10
 const MIN_RELEASE_MS = 160
@@ -219,7 +219,7 @@ export function usePageStyle({ width, from, to, progress, overscroll }: Pager, p
 
     const distance = getPageDistance(page, from.get(), to.get(), progress.get())
 
-    if (distance === null) return { opacity: 0, transform: [{ translateX: OFFSCREEN }, { scale: 1 }] }
+    if (distance === null) return { opacity: 1, transform: [{ translateX: (page > from.get() ? PARKED : -PARKED) * width }, { scale: 1 }] }
 
     return {
 

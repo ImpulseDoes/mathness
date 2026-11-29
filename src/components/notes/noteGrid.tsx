@@ -14,7 +14,9 @@ import { NoteShape } from './noteShape'
 
 const LONG_PRESS_MS = 260
 const MOVE_SPRING = { damping: 22, stiffness: 240, mass: 0.9 }
-const LIFT_SPRING = { damping: 16, stiffness: 260 }
+const LIFT_SPRING = { damping: 20, stiffness: 260 }
+const DROP_SPRING = { damping: 32, stiffness: 300, mass: 0.9 }
+const DROP_TIMING = { duration: 280, easing: EASE_OUT }
 const MERGE_TIMING = { duration: 240, easing: EASE_OUT }
 const APPEAR_TIMING = { duration: 220, easing: EASE_OUT }
 
@@ -209,9 +211,9 @@ function GridItem({ note, itemWidth, grid, canDrag, label, children, onPrepare, 
       y.set(frame.y)
       grid.activeId.set('')
       grid.mergeTarget.set('')
-      grid.ghostLift.set(withSpring(0, LIFT_SPRING))
-      grid.dragX.set(withSpring(frame.x, MOVE_SPRING))
-      grid.dragY.set(withSpring(frame.y, MOVE_SPRING, (finished) => {
+      grid.ghostLift.set(withTiming(0, DROP_TIMING))
+      grid.dragX.set(withSpring(frame.x, DROP_SPRING))
+      grid.dragY.set(withSpring(frame.y, DROP_SPRING, (finished) => {
 
         if (!finished || grid.hiddenId.get() !== id) return
 

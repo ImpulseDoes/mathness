@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Pressable, View } from 'react-native'
+import { Pressable, View, type Insets } from 'react-native'
 import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated'
 import { tapHaptic } from '@/lib/haptics'
 
@@ -13,12 +13,13 @@ type PressableScaleProps = {
   selected?: boolean
   role?: 'button' | 'tab' | 'radio'
   accessibilityLabel?: string
+  hitSlop?: number | Insets
   onPressIn?: () => void
   onPress?: () => void
 
 }
 
-export function PressableScale({ children, className, disabled, selected, role = 'button', accessibilityLabel, onPressIn, onPress }: PressableScaleProps) {
+export function PressableScale({ children, className, disabled, selected, role = 'button', accessibilityLabel, hitSlop, onPressIn, onPress }: PressableScaleProps) {
 
   const scale = useSharedValue(1)
   const animatedStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }))
@@ -27,6 +28,7 @@ export function PressableScale({ children, className, disabled, selected, role =
 
     <AnimatedPressable
       disabled={disabled}
+      hitSlop={hitSlop}
       style={animatedStyle}
       accessibilityRole={role}
       accessibilityLabel={accessibilityLabel}

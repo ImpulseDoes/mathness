@@ -3,7 +3,6 @@ import { StyleSheet } from 'react-native'
 import Animated from 'react-native-reanimated'
 import { tabs } from '@/components/navBar/tabs'
 import { usePageStyle } from '@/hooks/usePager'
-import { usePreloadReady } from '@/hooks/usePreloadReady'
 import { useTabPager } from './tabPagerProvider'
 
 type TabSceneProps = {
@@ -11,17 +10,13 @@ type TabSceneProps = {
   children: ReactNode
   route: string
   isFocused: boolean
-  isLoaded: boolean
 
 }
 
-export function TabScene({ children, route, isFocused, isLoaded }: TabSceneProps) {
+export function TabScene({ children, route, isFocused }: TabSceneProps) {
 
   const { pager } = useTabPager()
-  const canPreload = usePreloadReady()
   const style = usePageStyle(pager, tabs.findIndex((tab) => tab.route === route))
-
-  if (!isFocused && !isLoaded && !canPreload) return null
 
   return (
 

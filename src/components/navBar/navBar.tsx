@@ -111,6 +111,8 @@ export function NavBar({ account }: { account: Account }) {
 
         </View>
 
+        <View className="bg-fg/15" style={styles.divider} />
+
         <PressableScale accessibilityLabel={t.accountMenu.open(account.name)} onPress={() => setAccountMenuOpen(true)}>
           <Avatar avatar={account.avatar} orb={account.orb} photo={account.photo} size={SIZE} animated />
         </PressableScale>
@@ -137,6 +139,7 @@ const styles = StyleSheet.create({
   bar: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: PADDING, paddingTop: PADDING },
   tabs: { flexDirection: 'row', gap: GAP },
   circle: { position: 'absolute', left: 0, width: SIZE, height: SIZE, borderRadius: RADIUS },
+  divider: { width: 1.5, height: SIZE * 0.5, alignSelf: 'center', borderRadius: 1 },
   button: { width: SIZE, height: SIZE, alignItems: 'center', justifyContent: 'center' },
   covered: { position: 'absolute', top: 0, left: 0 },
 

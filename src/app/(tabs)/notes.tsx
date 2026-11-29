@@ -91,7 +91,7 @@ export default function NotesScreen() {
 
     <View style={styles.page}>
 
-      <TabScreen title={t.title} isTitleLarge paddingBottom={FAB_SIZE + FAB_GAP * 2}>
+      <TabScreen title={t.title} paddingBottom={FAB_SIZE + FAB_GAP * 2}>
 
         {noteCount === 0
           ? (
