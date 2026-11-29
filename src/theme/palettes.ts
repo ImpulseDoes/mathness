@@ -65,7 +65,6 @@ export const palettes: Palette[] = [
 ]
 
 export const glowAlpha = { dark: [0.45, 0.12], light: [0.75, 0.2] }
-
 export const defaultPalette = palettes[0]
 
 export function getPalette(id: string | null | undefined) {

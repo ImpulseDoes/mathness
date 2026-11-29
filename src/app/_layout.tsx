@@ -1,4 +1,7 @@
 import '../global.css'
+import { Lexend_300Light } from '@expo-google-fonts/lexend/300Light'
+import { Lexend_400Regular } from '@expo-google-fonts/lexend/400Regular'
+import { Lexend_600SemiBold } from '@expo-google-fonts/lexend/600SemiBold'
 import { useFonts } from 'expo-font'
 import { Stack } from 'expo-router'
 import * as SplashScreen from 'expo-splash-screen'
@@ -32,6 +35,7 @@ function Navigator() {
       <Stack.Screen name="onboarding" options={overlayOptions} />
       <Stack.Screen name="accounts" options={overlayOptions} />
       <Stack.Screen name="settings" options={overlayOptions} />
+      <Stack.Screen name="note" options={overlayOptions} />
       <Stack.Screen name="scratchpad" options={overlayOptions} />
     </Stack>
 
@@ -41,7 +45,7 @@ function Navigator() {
 
 export default function RootLayout() {
 
-  const [areIconsLoaded, iconsError] = useFonts({ [ICON_FONT]: require('../../assets/fonts/icons.ttf') })
+  const [areIconsLoaded, iconsError] = useFonts({ [ICON_FONT]: require('../../assets/fonts/icons.ttf'), Lexend_300Light, Lexend_400Regular, Lexend_600SemiBold })
 
   return (
 

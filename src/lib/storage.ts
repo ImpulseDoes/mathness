@@ -36,7 +36,34 @@ function createSqliteStorage(): KeyValueStorage {
 
 }
 
-export const storage = devBuildFeaturesEnabled ? createMmkvStorage() : createSqliteStorage()
+function createMemoryStorage(): KeyValueStorage {
+
+  const values = new Map<string, string>()
+
+  return {
+
+    getString: (key) => values.get(key),
+    set: (key, value) => values.set(key, value),
+
+    remove: (key) => {
+
+      values.delete(key)
+
+    },
+
+  }
+
+}
+
+function createStorage(): KeyValueStorage {
+
+  if (typeof window === 'undefined') return createMemoryStorage()
+
+  return devBuildFeaturesEnabled ? createMmkvStorage() : createSqliteStorage()
+
+}
+
+export const storage = createStorage()
 
 export const zustandStorage: StateStorage = {
 

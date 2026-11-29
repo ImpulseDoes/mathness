@@ -59,12 +59,25 @@ export function getPageDistance(index: number, from: number, to: number, progres
 
 }
 
+const FLUID_LEAD = 1.6
+
+export function getFluidEdges(progress: number) {
+
+  'worklet'
+
+  const p = Math.min(1, Math.max(0, progress))
+
+  return { head: 1 - (1 - p) ** FLUID_LEAD, tail: p ** FLUID_LEAD }
+
+}
+
 export function getFluidSpan(from: number, to: number, progress: number) {
 
   'worklet'
 
-  const head = from + (to - from) * (1 - (1 - progress) ** 3)
-  const tail = from + (to - from) * progress ** 3
+  const { head: lead, tail: lag } = getFluidEdges(progress)
+  const head = from + (to - from) * lead
+  const tail = from + (to - from) * lag
 
   return { start: Math.min(head, tail), end: Math.max(head, tail) }
 

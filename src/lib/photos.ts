@@ -1,10 +1,10 @@
 import { File, Paths } from 'expo-file-system'
 
 // Only the file name is stored, because the documents path changes between app updates on iOS.
-export async function savePhoto(uri: string) {
+export async function savePhoto(uri: string, prefix = 'avatar') {
 
   const source = new File(uri)
-  const fileName = `avatar-${Date.now()}${source.extension || '.jpg'}`
+  const fileName = `${prefix}-${Date.now()}${source.extension || '.jpg'}`
 
   await source.copy(new File(Paths.document, fileName))
 

@@ -265,8 +265,53 @@ const pl = {
 
   notes: {
 
-    title: 'Tu zapiszesz swoje notatki.',
-    description: 'Notatki są w drodze.',
+    title: 'Moje notatki',
+    filters: { all: 'Wszystkie', important: 'Polubione', todo: 'Do zrobienia' },
+    emptyTitle: 'Nie masz jeszcze notatek.',
+    emptyDescription: 'Zapisz wzór, plan nauki albo listę rzeczy do powtórki.',
+    emptyFilter: 'Nic tu jeszcze nie ma.',
+    add: 'Dodaj notatkę',
+    untitled: 'Bez tytułu',
+    edited: (when: string) => `Edytowano ${when}`,
+    ago: {
+
+      now: 'przed chwilą',
+      minutes: (count: number) => `${count} min temu`,
+      hours: (count: number) => `${count} godz. temu`,
+      days: (count: number) => `${count} ${count === 1 ? 'dzień' : 'dni'} temu`,
+
+    },
+    moreItems: (count: number) => `i ${count} więcej`,
+    markImportant: 'Polub notatkę',
+    unmarkImportant: 'Usuń z polubionych',
+    titlePlaceholder: 'Tytuł',
+    bodyPlaceholder: 'Zacznij pisać…',
+    itemPlaceholder: 'Nowy punkt',
+    addItem: 'Dodaj punkt',
+    removeItem: 'Usuń punkt',
+    toChecklist: 'Zamień na listę',
+    toText: 'Zamień na tekst',
+    addPhoto: 'Dodaj zdjęcie',
+    removePhoto: 'Usuń zdjęcie',
+    photoError: 'Nie udało się dodać zdjęcia. Spróbuj ponownie.',
+    color: 'Kolor notatki',
+    colors: { orange: 'Pomarańczowy', yellow: 'Żółty', cream: 'Kremowy', green: 'Zielony', blue: 'Niebieski', pink: 'Różowy' },
+    delete: 'Usuń notatkę',
+    save: 'Zapisz notatkę',
+    previous: 'Poprzednia',
+    next: 'Następna',
+    dragHint: 'Przytrzymaj notatkę, żeby ją przesunąć. Upuść ją na inną, żeby je zgrupować.',
+    group: {
+
+      untitled: 'Nowa grupa',
+      count: (count: number) => `${count} ${polishPlural(count, 'notatka', 'notatki', 'notatek')}`,
+      label: (title: string, count: string) => `Grupa ${title}, ${count}`,
+      back: 'Wróć do wszystkich notatek',
+      titlePlaceholder: 'Nazwa grupy',
+      ungroup: 'Rozgrupuj',
+      removeFromGroup: 'Wyjmij z grupy',
+
+    },
 
   },
 
@@ -564,8 +609,53 @@ const en: Strings = {
 
   notes: {
 
-    title: 'Keep your notes here.',
-    description: 'Notes are on their way.',
+    title: 'My notes',
+    filters: { all: 'All', important: 'Liked', todo: 'To-do' },
+    emptyTitle: 'No notes yet.',
+    emptyDescription: 'Save a formula, a study plan or a list of things to revise.',
+    emptyFilter: 'Nothing here yet.',
+    add: 'Add note',
+    untitled: 'Untitled',
+    edited: (when) => `Edited ${when}`,
+    ago: {
+
+      now: 'just now',
+      minutes: (count) => `${count} min ago`,
+      hours: (count) => `${count} h ago`,
+      days: (count) => `${count} ${count === 1 ? 'day' : 'days'} ago`,
+
+    },
+    moreItems: (count) => `and ${count} more`,
+    markImportant: 'Like note',
+    unmarkImportant: 'Remove from liked',
+    titlePlaceholder: 'Title',
+    bodyPlaceholder: 'Start writing…',
+    itemPlaceholder: 'New item',
+    addItem: 'Add item',
+    removeItem: 'Remove item',
+    toChecklist: 'Turn into a list',
+    toText: 'Turn into text',
+    addPhoto: 'Add photo',
+    removePhoto: 'Remove photo',
+    photoError: "We couldn't add the photo. Try again.",
+    color: 'Note colour',
+    colors: { orange: 'Orange', yellow: 'Yellow', cream: 'Cream', green: 'Green', blue: 'Blue', pink: 'Pink' },
+    delete: 'Delete note',
+    save: 'Save note',
+    previous: 'Previous',
+    next: 'Next',
+    dragHint: 'Hold a note to move it. Drop it on another to group them.',
+    group: {
+
+      untitled: 'New group',
+      count: (count) => `${count} ${count === 1 ? 'note' : 'notes'}`,
+      label: (title, count) => `Group ${title}, ${count}`,
+      back: 'Back to all notes',
+      titlePlaceholder: 'Group name',
+      ungroup: 'Ungroup',
+      removeFromGroup: 'Remove from group',
+
+    },
 
   },
 

@@ -5,6 +5,7 @@
     "": {
       "name": "mathness",
       "dependencies": {
+        "@expo-google-fonts/lexend": "^0.4.1",
         "@expo/vector-icons": "^15.0.2",
         "@shopify/flash-list": "~2.3.2",
         "@shopify/react-native-skia": "2.14.0",
@@ -1379,6 +1380,12 @@
         }
       },
       "sha512-43/qtrDUokr7LJqoF2c3+RInu/t4zfrpYdoSDfYyhg52rwLV6TnOvdG4fXm7IkSB3wErkcmJS9iEhjVtOSEjjA=="
+    ],
+    "@expo-google-fonts/lexend": [
+      "@expo-google-fonts/lexend@0.4.1",
+      "",
+      {},
+      "sha512-uddqvCw9zFeYVUqUmPkCxFqEd+YbmCKqpNpdzj+LhJwYM2AwjR8i+Zq5Qx7KhbP/vzIZUfSwC5bnZ3cx2ltqGw=="
     ],
     "@expo/cli": [
       "@expo/cli@58.1.22",
