@@ -63,7 +63,7 @@ export function MathKeyboard({ page, isPower, onKey }: MathKeyboardProps) {
 
                     <Text
                       allowFontScaling={false}
-                      className={`${isDigit ? 'text-2xl font-semibold' : 'text-xl font-medium'} ${isSolid ? 'text-bg' : 'text-fg'}`}
+                      className={`${isDigit ? 'text-2xl font-semibold' : 'text-xl'} ${isSolid ? 'text-bg' : 'text-fg'}`}
                     >
                       {captions[key] ?? key}
                     </Text>

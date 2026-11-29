@@ -17,7 +17,7 @@ const CELL_GAP = 6
 const MAX_ROW_COUNT = 6
 const REVEAL_MS = 600
 
-const dayTextClass = { logged: 'font-medium text-fg', missed: 'text-fg/75', idle: 'text-fg/65' }
+const dayTextClass = { logged: 'font-semibold text-fg', missed: 'text-fg/75', idle: 'text-fg/65' }
 
 type MonthCalendarProps = {
 

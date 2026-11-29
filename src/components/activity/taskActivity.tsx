@@ -75,7 +75,7 @@ function TopicRow({ topic, count, index, stackSize, panelWidth, open }: TopicRow
     <>
       <Animated.View style={[styles.row, { top: rowTop, width: panelWidth }, labelStyle]}>
         <Text numberOfLines={1} className="flex-1 text-[15px] text-fg">{t.topics[topic]}</Text>
-        <Text className="text-[15px] text-fg/70" style={{ fontVariant: ['tabular-nums'] }}>{count}</Text>
+        <Text className="text-[15px] text-fg/80" style={{ fontVariant: ['tabular-nums'] }}>{count}</Text>
       </Animated.View>
 
       <Animated.View style={[styles.badge, { backgroundColor: fg, boxShadow: `0 0 0 2px ${(isDark ? palette.dark : palette.light).stops[2]}` }, badgeStyle]}>
@@ -161,7 +161,7 @@ export function TaskActivity({ taskCounts, today }: { taskCounts: TaskCount[], t
         <Text
           accessibilityLiveRegion="polite"
           numberOfLines={1}
-          className="text-base font-medium text-fg"
+          className="text-base font-semibold text-fg"
           style={{ height: HEADING_HEIGHT, lineHeight: HEADING_HEIGHT, marginTop: PADDING, marginBottom: HEADING_GAP, marginHorizontal: PADDING + 4 }}
         >
           {heading}

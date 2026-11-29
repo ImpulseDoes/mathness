@@ -2,11 +2,18 @@ import { View } from 'react-native'
 import { Icon } from '@/components/icon'
 import { PressableScale } from '@/components/pressableScale'
 import { useStrings } from '@/i18n/useStrings'
+import { useOverlayStore } from '@/stores/overlayStore'
 import { useAppTheme } from '@/theme/appTheme'
 
 const ICON_SIZE = 24
 const DOT_SIZE = 6.5
 const DOT_CENTER = { x: 17, y: 5.5 }
+
+function openNotifications() {
+
+  useOverlayStore.setState({ isNotificationsOpen: true })
+
+}
 
 type NotificationsButtonProps = {
 
@@ -24,7 +31,7 @@ export function NotificationsButton({ hasUnread = false, onPress }: Notification
 
     <PressableScale
       accessibilityLabel={hasUnread ? t.home.unreadNotifications : t.home.notifications}
-      onPress={onPress}
+      onPress={onPress ?? openNotifications}
       className="h-12 w-12 items-center justify-center rounded-full border border-fg/15 bg-fg/10"
     >
       <View style={{ width: ICON_SIZE, height: ICON_SIZE }}>

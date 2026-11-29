@@ -3,6 +3,10 @@ import * as SplashScreen from 'expo-splash-screen'
 import { useEffect } from 'react'
 import { Pressable, Text, View } from 'react-native'
 import { useStrings } from '@/i18n/useStrings'
+import { defaultPalette } from '@/theme/palettes'
+
+const INK = defaultPalette.ink.dark
+const BACKGROUND = defaultPalette.dark.stops[0]
 
 export function ErrorScreen({ error, retry }: ErrorBoundaryProps) {
 
@@ -17,15 +21,15 @@ export function ErrorScreen({ error, retry }: ErrorBoundaryProps) {
 
   return (
 
-    <View className="flex-1 justify-center gap-8 bg-[#020309] px-7">
+    <View className="flex-1 justify-center gap-8 px-7" style={{ backgroundColor: BACKGROUND }}>
 
       <View accessibilityLiveRegion="polite" className="gap-3">
-        <Text accessibilityRole="header" className="text-[28px] font-bold leading-9 text-white">{t.title}</Text>
-        <Text className="text-lg leading-7 text-white/80">{t.description}</Text>
+        <Text accessibilityRole="header" className="text-[28px] font-bold leading-9" style={{ color: INK }}>{t.title}</Text>
+        <Text className="text-lg leading-7" style={{ color: INK, opacity: 0.8 }}>{t.description}</Text>
       </View>
 
-      <Pressable accessibilityRole="button" onPress={retry} className="h-16 items-center justify-center rounded-3xl bg-white active:opacity-80">
-        <Text className="text-lg font-semibold text-[#020309]">{t.retry}</Text>
+      <Pressable accessibilityRole="button" onPress={retry} className="h-14 items-center justify-center rounded-3xl active:opacity-80" style={{ backgroundColor: INK }}>
+        <Text className="text-xl font-semibold" style={{ color: BACKGROUND }}>{t.retry}</Text>
       </Pressable>
 
     </View>

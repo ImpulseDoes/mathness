@@ -1,4 +1,5 @@
 import { useAppTheme } from '@/theme/appTheme'
+import { glowAlpha } from '@/theme/palettes'
 
 const noise = (seed: number, alpha: number) => {
 
@@ -14,6 +15,7 @@ export function GrainyGradient() {
 
   const { palette, isDark } = useAppTheme()
   const { stops, glow } = isDark ? palette.dark : palette.light
+  const [inner, outer] = glowAlpha[isDark ? 'dark' : 'light']
 
   return (
 
@@ -24,7 +26,7 @@ export function GrainyGradient() {
         pointerEvents: 'none',
         backgroundImage: [
 
-          `radial-gradient(circle at 90% 95%, rgba(${glow}, 0.75), rgba(${glow}, 0.2) 45%, transparent 100%)`,
+          `radial-gradient(circle at 90% 95%, rgba(${glow}, ${inner}), rgba(${glow}, ${outer}) 45%, transparent 100%)`,
           `linear-gradient(165deg, ${stops[0]} 0%, ${stops[1]} 30%, ${stops[2]} 72%, ${stops[3]} 100%)`,
 
         ].join(', '),

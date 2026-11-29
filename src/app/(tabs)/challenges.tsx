@@ -33,7 +33,7 @@ export default function ChallengesScreen() {
 
               <Text className="text-[22px] font-bold leading-8 text-fg">
                 {isDone ? t.score(correctCount, problems.length) : t.title}{' '}
-                <Text className="text-fg/60">{isDone ? t.tomorrow : t.description(problems.length)}</Text>
+                <Text className="text-fg/75">{isDone ? t.tomorrow : t.description(problems.length)}</Text>
               </Text>
 
               <ChallengeProgress results={results} label={t.progress(answers.size, problems.length)} />

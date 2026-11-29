@@ -75,12 +75,14 @@ export function TaskStageProvider({ children }: { children: ReactNode }) {
 
     if (stageRect && tileRect && tileRect.width > 0) {
 
+      const x = tileRect.x - stageRect.x
       const y = tileRect.y - stageRect.y
       const center = y + tileRect.height / 2
+      const isOnPage = x + tileRect.width / 2 > 0 && x + tileRect.width / 2 < stageRect.width
 
-      if (center > 0 && center < stageRect.height - navBarHeight(insets.bottom)) {
+      if (isOnPage && center > 0 && center < stageRect.height - navBarHeight(insets.bottom)) {
 
-        rect = { x: tileRect.x - stageRect.x, y, width: tileRect.width, height: tileRect.height }
+        rect = { x, y, width: tileRect.width, height: tileRect.height }
 
       }
 

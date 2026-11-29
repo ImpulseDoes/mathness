@@ -8,11 +8,9 @@ import { tapHaptic } from '@/lib/haptics'
 import { disappear } from '@/lib/motion'
 import { useSettingsStore, type ColorSchemePreference } from '@/stores/settingsStore'
 import { useThemePreviewStore } from '@/stores/themePreviewStore'
-import { schemes, useAppTheme } from '@/theme/appTheme'
+import { getScheme, useAppTheme, type Scheme } from '@/theme/appTheme'
 import { palettes } from '@/theme/palettes'
 import { StepTitle } from './steps'
-
-type Scheme = keyof typeof schemes
 
 const STRIP_HEIGHT = 128
 const modes: ColorSchemePreference[] = ['system', 'light', 'dark']
@@ -65,9 +63,9 @@ function PaletteStrips() {
 
                 <Animated.View entering={FadeIn.delay(100).duration(140)} exiting={disappear} style={styles.stripLabel}>
                   <View style={styles.stripCheck}>
-                    <Icon name="check" size={22} color="white" />
+                    <Icon name="check" size={22} color={palette.ink.dark} />
                   </View>
-                  <Text numberOfLines={1} className="text-base font-semibold text-white">
+                  <Text numberOfLines={1} className="text-base font-semibold" style={{ color: palette.ink.dark }}>
                     {t.palettes[palette.id]}
                   </Text>
                 </Animated.View>
@@ -85,8 +83,9 @@ function AppPreview({ scheme }: { scheme: Scheme }) {
 
   const { palette } = useAppTheme()
   const { stops } = palette[scheme]
-  const fg = `rgb(${schemes[scheme].fg.join(', ')})`
-  const bg = `rgb(${schemes[scheme].bg.join(', ')})`
+  const colors = getScheme(palette, scheme)
+  const fg = `rgb(${colors.fg.join(', ')})`
+  const bg = `rgb(${colors.bg.join(', ')})`
 
   return (
 

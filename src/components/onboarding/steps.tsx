@@ -16,6 +16,7 @@ import { pickPhoto } from '@/lib/pickPhoto'
 import { useAppTheme } from '@/theme/appTheme'
 import { avatars, type AvatarOption } from '@/theme/avatars'
 import { orbs, type Orb } from '@/theme/orbs'
+import { getErrorColor } from '@/theme/results'
 
 const COLLAPSED_AVATAR_COUNT = 6
 
@@ -24,7 +25,7 @@ export function StepTitle({ lead, children }: { lead: string; children: ReactNod
   return (
 
     <Text accessibilityRole="header" className="text-[34px] font-bold leading-[44px] text-fg">
-      {lead} <Text className="text-fg/60">{children}</Text>
+      {lead} <Text className="text-fg/75">{children}</Text>
     </Text>
   )
 }
@@ -48,21 +49,27 @@ export function NameStep({ name, onChangeName, onSubmit }: NameStepProps) {
 
       <StepTitle lead={t.lead}>{t.title}</StepTitle>
 
-      <TextInput
-        value={name}
-        onChangeText={onChangeName}
-        onSubmitEditing={onSubmit}
-        placeholder={t.placeholder}
-        placeholderTextColor={fgMuted}
-        accessibilityLabel={t.placeholder}
-        autoCapitalize="none"
-        autoComplete="off"
-        autoCorrect={false}
-        keyboardAppearance={isDark ? 'dark' : 'light'}
-        returnKeyType="next"
-        maxLength={24}
-        className="rounded-3xl border border-fg/15 bg-bg/55 px-6 py-5 text-lg text-fg"
-      />
+      <View className="gap-2">
+
+        <Text className="px-2 text-sm font-semibold text-fg/80">{t.label}</Text>
+
+        <TextInput
+          value={name}
+          onChangeText={onChangeName}
+          onSubmitEditing={onSubmit}
+          placeholder={t.placeholder}
+          placeholderTextColor={fgMuted}
+          accessibilityLabel={t.label}
+          autoCapitalize="none"
+          autoComplete="off"
+          autoCorrect={false}
+          keyboardAppearance={isDark ? 'dark' : 'light'}
+          returnKeyType="next"
+          maxLength={24}
+          className="rounded-3xl border border-fg/15 bg-bg/55 px-6 py-5 text-lg text-fg"
+        />
+
+      </View>
     </View>
   )
 }
@@ -83,7 +90,7 @@ export function AvatarStep({ name, avatar, orb, photo, onSelectAvatar, onSelectO
 
   const strings = useStrings()
   const t = strings.onboarding.avatar
-  const { fg } = useAppTheme()
+  const { fg, isDark } = useAppTheme()
   const [isExpanded, setIsExpanded] = useState(() => avatars.findIndex((option) => option.id === avatar) >= COLLAPSED_AVATAR_COUNT)
   const [photoStatus, setPhotoStatus] = useState<'idle' | 'picking' | 'error'>('idle')
   const visibleAvatars = isExpanded ? avatars : avatars.slice(0, COLLAPSED_AVATAR_COUNT)
@@ -180,7 +187,7 @@ export function AvatarStep({ name, avatar, orb, photo, onSelectAvatar, onSelectO
 
         <View className="flex-row items-center gap-3">
           <View className="h-px flex-1 bg-fg/20" />
-          <Text className="text-sm font-medium text-fg">{t.separator}</Text>
+          <Text className="text-sm text-fg/80">{t.separator}</Text>
           <View className="h-px flex-1 bg-fg/20" />
         </View>
 
@@ -206,7 +213,7 @@ export function AvatarStep({ name, avatar, orb, photo, onSelectAvatar, onSelectO
                 onPress={() => onSelectPhoto(null)}
                 className="h-14 w-14 items-center justify-center rounded-2xl bg-bg/55"
               >
-                <Icon name="trash" size={20} color={fg} />
+                <Icon name="trash" size={20} color={getErrorColor(isDark)} />
               </PressableScale>
             </Animated.View>
 

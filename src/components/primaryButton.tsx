@@ -23,7 +23,7 @@ export function PrimaryButton({ label, disabled = false, isLoading = false, onPr
   return (
 
     <PressableScale disabled={disabled || isLoading} accessibilityLabel={label} onPressIn={onPressIn} onPress={onPress}>
-      <View className="h-16 overflow-hidden rounded-3xl bg-fg/20">
+      <View className="h-14 overflow-hidden rounded-3xl bg-fg/20">
 
         <FadeLayer isVisible={isActive} className="bg-fg" />
 
@@ -49,6 +49,6 @@ export function PrimaryButton({ label, disabled = false, isLoading = false, onPr
 const styles = StyleSheet.create({
 
   content: { ...StyleSheet.absoluteFill, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12 },
-  label: { fontSize: 18, fontWeight: '600' },
+  label: { fontSize: 20, fontWeight: '600' },
 
 })

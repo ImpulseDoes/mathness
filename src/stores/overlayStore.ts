@@ -4,7 +4,8 @@ type OverlayState = {
 
   isDismissingAll: boolean
   isTaskOpen: boolean
+  isNotificationsOpen: boolean
 
 }
 
-export const useOverlayStore = create<OverlayState>()(() => ({ isDismissingAll: false, isTaskOpen: false }))
+export const useOverlayStore = create<OverlayState>()(() => ({ isDismissingAll: false, isTaskOpen: false, isNotificationsOpen: false }))

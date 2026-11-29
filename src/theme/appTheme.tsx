@@ -10,10 +10,19 @@ import { useSettingsStore } from '@/stores/settingsStore'
 import { useThemePreviewStore } from '@/stores/themePreviewStore'
 import { getPalette, type Palette } from './palettes'
 
-export const schemes = {
+function hexToRgb(hex: string) {
 
-  dark: { fg: [255, 255, 255], bg: [2, 3, 9] },
-  light: { fg: [11, 18, 42], bg: [246, 248, 255] },
+  const value = parseInt(hex.slice(1), 16)
+
+  return [(value >> 16) & 255, (value >> 8) & 255, value & 255]
+
+}
+
+export type Scheme = 'dark' | 'light'
+
+export function getScheme(palette: Palette, scheme: Scheme) {
+
+  return { fg: hexToRgb(palette.ink[scheme]), bg: hexToRgb(palette[scheme].stops[0]) }
 
 }
 
@@ -33,14 +42,6 @@ const isServerRender = Platform.OS === 'web' && typeof window === 'undefined'
 
 if (!isServerRender) nativewindColorScheme.set(useSettingsStore.getState().colorScheme)
 
-function hexToRgb(hex: string) {
-
-  const value = parseInt(hex.slice(1), 16)
-
-  return [(value >> 16) & 255, (value >> 8) & 255, value & 255]
-
-}
-
 export function AppThemeProvider({ children }: { children: ReactNode }) {
 
   const preference = useSettingsStore((state) => state.colorScheme)
@@ -56,8 +57,8 @@ export function AppThemeProvider({ children }: { children: ReactNode }) {
   }, [preference])
 
   const isDark = colorScheme !== 'light'
-  const scheme = isDark ? schemes.dark : schemes.light
   const palette = getPalette(previewPaletteId ?? account?.palette)
+  const scheme = getScheme(palette, isDark ? 'dark' : 'light')
 
   const theme: AppTheme = {
 

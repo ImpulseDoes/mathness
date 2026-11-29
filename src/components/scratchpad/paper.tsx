@@ -92,7 +92,7 @@ export function Paper({ editor, onPlaceCaret }: PaperProps) {
               {editor.tokens.length === 0 && (
 
                 <Animated.View entering={appear} exiting={disappear} style={styles.placeholder}>
-                  <Text className="text-lg text-fg/70" style={{ lineHeight: GLYPH_SIZE }}>{t.placeholder}</Text>
+                  <Text className="text-lg text-fg/75" style={{ lineHeight: GLYPH_SIZE }}>{t.placeholder}</Text>
                 </Animated.View>
 
               )}

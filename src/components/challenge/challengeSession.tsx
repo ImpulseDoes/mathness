@@ -171,7 +171,7 @@ export function ChallengeSession({ accountId, date, problems, answers, pager, sl
 
                   <Animated.View entering={ZoomIn.duration(280).easing(EASE_OUT)}>
                     <Text accessibilityLabel={t.score(correctCount, problems.length)} className="text-[96px] font-bold leading-[112px] text-fg">
-                      {correctCount}<Text className="text-fg/50">/{problems.length}</Text>
+                      {correctCount}<Text className="text-fg/75">/{problems.length}</Text>
                     </Text>
                   </Animated.View>
 

@@ -42,7 +42,7 @@ export default function AccountsScreen() {
         <View className="flex-row items-start justify-between gap-4">
 
           <Text accessibilityRole="header" className="flex-1 text-[28px] font-bold leading-9 text-fg">
-            {t.accounts.title} <Text className="text-fg/60">{t.accounts.subtitle}</Text>
+            {t.accounts.title} <Text className="text-fg/75">{t.accounts.subtitle}</Text>
           </Text>
 
           <IconButton icon="close" label={t.common.close} onPress={() => overlay.close()} />

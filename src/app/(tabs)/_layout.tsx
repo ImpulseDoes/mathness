@@ -5,6 +5,7 @@ import { View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { NavBar, navBarHeight } from '@/components/navBar/navBar'
 import { tabs } from '@/components/navBar/tabs'
+import { NotificationsSheet } from '@/components/notificationsSheet'
 import { TabPagerProvider } from '@/components/tabPager/tabPagerProvider'
 import { TabPages } from '@/components/tabPager/tabPages'
 import { TaskStageProvider } from '@/components/taskStage/taskStageProvider'
@@ -49,6 +50,8 @@ export default function TabsLayout() {
           <View style={{ height: navBarHeight(insets.bottom) }}>
             {account && <RevealedNavBar account={account} />}
           </View>
+
+          <NotificationsSheet />
 
         </TabPagerProvider>
 

@@ -111,7 +111,7 @@ export function Scratchpad({ noteKey, problem, onClose }: ScratchpadProps) {
 
         <ScrollView showsVerticalScrollIndicator={false} style={{ flexGrow: 0, flexShrink: 1, maxHeight: height * TASK_HEIGHT }}>
           <View className="gap-2 px-2">
-            <Text className="text-base font-medium leading-6 text-fg">{problem.question}</Text>
+            <Text className="text-base leading-6 text-fg">{problem.question}</Text>
             {problem.formula && <Text className="text-xl font-semibold leading-8 text-fg">{problem.formula}</Text>}
           </View>
         </ScrollView>

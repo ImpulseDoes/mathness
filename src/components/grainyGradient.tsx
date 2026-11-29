@@ -4,7 +4,7 @@ import { PixelRatio, StyleSheet, View } from 'react-native'
 import { Easing, interpolateColor, useDerivedValue, useSharedValue, withTiming } from 'react-native-reanimated'
 import { useSafeAreaFrame } from 'react-native-safe-area-context'
 import { useAppTheme } from '@/theme/appTheme'
-import type { Palette } from '@/theme/palettes'
+import { glowAlpha, type Palette } from '@/theme/palettes'
 
 export const grainMatrix = (contrast: number, offset: number, alpha: number) => [
 
@@ -22,18 +22,20 @@ export const GRAIN_FREQUENCY = 0.5 * PixelRatio.get()
 function gradientColors(palette: Palette, isDark: boolean) {
 
   const scheme = isDark ? palette.dark : palette.light
+  const [inner, outer] = glowAlpha[isDark ? 'dark' : 'light']
 
-  return [...scheme.stops, `rgba(${scheme.glow}, 0.75)`, `rgba(${scheme.glow}, 0.2)`]
+  return [...scheme.stops, `rgba(${scheme.glow}, ${inner})`, `rgba(${scheme.glow}, ${outer})`]
 
 }
 
 function getFallback(palette: Palette, isDark: boolean, width: number) {
 
   const { stops, glow } = isDark ? palette.dark : palette.light
+  const [inner, outer] = glowAlpha[isDark ? 'dark' : 'light']
 
   return [
 
-    `radial-gradient(circle ${Math.max(1, width * 1.1)}px at 90% 95%, rgba(${glow}, 0.75), rgba(${glow}, 0.2) 45%, rgba(${glow}, 0) 100%)`,
+    `radial-gradient(circle ${Math.max(1, width * 1.1)}px at 90% 95%, rgba(${glow}, ${inner}), rgba(${glow}, ${outer}) 45%, rgba(${glow}, 0) 100%)`,
     `linear-gradient(165deg, ${stops[0]}, ${stops[1]} 30%, ${stops[2]} 72%, ${stops[3]})`,
 
   ].join(', ')

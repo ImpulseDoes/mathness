@@ -33,6 +33,12 @@ const pl = {
 
     notifications: 'Powiadomienia',
     unreadNotifications: 'Powiadomienia, są nowe',
+    greeting: (name: string) => `Cześć, ${name}!`,
+    seeAnswers: 'Zobacz odpowiedzi',
+    notificationsEmpty: 'Na razie cisza.',
+    notificationsOff: (hour: number) => `Włącz przypomnienie, a codziennie o ${hour}:00 dam Ci znać o nowym wyzwaniu.`,
+    notificationsOn: (hour: number) => `Przypomnienie o wyzwaniu przyjdzie codziennie o ${hour}:00.`,
+    enableReminders: 'Włącz przypomnienia',
 
   },
 
@@ -97,8 +103,8 @@ const pl = {
     description: (count: number) => `${count} ${polishPlural(count, 'zadanie', 'zadania', 'zadań')} z różnych działów matury.`,
     score: (correct: number, count: number) => `Wynik: ${correct} z ${count}.`,
     tomorrow: 'Jutro czeka nowy zestaw.',
-    start: 'Zaczynamy',
-    resume: 'Kontynuuj',
+    start: 'Zacznij wyzwanie',
+    resume: 'Kontynuuj wyzwanie',
     progress: (answered: number, count: number) => `Zrobione zadania: ${answered} z ${count}`,
     task: (task: number, count: number) => `Zadanie ${task} z ${count}`,
     todo: 'Do zrobienia',
@@ -106,10 +112,10 @@ const pl = {
     wrong: 'Źle',
     correctAnswer: 'poprawna odpowiedź',
     wrongAnswer: 'Twoja odpowiedź, błędna',
-    check: 'Sprawdź',
+    check: 'Sprawdź odpowiedź',
     next: 'Następne zadanie',
     showResult: 'Zobacz wynik',
-    done: 'Gotowe',
+    done: 'Wróć do wyzwań',
     solution: 'Rozwiązanie',
     saveError: 'Nie udało się zapisać odpowiedzi. Spróbuj ponownie.',
     results: { perfect: 'Komplet!', good: 'Dobra robota!', weak: 'Zrobione!' },
@@ -199,13 +205,13 @@ const pl = {
 
     progress: (step: number, count: number) => `Krok ${step} z ${count}`,
     next: 'Dalej',
-    start: 'Zaczynamy',
+    start: 'Utwórz konto',
     creating: 'Tworzę konto',
     createError: 'Nie udało się zapisać konta. Spróbuj ponownie.',
 
     language: { lead: 'Cześć!', title: 'Wybierz język.' },
 
-    name: { lead: 'Kim jesteś?', title: 'Jaką nazwę wybierasz?', placeholder: 'Twoja nazwa' },
+    name: { lead: 'Kim jesteś?', title: 'Jaką nazwę wybierasz?', label: 'Nazwa', placeholder: 'np. Ola' },
 
     avatar: {
 
@@ -302,6 +308,12 @@ const en: Strings = {
 
     notifications: 'Notifications',
     unreadNotifications: 'Notifications, new ones waiting',
+    greeting: (name) => `Hi, ${name}!`,
+    seeAnswers: 'See your answers',
+    notificationsEmpty: 'All quiet for now.',
+    notificationsOff: (hour) => `Turn on a reminder and I will let you know about the new challenge every day at ${hour}:00.`,
+    notificationsOn: (hour) => `Your challenge reminder arrives every day at ${hour}:00.`,
+    enableReminders: 'Turn on reminders',
 
   },
 
@@ -366,8 +378,8 @@ const en: Strings = {
     description: (count) => `${count} ${count === 1 ? 'task' : 'tasks'} from different exam topics.`,
     score: (correct, count) => `Score: ${correct} out of ${count}.`,
     tomorrow: 'A new set is waiting tomorrow.',
-    start: "Let's go",
-    resume: 'Continue',
+    start: 'Start challenge',
+    resume: 'Continue challenge',
     progress: (answered, count) => `Tasks done: ${answered} of ${count}`,
     task: (task, count) => `Task ${task} of ${count}`,
     todo: 'To do',
@@ -375,10 +387,10 @@ const en: Strings = {
     wrong: 'Wrong',
     correctAnswer: 'correct answer',
     wrongAnswer: 'your answer, wrong',
-    check: 'Check',
+    check: 'Check answer',
     next: 'Next task',
     showResult: 'See your score',
-    done: 'Done',
+    done: 'Back to challenges',
     solution: 'Solution',
     saveError: "We couldn't save your answer. Try again.",
     results: { perfect: 'Full marks!', good: 'Nice work!', weak: 'All done!' },
@@ -468,13 +480,13 @@ const en: Strings = {
 
     progress: (step, count) => `Step ${step} of ${count}`,
     next: 'Next',
-    start: "Let's go",
+    start: 'Create account',
     creating: 'Creating account',
     createError: "We couldn't save your account. Try again.",
 
     language: { lead: 'Hello!', title: 'Pick your language.' },
 
-    name: { lead: 'Who are you?', title: 'Pick a name.', placeholder: 'Your name' },
+    name: { lead: 'Who are you?', title: 'Pick a name.', label: 'Name', placeholder: 'e.g. Alex' },
 
     avatar: {
 

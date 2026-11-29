@@ -3,6 +3,7 @@ import { Text, View } from 'react-native'
 import Animated from 'react-native-reanimated'
 import { appear, disappear } from '@/lib/motion'
 import { useAppTheme } from '@/theme/appTheme'
+import { getErrorColor } from '@/theme/results'
 import { Icon } from './icon'
 
 export function ErrorMessage({ children }: { children: ReactNode }) {
@@ -13,8 +14,8 @@ export function ErrorMessage({ children }: { children: ReactNode }) {
 
     <Animated.View entering={appear} exiting={disappear}>
       <View accessibilityLiveRegion="polite" className="flex-row items-center gap-2 rounded-2xl bg-bg/55 px-4 py-3">
-        <Icon name="alert" size={18} color={isDark ? '#fca5a5' : '#b91c1c'} />
-        <Text className="flex-1 text-sm text-red-700 dark:text-red-300">{children}</Text>
+        <Icon name="alert" size={18} color={getErrorColor(isDark)} />
+        <Text className="flex-1 text-sm" style={{ color: getErrorColor(isDark) }}>{children}</Text>
       </View>
     </Animated.View>
   )
