@@ -7,9 +7,9 @@ import { tapHaptic } from '@/lib/haptics'
 import { EASE_OUT } from '@/lib/motion'
 import { noteColors } from '@/theme/noteColors'
 
-const PARTICLE_COUNT = 14
-const BURST_MS = 720
-const JELLY = { damping: 7, stiffness: 320 }
+const PARTICLE_COUNT = 8
+const BURST_MS = 420
+const JELLY = { damping: 20, stiffness: 400, mass: 1 }
 const confettiColors = [noteColors.orange, noteColors.yellow, noteColors.green, noteColors.blue, noteColors.pink, '#ff5a7a']
 
 type ParticleProps = {
@@ -25,7 +25,7 @@ function Particle({ index, reach, progress }: ParticleProps) {
   const angle = (index / PARTICLE_COUNT) * Math.PI * 2 + Math.sin(index * 12.9898) * 0.35
   const distance = reach * (0.75 + ((Math.sin(index * 78.233) + 1) / 2) * 0.5)
   const isStrip = index % 3 !== 0
-  const spin = (index % 2 === 0 ? 1 : -1) * (240 + index * 20)
+  const spin = (index % 2 === 0 ? 1 : -1) * (90 + index * 10)
 
   const style = useAnimatedStyle(() => {
 
@@ -38,7 +38,7 @@ function Particle({ index, reach, progress }: ParticleProps) {
       transform: [
 
         { translateX: Math.cos(angle) * distance * travel },
-        { translateY: Math.sin(angle) * distance * travel + reach * 0.45 * p ** 2 },
+        { translateY: Math.sin(angle) * distance * travel + reach * 0.2 * p ** 2 },
         { rotate: `${angle * 57.3 + spin * p}deg` },
         { scale: 1 - p * 0.4 },
 
@@ -78,8 +78,8 @@ function Burst({ size, onDone }: { size: number, onDone: () => void }) {
 
   const waveStyle = useAnimatedStyle(() => ({
 
-    opacity: wave.get() === 0 ? 0 : 0.45 * (1 - wave.get()),
-    transform: [{ scale: 0.4 + wave.get() * 1.3 }],
+    opacity: wave.get() === 0 ? 0 : 0.25 * (1 - wave.get()),
+    transform: [{ scale: 0.4 + wave.get() * 0.8 }],
 
   }))
 
@@ -87,7 +87,7 @@ function Burst({ size, onDone }: { size: number, onDone: () => void }) {
 
     <View pointerEvents="none" style={[styles.burst, { width: size, height: size }]}>
       <Animated.View style={[styles.wave, { width: size, height: size, borderRadius: size / 2 }, waveStyle]} />
-      {Array.from({ length: PARTICLE_COUNT }, (_, index) => <Particle key={index} index={index} reach={size * 1.1} progress={progress} />)}
+      {Array.from({ length: PARTICLE_COUNT }, (_, index) => <Particle key={index} index={index} reach={size * 0.7} progress={progress} />)}
     </View>
   )
 }
@@ -118,15 +118,15 @@ export function LikeButton({ isLiked, label, size, iconSize, iconColor, style, o
 
     if (isLiked) {
 
-      scaleX.set(withSequence(withTiming(0.8, { duration: 90 }), withSpring(1, JELLY)))
-      scaleY.set(withSequence(withTiming(0.8, { duration: 90 }), withSpring(1, JELLY)))
+      scaleX.set(withSequence(withTiming(0.9, { duration: 90 }), withSpring(1, JELLY)))
+      scaleY.set(withSequence(withTiming(0.9, { duration: 90 }), withSpring(1, JELLY)))
 
     } else {
 
       setBurst(burst + 1)
       setIsBursting(true)
-      scaleX.set(withSequence(withTiming(1.35, { duration: 100 }), withSpring(1, JELLY)))
-      scaleY.set(withSequence(withTiming(0.7, { duration: 100 }), withSpring(1, JELLY)))
+      scaleX.set(withSequence(withTiming(1.15, { duration: 90 }), withSpring(1, JELLY)))
+      scaleY.set(withSequence(withTiming(0.88, { duration: 90 }), withSpring(1, JELLY)))
 
     }
 
@@ -156,7 +156,7 @@ const styles = StyleSheet.create({
 
   burst: { position: 'absolute', alignItems: 'center', justifyContent: 'center' },
   wave: { position: 'absolute', backgroundColor: '#ff5a7a' },
-  strip: { position: 'absolute', width: 8, height: 3.5, borderRadius: 2 },
-  dot: { position: 'absolute', width: 5, height: 5, borderRadius: 2.5 },
+  strip: { position: 'absolute', width: 6, height: 3, borderRadius: 1.5 },
+  dot: { position: 'absolute', width: 4, height: 4, borderRadius: 2 },
 
 })

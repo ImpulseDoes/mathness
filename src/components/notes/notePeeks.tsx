@@ -1,8 +1,8 @@
-import { Canvas, Path } from '@shopify/react-native-skia'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import Animated, { useAnimatedStyle, useDerivedValue, type SharedValue } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Icon } from '@/components/icon'
+import { MorphCanvas, MorphPath } from '@/components/morphCanvas'
 import { useStrings } from '@/i18n/useStrings'
 import type { Note } from '@/stores/notebookStore'
 import { noteFonts } from '@/theme/fonts'
@@ -84,7 +84,7 @@ function PeekShape({ note, index, width, pillWidth, canvasHeight, bottomInset, p
 
   })
 
-  return <Path path={path} color={noteColors[note.color]} />
+  return <MorphPath path={path} color={noteColors[note.color]} />
 
 }
 
@@ -157,13 +157,13 @@ export function NotePeeks({ pages, activeIndex, width, position, onSelect }: Not
 
     <View pointerEvents="box-none" style={[styles.bar, { height: canvasHeight }]}>
 
-      <Canvas pointerEvents="none" style={StyleSheet.absoluteFill}>
+      <MorphCanvas style={StyleSheet.absoluteFill}>
         {visible.map((note, offset) => (
 
           <PeekShape key={note.id} note={note} index={first + offset} width={width} pillWidth={pillWidth} canvasHeight={canvasHeight} bottomInset={insets.bottom} position={position} />
 
         ))}
-      </Canvas>
+      </MorphCanvas>
 
       {visible.map((note, offset) => (
 

@@ -1,5 +1,7 @@
 import { Canvas, Path } from '@shopify/react-native-skia'
+import { StyleSheet, View } from 'react-native'
 import type { SharedValue } from 'react-native-reanimated'
+import { MorphCanvas, MorphPath } from '@/components/morphCanvas'
 
 export type DialArtProps = {
 
@@ -20,14 +22,21 @@ export function DialArt({ size, fg, bg, band, hatch, face, ticks, track, arc, ne
 
   return (
 
-    <Canvas pointerEvents="none" style={{ position: 'absolute', width: size, height: size }}>
-      <Path path={band} color={fg} opacity={0.07} />
-      <Path path={hatch} color={fg} opacity={0.14} />
-      <Path path={track} color={fg} opacity={0.2} />
-      <Path path={arc} color={fg} />
-      <Path path={face} color={fg} />
-      <Path path={ticks} color={bg} />
-      <Path path={needle} color={bg} />
-    </Canvas>
+    <View pointerEvents="none" style={{ position: 'absolute', width: size, height: size }}>
+
+      <Canvas style={StyleSheet.absoluteFill}>
+        <Path path={band} color={fg} opacity={0.07} />
+        <Path path={hatch} color={fg} opacity={0.14} />
+        <Path path={face} color={fg} />
+        <Path path={ticks} color={bg} />
+      </Canvas>
+
+      <MorphCanvas style={StyleSheet.absoluteFill}>
+        <MorphPath path={track} color={fg} opacity={0.2} />
+        <MorphPath path={arc} color={fg} />
+        <MorphPath path={needle} color={bg} />
+      </MorphCanvas>
+
+    </View>
   )
 }

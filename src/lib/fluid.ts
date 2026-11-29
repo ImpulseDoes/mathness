@@ -33,17 +33,43 @@ export function getFluidPath(left: number, right: number, radius: number, center
 
 export type SlotRect = { x: number, width: number }
 
-export function getSlidePath(a: SlotRect | undefined, b: SlotRect | undefined, progress: number, radius: number, centerY: number) {
+export type SlideSpan = { left: number, right: number, stretch: number }
+
+export function getSlideSpan(a: SlotRect | undefined, b: SlotRect | undefined, progress: number): SlideSpan | null {
 
   'worklet'
 
-  if (!a || !b) return ''
+  if (!a || !b) return null
 
   const { head, tail } = getFluidEdges(progress)
   const isMovingRight = b.x >= a.x
-  const left = a.x + (b.x - a.x) * (isMovingRight ? tail : head)
-  const right = a.x + a.width + (b.x + b.width - a.x - a.width) * (isMovingRight ? head : tail)
 
-  return getFluidPath(left + radius, right - radius, radius, centerY, head - tail)
+  return {
+
+    left: a.x + (b.x - a.x) * (isMovingRight ? tail : head),
+    right: a.x + a.width + (b.x + b.width - a.x - a.width) * (isMovingRight ? head : tail),
+    stretch: head - tail,
+
+  }
+
+}
+
+export function getSlidePath(span: SlideSpan | null, radius: number, centerY: number) {
+
+  'worklet'
+
+  return span ? getFluidPath(span.left + radius, span.right - radius, radius, centerY, span.stretch) : ''
+
+}
+
+export function getCoverage(span: SlideSpan | null, rect: SlotRect | undefined) {
+
+  'worklet'
+
+  if (!span || !rect || rect.width === 0) return 0
+
+  const covered = Math.min(span.right, rect.x + rect.width) - Math.max(span.left, rect.x)
+
+  return Math.min(1, Math.max(0, covered / rect.width))
 
 }

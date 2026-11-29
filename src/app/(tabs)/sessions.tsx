@@ -2,6 +2,7 @@ import { useIsFocused } from 'expo-router'
 import { useEffect } from 'react'
 import { StyleSheet, TextInput, useWindowDimensions, View } from 'react-native'
 import { create } from 'zustand'
+import { useShallow } from 'zustand/react/shallow'
 import { Icon, type IconName } from '@/components/icon'
 import { PressableScale } from '@/components/pressableScale'
 import { FocusDial } from '@/components/sessions/focusDial'
@@ -19,6 +20,7 @@ import { useAppTheme } from '@/theme/appTheme'
 const TICK_MS = 250
 const MAX_DIAL = 340
 
+const { setLabel, start, pause, finish, reset } = useFocusStore.getState()
 const useClock = create(() => ({ now: Date.now() }))
 
 function tick() {
@@ -87,7 +89,7 @@ export default function SessionsScreen() {
   const { fg, bg, fgMuted } = useAppTheme()
   const { width } = useWindowDimensions()
   const accountId = useSessionStore((state) => state.activeAccountId)
-  const { label, startedAt, endsAt, history, setLabel, start, pause, finish, reset } = useFocusStore()
+  const { label, startedAt, endsAt, history } = useFocusStore(useShallow((state) => ({ label: state.label, startedAt: state.startedAt, endsAt: state.endsAt, history: state.history })))
   const isIdle = startedAt === null
   const isRunning = endsAt !== null
 
@@ -106,7 +108,7 @@ export default function SessionsScreen() {
 
     return () => clearTimeout(timeout)
 
-  }, [endsAt, accountId, finish])
+  }, [endsAt, accountId])
 
   function toggle() {
 

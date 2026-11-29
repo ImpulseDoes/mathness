@@ -1,6 +1,6 @@
-import { Canvas, Path } from '@shopify/react-native-skia'
 import { StyleSheet, View } from 'react-native'
 import Animated, { useAnimatedStyle, useDerivedValue, type SharedValue } from 'react-native-reanimated'
+import { MorphCanvas, MorphPath } from './morphCanvas'
 import { HOLE_RADIUS, THUMB_SIZE, toggleThumbPath } from './toggleThumbPath'
 
 type ToggleThumbProps = {
@@ -22,9 +22,9 @@ export function ToggleThumb({ progress, color }: ToggleThumbProps) {
       <View style={[styles.fallback, styles.ring, { borderColor: color }]} />
       <Animated.View style={[styles.fallback, { backgroundColor: color }, discStyle]} />
 
-      <Canvas style={styles.thumb}>
-        <Path path={path} color={color} fillType="evenOdd" />
-      </Canvas>
+      <MorphCanvas style={styles.thumb}>
+        <MorphPath path={path} color={color} evenOdd />
+      </MorphCanvas>
 
     </View>
   )

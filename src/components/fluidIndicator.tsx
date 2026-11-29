@@ -1,5 +1,5 @@
-import { Canvas, Path } from '@shopify/react-native-skia'
 import type { SharedValue } from 'react-native-reanimated'
+import { MorphCanvas, MorphPath } from './morphCanvas'
 
 export type FluidIndicatorProps = {
 
@@ -14,8 +14,8 @@ export function FluidIndicator({ width, height, color, path }: FluidIndicatorPro
 
   return (
 
-    <Canvas pointerEvents="none" style={{ position: 'absolute', width, height }}>
-      <Path path={path} color={color} />
-    </Canvas>
+    <MorphCanvas style={{ position: 'absolute', width, height }}>
+      <MorphPath path={path} color={color} />
+    </MorphCanvas>
   )
 }

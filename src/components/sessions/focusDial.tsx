@@ -1,12 +1,14 @@
 import { useEffect } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler'
-import Animated, { useAnimatedReaction, useAnimatedStyle, useDerivedValue, useSharedValue, withSpring, type SharedValue } from 'react-native-reanimated'
+import Animated, { useAnimatedReaction, useAnimatedStyle, useDerivedValue, useSharedValue, withSpring, withTiming, type SharedValue } from 'react-native-reanimated'
 import { scheduleOnRN } from 'react-native-worklets'
 import { DIAL_MINUTES, DIAL_MS, getCapsulePath, getCoveredUntil, getDialGeometry, getDialMinutes, getLiquidArcPath, getNeedlePath, getRingPath, getTicksPath } from '@/lib/focus'
+import { EASE_OUT } from '@/lib/motion'
 import { DialArt } from './dialArt'
 
 const LIQUID = { damping: 15, stiffness: 170, mass: 0.7 }
+const POINTER = { duration: 120, easing: EASE_OUT }
 const STRETCH = 16
 const NEEDLE_WIDTH = 2.5
 const LABELS = Array.from({ length: 12 }, (_, index) => index * 5)
@@ -37,19 +39,26 @@ export function FocusDial({ size, fg, bg, minutes, remainingMs, isIdle, isRunnin
   const fraction = useSharedValue(remainingMs / DIAL_MS)
   const planned = useSharedValue(minutes / DIAL_MINUTES)
   const display = useSharedValue(remainingMs / DIAL_MS)
+  const pointer = useSharedValue(remainingMs / DIAL_MS)
   const isEnabled = useSharedValue(isIdle)
   const isLive = useSharedValue(isRunning)
   const isDragging = useSharedValue(false)
   const lastMinutes = useSharedValue(minutes)
   const arc = useDerivedValue(() => getLiquidArcPath(geometry, display.get(), (fraction.get() - display.get()) * STRETCH))
   const track = useDerivedValue(() => (isEnabled.get() ? '' : getCapsulePath(geometry, planned.get())))
-  const needle = useDerivedValue(() => getNeedlePath(geometry, fraction.get(), NEEDLE_WIDTH))
+  const needle = useDerivedValue(() => getNeedlePath(geometry, pointer.get(), NEEDLE_WIDTH))
   const coveredUntil = useDerivedValue(() => getCoveredUntil(geometry, display.get()))
 
   useAnimatedReaction(
 
     () => fraction.get(),
-    (value) => display.set(isLive.get() ? value : withSpring(value, LIQUID)),
+
+    (value) => {
+
+      display.set(isLive.get() ? value : withSpring(value, LIQUID))
+      pointer.set(isLive.get() ? value : withTiming(value, POINTER))
+
+    },
 
   )
 

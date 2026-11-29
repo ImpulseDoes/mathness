@@ -1,17 +1,15 @@
-import { useState } from 'react'
+import { startTransition, useState } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 import { ScrollView } from 'react-native-gesture-handler'
-import Animated, { Easing, useDerivedValue, useSharedValue, withTiming } from 'react-native-reanimated'
+import Animated, { useAnimatedStyle, useDerivedValue, type SharedValue } from 'react-native-reanimated'
 import { FluidIndicator } from '@/components/fluidIndicator'
 import { PressableScale } from '@/components/pressableScale'
-import { getFluidPath } from '@/lib/fluid'
-import { STATE_MS } from '@/lib/motion'
-import { getFluidEdges } from '@/lib/pager'
+import { useFluidSlide } from '@/hooks/useFluidSlide'
+import { getCoverage, getSlidePath, type SlideSpan, type SlotRect } from '@/lib/fluid'
 import { useAppTheme } from '@/theme/appTheme'
 
 const CHIP_HEIGHT = 48
 const RADIUS = CHIP_HEIGHT / 2
-const MORPH = { duration: 380, easing: Easing.bezier(0.4, 0, 0.2, 1) }
 
 type Chip<T extends string> = {
 
@@ -19,6 +17,60 @@ type Chip<T extends string> = {
   label: string
   badge?: number
 
+}
+
+type FilterChipProps = {
+
+  label: string
+  badge?: number
+  index: number
+  isSelected: boolean
+  rects: SharedValue<SlotRect[]>
+  span: SharedValue<SlideSpan | null>
+  onPress: () => void
+
+}
+
+function FilterChip({ label, badge, index, isSelected, rects, span, onPress }: FilterChipProps) {
+
+  const { fg, bg } = useAppTheme()
+  const coveredStyle = useAnimatedStyle(() => ({ opacity: getCoverage(span.get(), rects.get()[index]) }))
+
+  return (
+
+    <PressableScale
+      role="tab"
+      selected={isSelected}
+      accessibilityLabel={badge === undefined ? label : `${label}, ${badge}`}
+      onPress={onPress}
+      className="h-12 flex-row items-center gap-2 rounded-full border-2 border-fg/20 px-5"
+    >
+
+      <View>
+        <Text numberOfLines={1} style={[styles.label, styles.resting, { color: fg }]}>{label}</Text>
+        <Animated.Text style={[styles.label, styles.selected, { color: bg }, coveredStyle]}>{label}</Animated.Text>
+      </View>
+
+      {badge !== undefined && (
+
+        <View>
+
+          <View className="h-6 min-w-6 items-center justify-center rounded-full bg-fg/15 px-1.5">
+            <Text className="text-xs font-semibold text-fg" style={styles.number}>{badge}</Text>
+          </View>
+
+          <Animated.View style={[StyleSheet.absoluteFill, coveredStyle]}>
+            <View className="flex-1 items-center justify-center rounded-full bg-bg/20">
+              <Text className="text-xs font-semibold text-bg" style={styles.number}>{badge}</Text>
+            </View>
+          </Animated.View>
+
+        </View>
+
+      )}
+
+    </PressableScale>
+  )
 }
 
 type FilterChipsProps<T extends string> = {
@@ -31,41 +83,19 @@ type FilterChipsProps<T extends string> = {
 
 export function FilterChips<T extends string>({ chips, value, onChange }: FilterChipsProps<T>) {
 
-  const { fg, bg } = useAppTheme()
+  const { fg } = useAppTheme()
   const [rowWidth, setRowWidth] = useState(0)
-  const rects = useSharedValue<{ x: number, width: number }[]>([])
-  const initialIndex = chips.findIndex((chip) => chip.id === value)
-  const from = useSharedValue(initialIndex)
-  const to = useSharedValue(initialIndex)
-  const progress = useSharedValue(1)
-
-  const path = useDerivedValue(() => {
-
-    const a = rects.get()[from.get()]
-    const b = rects.get()[to.get()]
-
-    if (!a || !b) return ''
-
-    const { head, tail } = getFluidEdges(progress.get())
-    const isMovingRight = b.x >= a.x
-    const left = a.x + (b.x - a.x) * (isMovingRight ? tail : head)
-    const right = a.x + a.width + (b.x + b.width - a.x - a.width) * (isMovingRight ? head : tail)
-
-    return getFluidPath(left + RADIUS, right - RADIUS, RADIUS, RADIUS, head - tail)
-
-  })
+  const [selected, setSelected] = useState(value)
+  const { rects, span, measureSlot, slideTo } = useFluidSlide(chips.findIndex((chip) => chip.id === value))
+  const path = useDerivedValue(() => getSlidePath(span.get(), RADIUS, RADIUS))
 
   function select(id: T) {
 
-    const index = chips.findIndex((chip) => chip.id === id)
+    if (id === selected) return
 
-    if (id === value) return
-
-    from.set(to.get())
-    to.set(index)
-    progress.set(0)
-    progress.set(withTiming(1, MORPH))
-    onChange(id)
+    slideTo(chips.findIndex((chip) => chip.id === id))
+    setSelected(id)
+    startTransition(() => onChange(id))
 
   }
 
@@ -76,55 +106,21 @@ export function FilterChips<T extends string>({ chips, value, onChange }: Filter
 
         {rowWidth > 0 && <FluidIndicator width={rowWidth} height={CHIP_HEIGHT} color={fg} path={path} />}
 
-        {chips.map((chip, index) => {
+        {chips.map(({ id, label, badge }, index) => (
 
-          const isSelected = chip.id === value
+          <View key={id} onLayout={({ nativeEvent }) => measureSlot(index, nativeEvent.layout)}>
+            <FilterChip
+              label={label}
+              badge={badge}
+              index={index}
+              isSelected={id === selected}
+              rects={rects}
+              span={span}
+              onPress={() => select(id)}
+            />
+          </View>
 
-          return (
-
-            <View
-              key={chip.id}
-              onLayout={({ nativeEvent: { layout } }) => {
-
-                const rect = { x: layout.x, width: layout.width }
-
-                rects.modify((current) => {
-
-                  'worklet'
-
-                  const next = [...current]
-
-                  next[index] = rect
-
-                  return next
-
-                })
-
-              }}
-            >
-              <PressableScale
-                role="tab"
-                selected={isSelected}
-                onPress={() => select(chip.id)}
-                className={`h-12 flex-row items-center gap-2 rounded-full border-2 px-5 ${isSelected ? 'border-transparent' : 'border-fg/20'}`}
-              >
-                <Animated.Text style={[styles.label, { color: isSelected ? bg : fg, fontWeight: isSelected ? '600' : '400', transitionProperty: 'color', transitionDuration: STATE_MS }]}>
-                  {chip.label}
-                </Animated.Text>
-
-                {chip.badge !== undefined && (
-
-                  <View className={`h-6 min-w-6 items-center justify-center rounded-full px-1.5 ${isSelected ? 'bg-bg/20' : 'bg-fg/15'}`}>
-                    <Text className={`text-xs font-semibold ${isSelected ? 'text-bg' : 'text-fg'}`} style={styles.number}>{chip.badge}</Text>
-                  </View>
-
-                )}
-              </PressableScale>
-            </View>
-
-          )
-
-        })}
+        ))}
 
       </View>
     </ScrollView>
@@ -136,6 +132,8 @@ const styles = StyleSheet.create({
   scroller: { marginVertical: -10 },
   content: { paddingHorizontal: 12, paddingVertical: 10 },
   label: { fontSize: 16 },
+  resting: { position: 'absolute', top: 0, right: 0, left: 0, textAlign: 'center' },
+  selected: { fontWeight: '600' },
   number: { fontVariant: ['tabular-nums'] },
 
 })

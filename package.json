@@ -1,6 +1,7 @@
 {
   "name": "mathness",
   "version": "1.0.0",
+  "author": "impulsedoes",
   "main": "expo-router/entry",
   "dependencies": {
     "@expo-google-fonts/lexend": "^0.4.1",

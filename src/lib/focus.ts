@@ -5,6 +5,7 @@ export const DIAL_MS = DIAL_MINUTES * MINUTE_MS
 const TURN = Math.PI * 2
 const SAMPLE = (3 * Math.PI) / 180
 const CAP_STEPS = 14
+const ARC_PARTS = 3
 
 export type DialGeometry = {
 
@@ -99,11 +100,16 @@ export function getCapsulePath({ center, arcRadius, arcThickness }: DialGeometry
 
 }
 
-function at(center: number, radius: number, angle: number) {
+function getArc(center: number, radius: number, from: number, to: number) {
 
   'worklet'
 
-  return `${(center + radius * Math.sin(angle)).toFixed(1)} ${(center - radius * Math.cos(angle)).toFixed(1)}`
+  const sweep = to > from ? 1 : 0
+  let arc = ''
+
+  for (let part = 1; part <= ARC_PARTS; part++) arc += `A${radius} ${radius} 0 0 ${sweep} ${point(center, radius, from + ((to - from) * part) / ARC_PARTS)}`
+
+  return arc
 
 }
 
@@ -111,7 +117,7 @@ function offset(x: number, y: number) {
 
   'worklet'
 
-  return `${x.toFixed(1)} ${y.toFixed(1)}`
+  return `${x.toFixed(2)} ${y.toFixed(2)}`
 
 }
 
@@ -126,20 +132,21 @@ export function getLiquidArcPath({ center, arcRadius, arcThickness }: DialGeomet
   const grow = Math.max(0, Math.min(1, stretch))
   const squash = Math.max(0, Math.min(1, -stretch))
   const neckSpan = Math.min(head, (cap * 3.2) / arcRadius)
-  const steps = Math.max(2, Math.ceil(head / SAMPLE))
+  const body = head - neckSpan
+  const steps = Math.max(2, Math.ceil(neckSpan / SAMPLE))
   const outer: string[] = []
   const inner: string[] = []
 
   for (let index = 0; index <= steps; index++) {
 
-    const angle = (head * index) / steps
-    const into = (angle - (head - neckSpan)) / neckSpan
-    const neck = into > 0 ? Math.sin(Math.PI * into) * 0.34 * grow : 0
-    const bulge = into > 0 ? into * into * 0.12 * squash : 0
+    const into = index / steps
+    const angle = body + neckSpan * into
+    const neck = Math.sin(Math.PI * into) * 0.34 * grow
+    const bulge = into * into * 0.12 * squash
     const width = cap * (1 - neck + bulge)
 
-    outer.push(at(center, arcRadius + width, angle))
-    inner.push(at(center, arcRadius - width, angle))
+    outer.push(point(center, arcRadius + width, angle))
+    inner.push(point(center, arcRadius - width, angle))
 
   }
 
@@ -148,18 +155,26 @@ export function getLiquidArcPath({ center, arcRadius, arcThickness }: DialGeomet
   const [headX, headY] = [center + arcRadius * Math.sin(head), center - arcRadius * Math.cos(head)]
   const [normalX, normalY, tangentX, tangentY] = [Math.sin(head), -Math.cos(head), Math.cos(head), Math.sin(head)]
   const headCap: string[] = []
-  const tailCap: string[] = []
 
   for (let index = 1; index < CAP_STEPS; index++) {
 
     const phi = (Math.PI * index) / CAP_STEPS
 
     headCap.push(offset(headX + normalX * headWidth * Math.cos(phi) + tangentX * headLength * Math.sin(phi), headY + normalY * headWidth * Math.cos(phi) + tangentY * headLength * Math.sin(phi)))
-    tailCap.push(offset(center - cap * Math.sin(phi), center - arcRadius + cap * Math.cos(phi)))
 
   }
 
-  return `M${[...outer, ...headCap, ...inner.reverse(), ...tailCap].join('L')}Z`
+  const start = point(center, arcRadius + cap, 0)
+
+  return [
+
+    `M${start}`,
+    body > 0 ? getArc(center, arcRadius + cap, 0, body) : '',
+    `L${[...outer, ...headCap, ...inner.reverse()].join('L')}`,
+    body > 0 ? getArc(center, arcRadius - cap, body, 0) : '',
+    `A${cap} ${cap} 0 0 1 ${start}Z`,
+
+  ].join('')
 
 }
 

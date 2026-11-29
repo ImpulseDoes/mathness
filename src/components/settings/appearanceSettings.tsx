@@ -2,23 +2,21 @@ import { eq } from 'drizzle-orm'
 import { Image } from 'expo-image'
 import { useRef, useState, type ReactNode } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
-import Animated, { Easing, useDerivedValue, useSharedValue, withTiming } from 'react-native-reanimated'
+import Animated, { useAnimatedStyle, useDerivedValue, type SharedValue } from 'react-native-reanimated'
 import { FluidIndicator } from '@/components/fluidIndicator'
 import { Icon } from '@/components/icon'
 import { languages, selectLanguage } from '@/components/onboarding/languageStep'
 import { PressableScale } from '@/components/pressableScale'
 import { accounts, type Account } from '@/db/schema'
 import { useDatabase } from '@/db/useDatabase'
+import { SLIDE_MS, useFluidSlide } from '@/hooks/useFluidSlide'
 import { useStrings } from '@/i18n/useStrings'
-import { getSlidePath, type SlotRect } from '@/lib/fluid'
-import { STATE_MS } from '@/lib/motion'
+import { getCoverage, getSlidePath, type SlideSpan, type SlotRect } from '@/lib/fluid'
 import { useSettingsStore, type ColorSchemePreference } from '@/stores/settingsStore'
 import { useAppTheme } from '@/theme/appTheme'
 import { palettes } from '@/theme/palettes'
 import { AppIconPicker } from './appIconPicker'
 
-const MORPH_MS = 380
-const MORPH = { duration: MORPH_MS, easing: Easing.bezier(0.4, 0, 0.2, 1) }
 const SEGMENT_HEIGHT = 40
 const SEGMENT_PADDING = 4
 const SWATCH_SIZE = 40
@@ -27,30 +25,24 @@ const modes: ColorSchemePreference[] = ['system', 'light', 'dark']
 
 function useFluidSelection<T>(options: T[], value: T, onCommit: (value: T) => void) {
 
-  const initialIndex = Math.max(0, options.indexOf(value))
+  const { rects, span, measureSlot, slideTo } = useFluidSlide(Math.max(0, options.indexOf(value)))
   const [selected, setSelected] = useState(value)
   const commit = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const from = useSharedValue(initialIndex)
-  const to = useSharedValue(initialIndex)
-  const progress = useSharedValue(1)
 
   function select(next: T) {
 
     if (next === selected) return
 
-    from.set(to.get())
-    to.set(options.indexOf(next))
-    progress.set(0)
-    progress.set(withTiming(1, MORPH))
+    slideTo(options.indexOf(next))
     setSelected(next)
 
     if (commit.current) clearTimeout(commit.current)
 
-    commit.current = setTimeout(() => onCommit(next), MORPH_MS)
+    commit.current = setTimeout(() => onCommit(next), SLIDE_MS)
 
   }
 
-  return { selected, select, from, to, progress }
+  return { selected, select, rects, span, measureSlot }
 
 }
 
@@ -94,21 +86,36 @@ type SegmentedProps<T extends string> = {
 
 }
 
-function Segmented<T extends string>({ label, segments, value, onChange }: SegmentedProps<T>) {
+type SegmentLabelProps = {
+
+  label: string
+  index: number
+  rects: SharedValue<SlotRect[]>
+  span: SharedValue<SlideSpan | null>
+
+}
+
+function SegmentLabel({ label, index, rects, span }: SegmentLabelProps) {
 
   const { fg, bg } = useAppTheme()
+  const coveredStyle = useAnimatedStyle(() => ({ opacity: getCoverage(span.get(), rects.get()[index]) }))
+
+  return (
+
+    <View style={styles.segmentLabel}>
+      <Text numberOfLines={1} style={[styles.segmentText, { color: fg }]}>{label}</Text>
+      <Animated.Text numberOfLines={1} style={[styles.segmentText, styles.covered, { color: bg }, coveredStyle]}>{label}</Animated.Text>
+    </View>
+  )
+}
+
+function Segmented<T extends string>({ label, segments, value, onChange }: SegmentedProps<T>) {
+
+  const { fg } = useAppTheme()
   const [width, setWidth] = useState(0)
-  const { selected, select, from, to, progress } = useFluidSelection(segments.map((segment) => segment.value), value, onChange)
-  const slot = (width - SEGMENT_PADDING * 2) / segments.length
+  const { selected, select, rects, span, measureSlot } = useFluidSelection(segments.map((segment) => segment.value), value, onChange)
   const radius = SEGMENT_HEIGHT / 2
-
-  const path = useDerivedValue(() => {
-
-    const rectAt = (index: number): SlotRect => ({ x: SEGMENT_PADDING + index * slot, width: slot })
-
-    return slot > 0 ? getSlidePath(rectAt(from.get()), rectAt(to.get()), progress.get(), radius, SEGMENT_PADDING + radius) : ''
-
-  })
+  const path = useDerivedValue(() => getSlidePath(span.get(), radius, SEGMENT_PADDING + radius))
 
   return (
 
@@ -126,33 +133,22 @@ function Segmented<T extends string>({ label, segments, value, onChange }: Segme
 
       )}
 
-      {segments.map((segment) => {
+      {segments.map((segment, index) => (
 
-        const isSelected = segment.value === selected
+        <View key={segment.value} className="flex-1" onLayout={({ nativeEvent }) => measureSlot(index, nativeEvent.layout)}>
+          <PressableScale
+            role="radio"
+            selected={segment.value === selected}
+            accessibilityLabel={segment.label}
+            onPress={() => select(segment.value)}
+            className="h-10 flex-row items-center justify-center gap-2 px-3"
+          >
+            {segment.leading}
+            <SegmentLabel label={segment.label} index={index} rects={rects} span={span} />
+          </PressableScale>
+        </View>
 
-        return (
-
-          <View key={segment.value} className="flex-1">
-            <PressableScale
-              role="radio"
-              selected={isSelected}
-              accessibilityLabel={segment.label}
-              onPress={() => select(segment.value)}
-              className="h-10 flex-row items-center justify-center gap-2 px-3"
-            >
-              {segment.leading}
-              <Animated.Text
-                numberOfLines={1}
-                style={{ fontSize: 14, fontWeight: '600', color: isSelected ? bg : fg, transitionProperty: 'color', transitionDuration: STATE_MS }}
-              >
-                {segment.label}
-              </Animated.Text>
-            </PressableScale>
-          </View>
-
-        )
-
-      })}
+      ))}
     </View>
   )
 }
@@ -162,10 +158,9 @@ function PaletteSwatches({ value, onChange }: { value: string, onChange: (palett
   const t = useStrings()
   const { fg } = useAppTheme()
   const [width, setWidth] = useState(0)
-  const rects = useSharedValue<SlotRect[]>([])
-  const { selected, select, from, to, progress } = useFluidSelection(palettes.map((palette) => palette.id as string), value, onChange)
+  const { selected, select, span, measureSlot } = useFluidSelection(palettes.map((palette) => palette.id as string), value, onChange)
   const radius = SWATCH_SIZE / 2 + SWATCH_RING
-  const path = useDerivedValue(() => getSlidePath(rects.get()[from.get()], rects.get()[to.get()], progress.get(), radius, radius))
+  const path = useDerivedValue(() => getSlidePath(span.get(), radius, radius))
 
   return (
 
@@ -186,23 +181,7 @@ function PaletteSwatches({ value, onChange }: { value: string, onChange: (palett
 
           <View
             key={palette.id}
-            onLayout={({ nativeEvent: { layout } }) => {
-
-              const rect = { x: layout.x, width: layout.width }
-
-              rects.modify((current) => {
-
-                'worklet'
-
-                const next = [...current]
-
-                next[index] = rect
-
-                return next
-
-              })
-
-            }}
+            onLayout={({ nativeEvent }) => measureSlot(index, nativeEvent.layout)}
           >
             <PressableScale
               role="radio"
@@ -287,3 +266,11 @@ export function AppearanceSettings({ account }: { account: Account }) {
     </>
   )
 }
+
+const styles = StyleSheet.create({
+
+  segmentLabel: { flexShrink: 1 },
+  segmentText: { fontSize: 14, fontWeight: '600' },
+  covered: { position: 'absolute', top: 0, right: 0, left: 0 },
+
+})
