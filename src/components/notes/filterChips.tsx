@@ -84,7 +84,6 @@ type FilterChipsProps<T extends string> = {
 export function FilterChips<T extends string>({ chips, value, onChange }: FilterChipsProps<T>) {
 
   const { fg } = useAppTheme()
-  const [rowWidth, setRowWidth] = useState(0)
   const [selected, setSelected] = useState(value)
   const { rects, span, measureSlot, slideTo } = useFluidSlide(chips.findIndex((chip) => chip.id === value))
   const path = useDerivedValue(() => getSlidePath(span.get(), RADIUS, RADIUS))
@@ -102,9 +101,9 @@ export function FilterChips<T extends string>({ chips, value, onChange }: Filter
   return (
 
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.content} style={styles.scroller}>
-      <View accessibilityRole="tablist" className="flex-row gap-2" onLayout={({ nativeEvent }) => setRowWidth(nativeEvent.layout.width)}>
+      <View accessibilityRole="tablist" className="flex-row gap-2">
 
-        {rowWidth > 0 && <FluidIndicator width={rowWidth} height={CHIP_HEIGHT} color={fg} path={path} />}
+        <FluidIndicator width="100%" height={CHIP_HEIGHT} color={fg} path={path} />
 
         {chips.map(({ id, label, badge }, index) => (
 

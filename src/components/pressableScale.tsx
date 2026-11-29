@@ -39,7 +39,7 @@ export function PressableScale({ children, className, disabled, selected, role =
         onPressIn?.()
 
       }}
-      onPressOut={() => scale.set(withSpring(1, { damping: 14, stiffness: 320 }))}
+      onPressOut={() => scale.set(withSpring(1, { damping: 20, stiffness: 400, mass: 1 }))}
       onPress={() => {
 
         tapHaptic()

@@ -10,7 +10,7 @@ const CLOSE_VELOCITY = 900
 const SWITCH_RATIO = 0.25
 const SWITCH_VELOCITY = 500
 const EDGE_RESISTANCE = 0.25
-const RETURN_SPRING = { damping: 26, stiffness: 320, overshootClamping: true }
+const RETURN_SPRING = { damping: 26, stiffness: 320, mass: 1, overshootClamping: true }
 const SETTLE_TIMING = { duration: 240, easing: EASE_OUT }
 
 type NoteGestureOptions = {

@@ -3,7 +3,7 @@ import { MorphCanvas, MorphPath } from './morphCanvas'
 
 export type FluidIndicatorProps = {
 
-  width: number
+  width: number | '100%'
   height: number
   color: string
   path: SharedValue<string>

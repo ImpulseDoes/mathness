@@ -1,24 +1,33 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { StyleSheet, View, type LayoutChangeEvent } from 'react-native'
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler'
-import Animated, { useAnimatedReaction, useAnimatedStyle, useDerivedValue, useSharedValue, withSpring, withTiming, type SharedValue } from 'react-native-reanimated'
-import { scheduleOnRN } from 'react-native-worklets'
+import Animated, { cancelAnimation, ReduceMotion, useAnimatedReaction, useAnimatedStyle, useDerivedValue, useSharedValue, withDelay, withSpring, withTiming, type SharedValue } from 'react-native-reanimated'
+import { scheduleOnRN, scheduleOnUI } from 'react-native-worklets'
 import { PressableScale } from '@/components/pressableScale'
 import { tapHaptic } from '@/lib/haptics'
 import { EASE_OUT } from '@/lib/motion'
 import { COVERED_AT, noteStage, registerTile } from '@/lib/noteStage'
-import { findDropTarget, getNoteFrames, moveId, NOTE_GAP, type NoteFrame } from '@/lib/notes'
+import { findMerge, getMergePoint, getNearestOrder, getNoteFrames, hasPassed, isStill, NOTE_GAP, type DragPoint, type NoteFrame } from '@/lib/notes'
 import type { Note } from '@/stores/notebookStore'
 import { noteColors } from '@/theme/noteColors'
 import { NoteShape } from './noteShape'
 
 const LONG_PRESS_MS = 260
+const SWAP_DELAY_MS = 120
+const APPROACH_STEP = 4
+const HOVER_SCALE = 0.05
+const MERGE_SHRINK = 0.2
 const MOVE_SPRING = { damping: 22, stiffness: 240, mass: 0.9 }
-const LIFT_SPRING = { damping: 20, stiffness: 260 }
+const LIFT_SPRING = { damping: 20, stiffness: 260, mass: 1 }
 const DROP_SPRING = { damping: 32, stiffness: 300, mass: 0.9 }
 const DROP_TIMING = { duration: 280, easing: EASE_OUT }
 const MERGE_TIMING = { duration: 240, easing: EASE_OUT }
 const APPEAR_TIMING = { duration: 220, easing: EASE_OUT }
+const RISE_TIMING = { duration: 460, easing: EASE_OUT }
+const RISE_DISTANCE = 96
+const RISE_DELAY_MS = 60
+const RISE_STAGGER_MS = 35
+const MAX_STAGGERED = 7
 const { hiddenId: openedId, progress: openProgress } = noteStage
 const lastHeights = new Map<string, number>()
 let lastWidth = 0
@@ -71,7 +80,10 @@ type GridState = {
   touchX: SharedValue<number>
   touchY: SharedValue<number>
   mergeTarget: SharedValue<string>
-  lastSwap: SharedValue<string>
+  dropVersion: SharedValue<number>
+  pendingReach: SharedValue<number | null>
+  swapPoint: SharedValue<DragPoint | null>
+  swapTimer: SharedValue<number>
   ghostVisible: SharedValue<number>
   ghostLift: SharedValue<number>
   ghostLeave: SharedValue<number>
@@ -82,26 +94,29 @@ type GridItemProps = {
 
   note: Note
   itemWidth: number
+  enterIndex: number
   grid: GridState
   canDrag: boolean
   label: string
   children: ReactNode
   onPrepare: (id: string) => void
   onOpen: (note: Note) => void
-  onDrop: (order: string[]) => void
+  onDrop: (order: string[], version: number) => void
   onMerge: (dragId: string, targetId: string) => void
 
 }
 
-function GridItem({ note, itemWidth, grid, canDrag, label, children, onPrepare, onOpen, onDrop, onMerge }: GridItemProps) {
+function GridItem({ note, itemWidth, enterIndex, grid, canDrag, label, children, onPrepare, onOpen, onDrop, onMerge }: GridItemProps) {
 
   const id = note.id
+  const hasAppeared = useRef(false)
   const { layout: gridLayout, activeId, hiddenId, openedOpacity, mergeTarget: currentTarget } = grid
   const x = useSharedValue(0)
   const y = useSharedValue(0)
   const start = useSharedValue({ x: 0, y: 0 })
   const height = useSharedValue(0)
   const appear = useSharedValue(0)
+  const rise = useSharedValue(enterIndex === -1 ? 0 : RISE_DISTANCE)
   const hover = useSharedValue(0)
 
   useAnimatedReaction(
@@ -140,6 +155,59 @@ function GridItem({ note, itemWidth, grid, canDrag, label, children, onPrepare, 
 
   )
 
+  function cancelMove() {
+
+    'worklet'
+
+    if (grid.pendingReach.get() === null) return
+
+    grid.pendingReach.set(null)
+    cancelAnimation(grid.swapTimer)
+
+  }
+
+  function getMove() {
+
+    'worklet'
+
+    return getNearestOrder(grid.order.get(), grid.heights.get(), grid.wide.get(), grid.width.get(), id, { x: grid.dragX.get(), y: grid.dragY.get() })
+
+  }
+
+  function moveTo(order: string[]) {
+
+    'worklet'
+
+    cancelMove()
+    grid.swapPoint.set({ x: grid.dragX.get(), y: grid.dragY.get() })
+    grid.order.set(order)
+
+  }
+
+  function moveSoon(reach: number) {
+
+    'worklet'
+
+    const pendingReach = grid.pendingReach.get()
+
+    if (pendingReach !== null && reach > pendingReach - APPROACH_STEP) return
+
+    grid.pendingReach.set(reach)
+    grid.swapTimer.set(0)
+    grid.swapTimer.set(withDelay(SWAP_DELAY_MS, withTiming(1, { duration: 0, reduceMotion: ReduceMotion.Never }, (finished) => {
+
+      if (!finished || grid.activeId.get() !== id || grid.pendingReach.get() === null) return
+
+      const order = getMove()
+
+      grid.pendingReach.set(null)
+
+      if (order) moveTo(order)
+
+    }), ReduceMotion.Never))
+
+  }
+
   const gesture = usePanGesture({
 
     enabled: canDrag,
@@ -159,8 +227,10 @@ function GridItem({ note, itemWidth, grid, canDrag, label, children, onPrepare, 
       grid.dragY.set(y.get())
       grid.touchX.set(touchX)
       grid.touchY.set(touchY)
-      grid.lastSwap.set('')
+      rise.set(0)
       grid.mergeTarget.set('')
+      grid.pendingReach.set(null)
+      grid.swapPoint.set(null)
       grid.ghostLeave.set(0)
       grid.ghostVisible.set(1)
       grid.ghostLift.set(withSpring(1, LIFT_SPRING))
@@ -176,50 +246,63 @@ function GridItem({ note, itemWidth, grid, canDrag, label, children, onPrepare, 
 
       const dragX = start.get().x + translationX
       const dragY = start.get().y + translationY
-      const order = grid.order.get()
-      const heights = grid.heights.get()
-      const { frames } = getNoteFrames(order, heights, grid.wide.get(), grid.width.get())
-      const target = findDropTarget(order, frames, heights, id, dragX + grid.touchX.get(), dragY + grid.touchY.get())
+      const position = { x: dragX, y: dragY }
+      const swapPoint = grid.swapPoint.get()
 
       grid.dragX.set(dragX)
       grid.dragY.set(dragY)
 
-      if (!target) {
+      if (swapPoint && isStill(swapPoint, position)) return
 
-        grid.lastSwap.set('')
-        grid.mergeTarget.set('')
+      grid.swapPoint.set(null)
 
-        return
+      if (!grid.canMerge.get() || grid.wide.get()[id]) {
 
-      }
+        const order = getMove()
 
-      if (target.isCenter && grid.canMerge.get() && !grid.wide.get()[id]) {
-
-        if (grid.mergeTarget.get() !== target.id) {
-
-          grid.mergeTarget.set(target.id)
-          scheduleOnRN(tapHaptic)
-
-        }
+        if (order) moveTo(order)
 
         return
 
       }
 
-      grid.mergeTarget.set('')
+      const heights = grid.heights.get()
+      const heldId = grid.mergeTarget.get()
+      const { frames } = getNoteFrames(grid.order.get(), heights, grid.wide.get(), grid.width.get())
+      const point = getMergePoint(position, { x: grid.touchX.get(), y: grid.touchY.get() }, itemWidth, height.get())
+      const merge = findMerge(frames, heights, id, heldId, point)
 
-      if (target.id === grid.lastSwap.get()) return
+      grid.mergeTarget.set(merge.id)
 
-      grid.lastSwap.set(target.id)
-      grid.order.set(moveId(order, id, target.id))
+      if (merge.id !== '') {
+
+        cancelMove()
+
+        if (merge.id !== heldId) scheduleOnRN(tapHaptic)
+
+        return
+
+      }
+
+      const order = getMove()
+
+      if (!order) cancelMove()
+      else if (heldId !== '' && hasPassed(frames, heights, id, heldId, point)) moveTo(order)
+      else moveSoon(merge.reach)
 
     },
 
-    onDeactivate: () => {
+    onDeactivate: ({ canceled }) => {
 
       if (grid.activeId.get() !== id) return
 
-      const mergeTarget = grid.mergeTarget.get()
+      const mergeTarget = canceled ? '' : grid.mergeTarget.get()
+      const order = canceled || mergeTarget !== '' ? null : getMove()
+
+      cancelMove()
+
+      if (order) grid.order.set(order)
+
       const heights = grid.heights.get()
       const { frames } = getNoteFrames(grid.order.get(), heights, grid.wide.get(), grid.width.get())
 
@@ -257,7 +340,8 @@ function GridItem({ note, itemWidth, grid, canDrag, label, children, onPrepare, 
 
       }))
 
-      scheduleOnRN(onDrop, grid.order.get())
+      grid.dropVersion.set(grid.dropVersion.get() + 1)
+      scheduleOnRN(onDrop, grid.order.get(), grid.dropVersion.get())
 
     },
 
@@ -266,7 +350,7 @@ function GridItem({ note, itemWidth, grid, canDrag, label, children, onPrepare, 
   const style = useAnimatedStyle(() => ({
 
     opacity: hiddenId.get() === id ? 0 : appear.get() * (openedId.get() === id ? openedOpacity.get() : 1),
-    transform: [{ translateX: x.get() }, { translateY: y.get() }, { scale: 1 + hover.get() * 0.03 }],
+    transform: [{ translateX: x.get() }, { translateY: y.get() + rise.get() }, { scale: 1 + hover.get() * HOVER_SCALE }],
 
   }))
 
@@ -284,7 +368,13 @@ function GridItem({ note, itemWidth, grid, canDrag, label, children, onPrepare, 
 
     })
 
-    if (appear.get() === 0) appear.set(withTiming(1, APPEAR_TIMING))
+    if (hasAppeared.current) return
+
+    const delay = enterIndex === -1 ? 0 : RISE_DELAY_MS + Math.min(enterIndex, MAX_STAGGERED) * RISE_STAGGER_MS
+
+    hasAppeared.current = true
+    appear.set(withDelay(delay, withTiming(1, APPEAR_TIMING)))
+    rise.set(withDelay(delay, withTiming(0, RISE_TIMING)))
 
   }
 
@@ -324,8 +414,9 @@ type DragGhostProps = {
 
 function DragGhost({ note, width, grid, children }: DragGhostProps) {
 
-  const { dragX, dragY, ghostVisible, ghostLift, ghostLeave } = grid
+  const { dragX, dragY, ghostVisible, ghostLift, ghostLeave, mergeTarget } = grid
   const lift = useDerivedValue(() => ghostLift.get() * 0.5)
+  const shrink = useDerivedValue<number>(() => withSpring(mergeTarget.get() === '' ? 0 : MERGE_SHRINK, LIFT_SPRING))
 
   const style = useAnimatedStyle(() => ({
 
@@ -334,7 +425,7 @@ function DragGhost({ note, width, grid, children }: DragGhostProps) {
 
       { translateX: dragX.get() },
       { translateY: dragY.get() },
-      { scale: (1 + ghostLift.get() * 0.04) * (1 - ghostLeave.get() * 0.5) },
+      { scale: (1 + ghostLift.get() * 0.04) * (1 - shrink.get()) * (1 - ghostLeave.get() * 0.5) },
 
     ],
 
@@ -372,6 +463,7 @@ export function NoteGrid({ notes, canDrag, canMerge, getLabel, renderContent, on
   const [initial] = useState(() => getInitialGrid(notes))
   const [width, setWidth] = useState(initial.width)
   const [ghostId, setGhostId] = useState<string | null>(null)
+  const savedDrop = useRef(0)
   const containerHeight = useSharedValue(initial.height)
   const idsKey = notes.map((note) => note.id).join()
   const wideKey = notes.map((note) => (note.isGroup ? 1 : 0)).join()
@@ -399,21 +491,39 @@ export function NoteGrid({ notes, canDrag, canMerge, getLabel, renderContent, on
     touchX: useSharedValue(0),
     touchY: useSharedValue(0),
     mergeTarget: useSharedValue(''),
-    lastSwap: useSharedValue(''),
+    dropVersion: useSharedValue(0),
+    pendingReach: useSharedValue<number | null>(null),
+    swapPoint: useSharedValue<DragPoint | null>(null),
+    swapTimer: useSharedValue(0),
     ghostVisible: useSharedValue(0),
     ghostLift: useSharedValue(0),
     ghostLeave: useSharedValue(0),
 
   }
 
-  const { canMerge: canMergeValue } = grid
+  const { canMerge: canMergeValue, activeId, dropVersion } = grid
 
   useEffect(() => {
 
-    order.set(idsKey === '' ? [] : idsKey.split(','))
-    wide.set(Object.fromEntries(idsKey.split(',').map((id, index) => [id, wideKey.split(',')[index] === '1'])))
+    const version = savedDrop.current
+    const ids = idsKey === '' ? [] : idsKey.split(',')
+    const isWide = Object.fromEntries(ids.map((id, index) => [id, wideKey.split(',')[index] === '1']))
 
-  }, [idsKey, wideKey, order, wide])
+    scheduleOnUI(() => {
+
+      'worklet'
+
+      const current = order.get()
+      const hasSameNotes = ids.length === current.length && ids.every((id) => current.includes(id))
+      const isOutdated = activeId.get() !== '' || version < dropVersion.get()
+
+      wide.set(isWide)
+
+      if (!hasSameNotes || (!isOutdated && ids.some((id, index) => id !== current[index]))) order.set(ids)
+
+    })
+
+  }, [idsKey, wideKey, order, wide, activeId, dropVersion])
 
   useEffect(() => {
 
@@ -443,11 +553,19 @@ export function NoteGrid({ notes, canDrag, canMerge, getLabel, renderContent, on
 
   }
 
+  function drop(ids: string[], version: number) {
+
+    savedDrop.current = version
+    onReorder(ids)
+
+  }
+
   function merge(dragId: string, targetId: string) {
 
     grid.activeId.set('')
     grid.mergeTarget.set('')
     grid.ghostVisible.set(0)
+    grid.ghostLift.set(0)
     onMerge(dragId, targetId)
 
   }
@@ -465,12 +583,13 @@ export function NoteGrid({ notes, canDrag, canMerge, getLabel, renderContent, on
             key={note.id}
             note={note}
             itemWidth={note.isGroup ? width : columnWidth}
+            enterIndex={initial.order.indexOf(note.id)}
             grid={grid}
             canDrag={canDrag}
             label={getLabel(note)}
             onPrepare={setGhostId}
             onOpen={onOpen}
-            onDrop={onReorder}
+            onDrop={drop}
             onMerge={merge}
           >
             {renderContent(note)}

@@ -93,7 +93,7 @@ export function KeyButton({ id, label, children, tone = 'soft', selected, repeat
 
     onFinalize: () => {
 
-      pressed.set(withSpring(0, { damping: 12, stiffness: 280 }))
+      pressed.set(withSpring(0, { damping: 20, stiffness: 400, mass: 1 }))
       scheduleOnRN(release)
 
     },
