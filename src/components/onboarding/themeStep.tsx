@@ -16,11 +16,10 @@ const STRIP_HEIGHT = 128
 const modes: ColorSchemePreference[] = ['system', 'light', 'dark']
 const stripTransition = LinearTransition.duration(240).easing(Easing.bezier(0.77, 0, 0.175, 1))
 
-function PaletteStrips() {
+export function PaletteStrips({ onSelect }: { onSelect: (paletteId: string) => void }) {
 
   const t = useStrings()
   const { palette: selected, fg } = useAppTheme()
-  const setPaletteId = useThemePreviewStore((state) => state.setPaletteId)
 
   return (
 
@@ -55,7 +54,7 @@ function PaletteStrips() {
               onPress={() => {
 
                 tapHaptic()
-                setPaletteId(palette.id)
+                onSelect(palette.id)
 
               }}
             >
@@ -110,7 +109,7 @@ function AppPreview({ scheme }: { scheme: Scheme }) {
   )
 }
 
-function ModePicker() {
+export function ModePicker() {
 
   const t = useStrings().onboarding.theme
   const { fg } = useAppTheme()
@@ -171,6 +170,7 @@ function ModePicker() {
 export function ThemeStep() {
 
   const t = useStrings().onboarding.theme
+  const setPaletteId = useThemePreviewStore((state) => state.setPaletteId)
 
   return (
 
@@ -180,7 +180,7 @@ export function ThemeStep() {
 
       <View className="gap-3">
         <Text className="text-sm font-semibold text-fg">{t.color}</Text>
-        <PaletteStrips />
+        <PaletteStrips onSelect={setPaletteId} />
       </View>
 
       <View className="gap-3">

@@ -3,6 +3,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Avatar } from '@/components/avatar'
 import { IconButton } from '@/components/iconButton'
 import { SlideScreen } from '@/components/overlay/slideScreen'
+import { AppearanceSettings } from '@/components/settings/appearanceSettings'
 import { AppInfo } from '@/components/settings/appInfo'
 import { GeneralSettings } from '@/components/settings/generalSettings'
 import { SettingRow } from '@/components/settings/settingRow'
@@ -35,6 +36,8 @@ export default function SettingsScreen() {
         {account && (
 
           <View className="mt-8 gap-3">
+
+            <AppearanceSettings account={account} />
 
             <SettingRow
               leading={<Avatar avatar={account.avatar} orb={account.orb} photo={account.photo} animated />}

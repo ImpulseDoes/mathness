@@ -1,5 +1,5 @@
 {
-  "family": "mathnessIcons-401dfcaa",
+  "family": "mathnessIcons-3c55fd38",
   "icons": {
     "home": 57344,
     "book": 57345,
@@ -37,20 +37,21 @@
     "done": 57377,
     "play": 57378,
     "pause": 57379,
-    "stop": 57380
+    "stop": 57380,
+    "github": 57381
   },
   "symbols": {
-    "pi": 57381,
-    "sqrt": 57382,
-    "sigma": 57383,
-    "integral": 57384,
-    "infinity": 57385,
-    "delta": 57386,
-    "lambda": 57387,
-    "omega": 57388,
-    "percent": 57389,
-    "plus": 57390,
-    "times": 57391,
-    "divide": 57392
+    "pi": 57382,
+    "sqrt": 57383,
+    "sigma": 57384,
+    "integral": 57385,
+    "infinity": 57386,
+    "delta": 57387,
+    "lambda": 57388,
+    "omega": 57389,
+    "percent": 57390,
+    "plus": 57391,
+    "times": 57392,
+    "divide": 57393
   }
 }

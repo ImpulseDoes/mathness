@@ -33,11 +33,11 @@ const pl = {
 
     notifications: 'Powiadomienia',
     unreadNotifications: 'Powiadomienia, są nowe',
-    greeting: (name: string) => `Cześć, ${name}!`,
+    greeting: (name: string) => `Cześć, ${name}`,
     seeAnswers: 'Zobacz odpowiedzi',
-    notificationsEmpty: 'Na razie cisza.',
-    notificationsOff: (hour: number) => `Włącz przypomnienie, a codziennie o ${hour}:00 dam Ci znać o nowym wyzwaniu.`,
-    notificationsOn: (hour: number) => `Przypomnienie o wyzwaniu przyjdzie codziennie o ${hour}:00.`,
+    notificationsEmpty: 'Brak nowych powiadomień.',
+    notificationsOff: (hour: number) => `Włącz przypomnienia, aby codziennie o ${hour}:00 dostawać informację o nowym wyzwaniu.`,
+    notificationsOn: (hour: number) => `Przypomnienia o wyzwaniu przychodzą codziennie o ${hour}:00.`,
     enableReminders: 'Włącz przypomnienia',
 
   },
@@ -102,14 +102,14 @@ const pl = {
     title: 'Wyzwanie dnia.',
     description: (count: number) => `${count} ${polishPlural(count, 'zadanie', 'zadania', 'zadań')} z różnych działów matury.`,
     score: (correct: number, count: number) => `Wynik: ${correct} z ${count}.`,
-    tomorrow: 'Jutro czeka nowy zestaw.',
+    tomorrow: 'Nowy zestaw będzie dostępny jutro.',
     start: 'Zacznij wyzwanie',
     resume: 'Kontynuuj wyzwanie',
-    progress: (answered: number, count: number) => `Zrobione zadania: ${answered} z ${count}`,
+    progress: (answered: number, count: number) => `Rozwiązane zadania: ${answered} z ${count}`,
     task: (task: number, count: number) => `Zadanie ${task} z ${count}`,
     todo: 'Do zrobienia',
-    correct: 'Dobrze',
-    wrong: 'Źle',
+    correct: 'Poprawnie',
+    wrong: 'Błędnie',
     correctAnswer: 'poprawna odpowiedź',
     wrongAnswer: 'Twoja odpowiedź, błędna',
     check: 'Sprawdź odpowiedź',
@@ -118,7 +118,7 @@ const pl = {
     done: 'Wróć do wyzwań',
     solution: 'Rozwiązanie',
     saveError: 'Nie udało się zapisać odpowiedzi. Spróbuj ponownie.',
-    results: { perfect: 'Komplet!', good: 'Dobra robota!', weak: 'Zrobione!' },
+    results: { perfect: 'Wszystkie odpowiedzi poprawne', good: 'Dobry wynik', weak: 'Wyzwanie ukończone' },
     difficulty: { easy: 'Łatwe', medium: 'Średnie', hard: 'Trudne' },
     hints: 'Wskazówki',
     showHints: 'Pokaż wskazówki',
@@ -132,7 +132,7 @@ const pl = {
 
     task: 'Polecenie',
     close: 'Zamknij brudnopis',
-    placeholder: 'Zacznij liczyć',
+    placeholder: 'Obliczenia',
     empty: 'Brudnopis, pusty',
     content: (text: string) => `Brudnopis: ${text}`,
     insertResult: (result: string) => `Wstaw wynik: ${result}`,
@@ -206,17 +206,17 @@ const pl = {
     progress: (step: number, count: number) => `Krok ${step} z ${count}`,
     next: 'Dalej',
     start: 'Utwórz konto',
-    creating: 'Tworzę konto',
+    creating: 'Tworzenie konta',
     createError: 'Nie udało się zapisać konta. Spróbuj ponownie.',
 
-    language: { lead: 'Cześć!', title: 'Wybierz język.' },
+    language: { lead: 'Witaj w Mathness.', title: 'Wybierz język.' },
 
-    name: { lead: 'Kim jesteś?', title: 'Jaką nazwę wybierasz?', label: 'Nazwa', placeholder: 'np. Ola' },
+    name: { lead: 'Twój profil.', title: 'Podaj imię lub pseudonim.', label: 'Nazwa', placeholder: 'np. Ola' },
 
     avatar: {
 
-      title: 'wybierz swój profil.',
-      orb: 'Kolor orba',
+      title: 'wybierz awatar.',
+      orb: 'Kolor tła',
       symbol: 'Symbol',
       showMore: 'Pokaż więcej',
       showLess: 'Pokaż mniej',
@@ -230,8 +230,8 @@ const pl = {
 
     theme: {
 
-      lead: 'Twój styl.',
-      title: 'Zmienisz go, kiedy chcesz.',
+      lead: 'Wygląd.',
+      title: 'Możesz go później zmienić w ustawieniach.',
       color: 'Kolor',
       mode: 'Tryb',
       modes: { system: 'System', light: 'Jasny', dark: 'Ciemny' },
@@ -240,8 +240,8 @@ const pl = {
 
     settings: {
 
-      lead: 'Ostatnia rzecz.',
-      title: 'Ustaw resztę pod siebie.',
+      lead: 'Ostatni krok.',
+      title: 'Ustaw powiadomienia i wibracje.',
 
     },
 
@@ -294,7 +294,7 @@ const pl = {
     filters: { all: 'Wszystkie', important: 'Polubione', todo: 'Do zrobienia' },
     emptyTitle: 'Nie masz jeszcze notatek.',
     emptyDescription: 'Zapisz wzór, plan nauki albo listę rzeczy do powtórki.',
-    emptyFilter: 'Nic tu jeszcze nie ma.',
+    emptyFilter: 'Brak notatek w tym widoku.',
     add: 'Dodaj notatkę',
     untitled: 'Bez tytułu',
     edited: (when: string) => `Edytowano ${when}`,
@@ -346,7 +346,7 @@ const pl = {
     avatarAnimation: 'Animowane avatary',
     avatarAnimationHint: 'Kolory w tle avatara płynnie się poruszają',
     haptics: 'Wibracje',
-    hapticsHint: 'Lekkie stuknięcie przy dotyku',
+    hapticsHint: 'Krótka wibracja przy dotknięciu przycisków',
     reminders: 'Przypomnienia',
     remindersHint: (hour: number) => `Codziennie o ${hour}:00`,
     remindersError: 'Nie udało się zmienić przypomnień. Sprawdź zgodę na powiadomienia w ustawieniach telefonu.',
@@ -355,13 +355,19 @@ const pl = {
     appIconHint: 'Wybierz kolor ikony na ekranie głównym',
     iconNightly: 'Nightly',
     showMore: 'Pokaż więcej',
+    color: 'Kolor',
+    mode: 'Tryb',
+    modeHint: 'Jasny, ciemny albo jak w telefonie',
+    language: 'Język',
+    languageHint: 'Język aplikacji i przypomnień',
+    github: 'Kod źródłowy na GitHubie',
     showLess: 'Pokaż mniej',
     version: (version: string) => `v${version}`,
     copyright: (year: number) => `© ${year} idoes. Wszelkie prawa zastrzeżone.`
 
   },
 
-  reminder: { title: 'Czas na matmę', body: 'Kilka minut treningu i masz to z głowy.' },
+  reminder: { title: 'Codzienne wyzwanie', body: 'Nowy zestaw zadań maturalnych jest gotowy.' },
 
   palettes: { ocean: 'Ocean', aurora: 'Zorza', violet: 'Fiolet', rose: 'Róż', sunset: 'Zachód', graphite: 'Grafit' },
 
@@ -410,11 +416,11 @@ const en: Strings = {
 
     notifications: 'Notifications',
     unreadNotifications: 'Notifications, new ones waiting',
-    greeting: (name) => `Hi, ${name}!`,
+    greeting: (name) => `Hi, ${name}`,
     seeAnswers: 'See your answers',
-    notificationsEmpty: 'All quiet for now.',
-    notificationsOff: (hour) => `Turn on a reminder and I will let you know about the new challenge every day at ${hour}:00.`,
-    notificationsOn: (hour) => `Your challenge reminder arrives every day at ${hour}:00.`,
+    notificationsEmpty: 'No new notifications.',
+    notificationsOff: (hour) => `Turn on reminders to get notified about the new challenge every day at ${hour}:00.`,
+    notificationsOn: (hour) => `Challenge reminders arrive every day at ${hour}:00.`,
     enableReminders: 'Turn on reminders',
 
   },
@@ -479,14 +485,14 @@ const en: Strings = {
     title: 'Daily challenge.',
     description: (count) => `${count} ${count === 1 ? 'task' : 'tasks'} from different exam topics.`,
     score: (correct, count) => `Score: ${correct} out of ${count}.`,
-    tomorrow: 'A new set is waiting tomorrow.',
+    tomorrow: 'A new set will be available tomorrow.',
     start: 'Start challenge',
     resume: 'Continue challenge',
-    progress: (answered, count) => `Tasks done: ${answered} of ${count}`,
+    progress: (answered, count) => `Tasks solved: ${answered} of ${count}`,
     task: (task, count) => `Task ${task} of ${count}`,
     todo: 'To do',
     correct: 'Correct',
-    wrong: 'Wrong',
+    wrong: 'Incorrect',
     correctAnswer: 'correct answer',
     wrongAnswer: 'your answer, wrong',
     check: 'Check answer',
@@ -495,7 +501,7 @@ const en: Strings = {
     done: 'Back to challenges',
     solution: 'Solution',
     saveError: "We couldn't save your answer. Try again.",
-    results: { perfect: 'Full marks!', good: 'Nice work!', weak: 'All done!' },
+    results: { perfect: 'All answers correct', good: 'Good result', weak: 'Challenge complete' },
     difficulty: { easy: 'Easy', medium: 'Medium', hard: 'Hard' },
     hints: 'Hints',
     showHints: 'Show hints',
@@ -509,7 +515,7 @@ const en: Strings = {
 
     task: 'Task',
     close: 'Close scratchpad',
-    placeholder: 'Start working it out',
+    placeholder: 'Working',
     empty: 'Scratchpad, empty',
     content: (text) => `Scratchpad: ${text}`,
     insertResult: (result) => `Insert result: ${result}`,
@@ -586,14 +592,14 @@ const en: Strings = {
     creating: 'Creating account',
     createError: "We couldn't save your account. Try again.",
 
-    language: { lead: 'Hello!', title: 'Pick your language.' },
+    language: { lead: 'Welcome to Mathness.', title: 'Choose your language.' },
 
-    name: { lead: 'Who are you?', title: 'Pick a name.', label: 'Name', placeholder: 'e.g. Alex' },
+    name: { lead: 'Your profile.', title: 'Enter your name or nickname.', label: 'Name', placeholder: 'e.g. Alex' },
 
     avatar: {
 
-      title: 'pick your profile.',
-      orb: 'Orb colour',
+      title: 'choose your avatar.',
+      orb: 'Background colour',
       symbol: 'Symbol',
       showMore: 'See more',
       showLess: 'See less',
@@ -607,8 +613,8 @@ const en: Strings = {
 
     theme: {
 
-      lead: 'Your style.',
-      title: 'Change it whenever you like.',
+      lead: 'Appearance.',
+      title: 'You can change it later in settings.',
       color: 'Colour',
       mode: 'Mode',
       modes: { system: 'System', light: 'Light', dark: 'Dark' },
@@ -617,8 +623,8 @@ const en: Strings = {
 
     settings: {
 
-      lead: 'One last thing.',
-      title: 'Make the rest yours.',
+      lead: 'Last step.',
+      title: 'Set up notifications and haptics.',
 
     },
 
@@ -671,7 +677,7 @@ const en: Strings = {
     filters: { all: 'All', important: 'Liked', todo: 'To-do' },
     emptyTitle: 'No notes yet.',
     emptyDescription: 'Save a formula, a study plan or a list of things to revise.',
-    emptyFilter: 'Nothing here yet.',
+    emptyFilter: 'No notes in this view.',
     add: 'Add note',
     untitled: 'Untitled',
     edited: (when) => `Edited ${when}`,
@@ -723,7 +729,7 @@ const en: Strings = {
     avatarAnimation: 'Animated avatars',
     avatarAnimationHint: 'The colours behind your avatar move gently',
     haptics: 'Haptics',
-    hapticsHint: 'A light tap when you touch',
+    hapticsHint: 'A short vibration when you tap buttons',
     reminders: 'Reminders',
     remindersHint: (hour) => `Every day at ${hour}:00`,
     remindersError: "We couldn't change reminders. Check notification access in your phone settings.",
@@ -732,13 +738,19 @@ const en: Strings = {
     appIconHint: 'Pick the icon colour on your home screen',
     iconNightly: 'Nightly',
     showMore: 'See more',
+    color: 'Colour',
+    mode: 'Mode',
+    modeHint: 'Light, dark or follow your phone',
+    language: 'Language',
+    languageHint: 'Language of the app and reminders',
+    github: 'Source code on GitHub',
     showLess: 'See less',
     version: (version) => `v${version}`,
     copyright: (year) => `© ${year} idoes. All rights reserved.`
 
   },
 
-  reminder: { title: 'Time for maths', body: 'A few minutes of practice and you are done.' },
+  reminder: { title: 'Daily challenge', body: 'A new set of exam tasks is ready.' },
 
   palettes: { ocean: 'Ocean', aurora: 'Aurora', violet: 'Violet', rose: 'Rose', sunset: 'Sunset', graphite: 'Graphite' },
 
