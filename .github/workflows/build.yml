@@ -5,11 +5,11 @@ on:
     branches: [main]
   workflow_dispatch:
     inputs:
-      profile:
-        description: EAS build profile
+      target:
+        description: What to build
         type: choice
-        options: [development, preview]
-        default: development
+        options: [dev, live, both]
+        default: dev
 
 permissions:
   contents: write
@@ -19,27 +19,43 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build:
+  plan:
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '--build')
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    outputs:
+      profiles: ${{ steps.pick.outputs.profiles }}
+      label: ${{ steps.pick.outputs.label }}
 
     steps:
-      - name: Pick profile
-        id: profile
+      - name: Pick profiles
+        id: pick
         env:
           MESSAGE: ${{ github.event.head_commit.message }}
-          INPUT: ${{ inputs.profile }}
+          INPUT: ${{ inputs.target }}
         run: |
-          profile="${INPUT:-development}"
-          if [[ "$MESSAGE" =~ --build[[:space:]]+(development|preview) ]]; then
-            profile="${BASH_REMATCH[1]}"
+          target="${INPUT:-dev}"
+          if [[ "$MESSAGE" =~ --build[[:space:]]+(dev|live|both) ]]; then
+            target="${BASH_REMATCH[1]}"
           fi
-          echo "name=$profile" >> "$GITHUB_OUTPUT"
+          case "$target" in
+            live) profiles='["preview"]'; label="live" ;;
+            both) profiles='["development","preview"]'; label="dev + live" ;;
+            *) profiles='["development"]'; label="dev" ;;
+          esac
+          echo "profiles=$profiles" >> "$GITHUB_OUTPUT"
+          echo "label=$label" >> "$GITHUB_OUTPUT"
 
+  build:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: ${{ fromJson(needs.plan.outputs.profiles) }}
+
+    steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
       - uses: oven-sh/setup-bun@v2
 
@@ -52,31 +68,53 @@ jobs:
           token: ${{ secrets.EXPO_TOKEN }}
 
       - name: Build on EAS
-        id: eas
         run: |
-          eas build --platform android --profile "${{ steps.profile.outputs.name }}" --non-interactive --wait --json > build.json
-          echo "url=$(jq -r '.[0].artifacts.buildUrl' build.json)" >> "$GITHUB_OUTPUT"
-          echo "version=$(jq -r '.[0].appVersion' build.json)" >> "$GITHUB_OUTPUT"
+          eas build --platform android --profile "${{ matrix.profile }}" --non-interactive --wait --json > build.json
+          name="$([[ "${{ matrix.profile }}" == "development" ]] && echo "mathness-dev.apk" || echo "mathness.apk")"
+          curl --fail --location --output "$name" "$(jq -r '.[0].artifacts.buildUrl' build.json)"
 
-      - name: Download APK
-        run: curl --fail --location --output "mathness-${{ steps.profile.outputs.name }}.apk" "${{ steps.eas.outputs.url }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk-${{ matrix.profile }}
+          path: "*.apk"
+
+  release:
+    needs: [plan, build]
+    if: always() && needs.plan.result == 'success' && needs.build.result != 'skipped' && needs.build.result != 'cancelled'
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: apk-*
+          merge-multiple: true
+          path: apks
 
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
+          LABEL: ${{ needs.plan.outputs.label }}
         run: |
-          profile="${{ steps.profile.outputs.name }}"
-          tag="build-${{ github.run_number }}-$profile"
-          previous="$(gh release list --limit 1 --json tagName --jq '.[0].tagName // empty')"
+          version="$(jq -r '.expo.version' app.json)"
+          tag="v$version-build.${{ github.run_number }}"
+          if [[ "$LABEL" == "dev" ]]; then
+            kind=(--prerelease --latest=false)
+            previous="$(gh release list --limit 1 --json tagName --jq '.[0].tagName // empty')"
+          else
+            kind=(--latest)
+            previous="$(gh release list --exclude-pre-releases --limit 1 --json tagName --jq '.[0].tagName // empty')"
+          fi
           range="$GITHUB_SHA"
           if [[ -n "$previous" ]] && git rev-parse -q --verify "refs/tags/$previous" > /dev/null; then
             range="$previous..$GITHUB_SHA"
           fi
-          notes="$(git log --no-merges --max-count=100 --format='- %s %h' "$range" | sed -E 's/[[:space:]]*--build([[:space:]]+(development|preview))?//')"
-          flags=()
-          if [[ "$profile" == "development" ]]; then flags+=(--prerelease); fi
-          gh release create "$tag" "mathness-$profile.apk" \
+          notes="$(git log --no-merges --max-count=100 --format='- %s %h' "$range" | sed -E 's/[[:space:]]*--build([[:space:]]+(dev|live|both))?//')"
+          gh release create "$tag" apks/*.apk \
             --target "$GITHUB_SHA" \
-            --title "mathness ${{ steps.eas.outputs.version }} ($profile #${{ github.run_number }})" \
+            --title "mathness v$version ($LABEL #${{ github.run_number }})" \
             --notes "$notes" \
-            "${flags[@]}"
+            "${kind[@]}"

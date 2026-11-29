@@ -3,6 +3,7 @@ import { useReminders } from '@/hooks/useReminders'
 import { useStrings } from '@/i18n/useStrings'
 import { DAILY_REMINDER_HOUR } from '@/lib/notifications'
 import { useSettingsStore } from '@/stores/settingsStore'
+import { AppIconPicker } from './appIconPicker'
 import { SettingIcon, SettingRow } from './settingRow'
 
 export function GeneralSettings() {
@@ -33,6 +34,8 @@ export function GeneralSettings() {
       />
 
       {reminders.hasError && <ErrorMessage>{t.remindersError}</ErrorMessage>}
+
+      <AppIconPicker />
     </>
   )
 }

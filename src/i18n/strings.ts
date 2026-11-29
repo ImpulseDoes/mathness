@@ -351,6 +351,9 @@ const pl = {
     remindersHint: (hour: number) => `Codziennie o ${hour}:00`,
     remindersError: 'Nie udało się zmienić przypomnień. Sprawdź zgodę na powiadomienia w ustawieniach telefonu.',
     tagline: 'Najlepszy sposób na naukę matematyki',
+    appIcon: 'Ikona aplikacji',
+    appIconHint: 'Wybierz kolor ikony na ekranie głównym',
+    iconNightly: 'Nightly',
     version: (version: string) => `v${version}`,
     copyright: (year: number) => `© ${year} idoes. Wszelkie prawa zastrzeżone.`
 
@@ -723,6 +726,9 @@ const en: Strings = {
     remindersHint: (hour) => `Every day at ${hour}:00`,
     remindersError: "We couldn't change reminders. Check notification access in your phone settings.",
     tagline: 'The best way to learn math',
+    appIcon: 'App icon',
+    appIconHint: 'Pick the icon colour on your home screen',
+    iconNightly: 'Nightly',
     version: (version) => `v${version}`,
     copyright: (year) => `© ${year} idoes. All rights reserved.`
 
