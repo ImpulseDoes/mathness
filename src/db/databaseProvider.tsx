@@ -1,8 +1,6 @@
 import { useMigrations } from 'drizzle-orm/expo-sqlite/migrator'
 import { SQLiteProvider } from 'expo-sqlite'
-import { useEffect, type ReactNode } from 'react'
-import { Text, View } from 'react-native'
-import { useIntroStore } from '@/stores/introStore'
+import type { ReactNode } from 'react'
 import migrations from '../../drizzle/migrations'
 import { useDatabase } from './useDatabase'
 
@@ -23,23 +21,7 @@ function Migrations({ children }: { children: ReactNode }) {
   const db = useDatabase()
   const { success, error } = useMigrations(db, migrations)
 
-  useEffect(() => {
-
-    if (error) useIntroStore.getState().release()
-
-  }, [error])
-
-  if (error) {
-
-    return (
-
-      <View className="flex-1 items-center justify-center bg-black p-6">
-        <Text className="text-center text-red-500">Database migration failed: {error.message}</Text>
-      </View>
-
-    )
-
-  }
+  if (error) throw error
 
   if (!success) return null
 

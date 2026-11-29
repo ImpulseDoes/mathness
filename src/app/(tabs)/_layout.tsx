@@ -1,10 +1,13 @@
-import { Redirect } from 'expo-router'
+import { router, useFocusEffect } from 'expo-router'
 import { TabList, Tabs, TabSlot, TabTrigger } from 'expo-router/ui'
+import { useCallback } from 'react'
 import { View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { GrainyGradient } from '@/components/grainyGradient'
 import { NavBar, navBarHeight } from '@/components/navBar/navBar'
 import { tabs } from '@/components/navBar/tabs'
+import { TabScene } from '@/components/tabScene'
+import { TaskStageProvider } from '@/components/taskStage/taskStageProvider'
 import type { Account } from '@/db/schema'
 import { useActiveAccount } from '@/hooks/useActiveAccount'
 import { useRecordLogin } from '@/hooks/useDays'
@@ -24,19 +27,33 @@ export default function TabsLayout() {
   const insets = useSafeAreaInsets()
   const { bg } = useAppTheme()
   const { account, isLoading } = useActiveAccount()
+  const needsAccount = !account && !isLoading
 
   useRecordLogin(account?.id)
 
+  useFocusEffect(useCallback(() => {
+
+    if (needsAccount) router.push('/onboarding')
+
+  }, [needsAccount]))
+
   return (
 
-    <>
-      {!account && !isLoading && <Redirect href="/onboarding" />}
-
+    <TaskStageProvider>
       <Tabs style={{ flex: 1, backgroundColor: bg }}>
 
         <View style={{ flex: 1, overflow: 'hidden', borderBottomLeftRadius: 36, borderBottomRightRadius: 36 }}>
           <GrainyGradient />
-          <TabSlot />
+          <TabSlot
+            detachInactiveScreens={false}
+            renderFn={(descriptor, { isFocused, loaded }) => (
+
+              <TabScene key={descriptor.route.key} isFocused={isFocused} isLoaded={loaded}>
+                {descriptor.render()}
+              </TabScene>
+
+            )}
+          />
         </View>
 
         <View style={{ height: navBarHeight(insets.bottom) }}>
@@ -52,6 +69,6 @@ export default function TabsLayout() {
         </TabList>
 
       </Tabs>
-    </>
+    </TaskStageProvider>
   )
 }

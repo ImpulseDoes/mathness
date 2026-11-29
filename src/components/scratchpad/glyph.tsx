@@ -1,5 +1,5 @@
 import { StyleSheet, Text } from 'react-native'
-import Animated, { FadeOut, withDelay, withSpring, withTiming } from 'react-native-reanimated'
+import Animated, { FadeOut, useReducedMotion, withDelay, withSpring, withTiming } from 'react-native-reanimated'
 import { getTokenWidth, type Cell } from '@/lib/scratchpad/layout'
 import type { Token } from '@/lib/scratchpad/editor'
 import { useAppTheme } from '@/theme/appTheme'
@@ -49,6 +49,7 @@ type GlyphProps = {
 export function Glyph({ token, position, cellWidth, size, rowHeight }: GlyphProps) {
 
   const { fg } = useAppTheme()
+  const isMotionReduced = useReducedMotion()
   const fontScale = token.isRaised ? RAISED_FONT_SCALE : token.text.length > 1 ? WORD_FONT_SCALE : FONT_SCALE
   const top = position.row * rowHeight + rowHeight - size * (token.isRaised ? 1.5 : 1)
 
@@ -65,7 +66,7 @@ export function Glyph({ token, position, cellWidth, size, rowHeight }: GlyphProp
           height: size,
           transform: [{ translateX: position.column * cellWidth }, { translateY: top }],
           transitionProperty: 'transform',
-          transitionDuration: 160,
+          transitionDuration: isMotionReduced ? 0 : 160,
           transitionTimingFunction: 'ease-out',
 
         },

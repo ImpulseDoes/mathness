@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { useReducedMotion } from 'react-native-reanimated'
-import { FLUID_COLOR, STILL_TIME, hexToUnitRgb, type FluidOrbProps } from './shader'
+import { FLUID_COLOR, STILL_TIME, hexToUnitRgb, type AnimatedOrbProps } from './shader'
 
 const VERTEX = `
 attribute vec2 position;
@@ -45,11 +44,9 @@ function createProgram(gl: WebGLRenderingContext) {
 
 }
 
-export function FluidOrb({ size, color, animated = false }: FluidOrbProps) {
+export function AnimatedOrb({ size, color }: AnimatedOrbProps) {
 
   const canvas = useRef<HTMLCanvasElement>(null)
-  const reducedMotion = useReducedMotion()
-  const isMoving = animated && !reducedMotion
 
   useEffect(() => {
 
@@ -78,7 +75,7 @@ export function FluidOrb({ size, color, animated = false }: FluidOrbProps) {
       gl!.uniform1f(time, STILL_TIME + (now - startedAt) / 1000)
       gl!.drawArrays(gl!.TRIANGLE_STRIP, 0, 4)
 
-      if (isMoving) frame = requestAnimationFrame(render)
+      frame = requestAnimationFrame(render)
 
     }
 
@@ -92,8 +89,8 @@ export function FluidOrb({ size, color, animated = false }: FluidOrbProps) {
 
     }
 
-  }, [size, color, isMoving])
+  }, [size, color])
 
-  return <canvas ref={canvas} width={size * 2} height={size * 2} style={{ width: size, height: size, borderRadius: '50%' }} />
+  return <canvas ref={canvas} width={size * 2} height={size * 2} style={{ position: 'absolute', width: size, height: size, borderRadius: '50%' }} />
 
 }

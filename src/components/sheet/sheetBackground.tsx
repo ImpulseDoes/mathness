@@ -17,7 +17,7 @@ export function SheetBackground() {
 
     <View
       pointerEvents="none"
-      style={[StyleSheet.absoluteFill, { backgroundColor: colors[0] }]}
+      style={[StyleSheet.absoluteFill, { backgroundImage: `linear-gradient(${colors[0]}, ${colors[1]} ${SHEET_GRADIENT_LENGTH * 100}%)` }]}
       onLayout={({ nativeEvent: { layout } }) => setSize({ width: layout.width, height: layout.height })}
     >
       {width > 0 && (

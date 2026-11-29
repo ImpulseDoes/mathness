@@ -14,6 +14,7 @@ export type ActivityGridProps = {
   weeks: ActivityDay[][]
   selectedDate: string | null
   width: number
+  firstVisibleWeek: number
 
 }
 

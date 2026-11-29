@@ -1,17 +1,18 @@
 import type { ReactNode } from 'react'
 import { useState } from 'react'
 import { ActivityIndicator, Text, TextInput, View } from 'react-native'
-import Animated, { FadeIn, LinearTransition } from 'react-native-reanimated'
+import Animated, { LinearTransition } from 'react-native-reanimated'
 import { Avatar } from '@/components/avatar'
+import { ErrorMessage } from '@/components/errorMessage'
+import { FadeLayer } from '@/components/fadeLayer'
 import { FluidIcon } from '@/components/fluidIcon'
 import { FluidOrb } from '@/components/fluidOrb/fluidOrb'
-import { Icon, type IconName } from '@/components/icon'
+import { Icon } from '@/components/icon'
 import { PressableScale } from '@/components/pressableScale'
-import { Toggle } from '@/components/toggle'
+import { GeneralSettings } from '@/components/settings/generalSettings'
 import { useStrings } from '@/i18n/useStrings'
-import { DAILY_REMINDER_HOUR, disableDailyReminder, enableDailyReminder } from '@/lib/notifications'
+import { appear, disappear } from '@/lib/motion'
 import { pickPhoto } from '@/lib/pickPhoto'
-import { useSettingsStore } from '@/stores/settingsStore'
 import { useAppTheme } from '@/theme/appTheme'
 import { avatars, type AvatarOption } from '@/theme/avatars'
 import { orbs, type Orb } from '@/theme/orbs'
@@ -25,19 +26,6 @@ export function StepTitle({ lead, children }: { lead: string; children: ReactNod
     <Text accessibilityRole="header" className="text-[34px] font-bold leading-[44px] text-fg">
       {lead} <Text className="text-fg/60">{children}</Text>
     </Text>
-  )
-}
-
-export function ErrorMessage({ children }: { children: ReactNode }) {
-
-  const { isDark } = useAppTheme()
-
-  return (
-
-    <View accessibilityLiveRegion="polite" className="flex-row items-center gap-2 px-2">
-      <Icon name="alert" size={18} color={isDark ? '#fca5a5' : '#b91c1c'} />
-      <Text className="flex-1 text-sm text-red-700 dark:text-red-300">{children}</Text>
-    </View>
   )
 }
 
@@ -73,7 +61,7 @@ export function NameStep({ name, onChangeName, onSubmit }: NameStepProps) {
         keyboardAppearance={isDark ? 'dark' : 'light'}
         returnKeyType="next"
         maxLength={24}
-        className="rounded-3xl border border-fg/15 bg-fg/10 px-6 py-5 text-lg text-fg"
+        className="rounded-3xl border border-fg/15 bg-bg/55 px-6 py-5 text-lg text-fg"
       />
     </View>
   )
@@ -139,12 +127,14 @@ export function AvatarStep({ name, avatar, orb, photo, onSelectAvatar, onSelectO
 
             <View key={option.id} className="w-1/6 items-center">
               <PressableScale
+                role="radio"
                 selected={isSelected}
                 accessibilityLabel={strings.orbs[option.id]}
                 onPress={() => onSelectOrb(option.id)}
-                className={`rounded-full border-2 p-1 ${isSelected ? 'border-fg' : 'border-transparent'}`}
+                className="rounded-full p-1.5"
               >
-                <FluidOrb size={36} color={option.color} />
+                <FadeLayer isVisible={isSelected} className="rounded-full border-2 border-fg" />
+                <FluidOrb orb={option} size={36} />
               </PressableScale>
             </View>
           )
@@ -160,16 +150,19 @@ export function AvatarStep({ name, avatar, orb, photo, onSelectAvatar, onSelectO
 
             <Animated.View
               key={option.id}
-              entering={index >= COLLAPSED_AVATAR_COUNT ? FadeIn.duration(200) : undefined}
+              entering={index >= COLLAPSED_AVATAR_COUNT ? appear : undefined}
+              exiting={index >= COLLAPSED_AVATAR_COUNT ? disappear : undefined}
               style={{ width: `${100 / COLLAPSED_AVATAR_COUNT}%`, padding: 4 }}
             >
               <PressableScale
+                role="radio"
                 selected={isSelected}
                 accessibilityLabel={strings.avatars[option.id]}
                 onPress={() => onSelectAvatar(option.id)}
-                className={`h-14 items-center justify-center rounded-2xl border-2 ${isSelected ? 'border-fg bg-fg/20' : 'border-transparent bg-fg/10'}`}
+                className="h-14 items-center justify-center rounded-2xl bg-bg/55"
               >
-                <FluidIcon shape={option.shape} size={24} color={fg} />
+                <FadeLayer isVisible={isSelected} className="rounded-2xl border-2 border-fg bg-fg/10" />
+                <FluidIcon symbol={option.id} size={24} color={fg} />
               </PressableScale>
             </Animated.View>
           )
@@ -179,7 +172,7 @@ export function AvatarStep({ name, avatar, orb, photo, onSelectAvatar, onSelectO
       <Animated.View layout={LinearTransition.duration(220)} style={{ gap: 20 }}>
 
         <View className="items-center">
-          <PressableScale onPress={() => setIsExpanded(!isExpanded)} className="h-11 flex-row items-center gap-1.5 px-4">
+          <PressableScale onPress={() => setIsExpanded(!isExpanded)} className="h-12 flex-row items-center gap-1.5 rounded-full bg-bg/55 px-4">
             <Text className="text-sm font-semibold text-fg">{isExpanded ? t.showLess : t.showMore}</Text>
             <Icon name={isExpanded ? 'chevronUp' : 'chevronDown'} size={16} color={fg} />
           </PressableScale>
@@ -187,32 +180,35 @@ export function AvatarStep({ name, avatar, orb, photo, onSelectAvatar, onSelectO
 
         <View className="flex-row items-center gap-3">
           <View className="h-px flex-1 bg-fg/20" />
-          <Text className="text-sm text-fg/70">{t.separator}</Text>
+          <Text className="text-sm font-medium text-fg">{t.separator}</Text>
           <View className="h-px flex-1 bg-fg/20" />
         </View>
 
         <View className="flex-row gap-3">
 
-          <View className="flex-1">
+          <Animated.View layout={LinearTransition.duration(220)} style={{ flex: 1 }}>
             <PressableScale
               disabled={photoStatus === 'picking'}
               onPress={choosePhoto}
-              className={`h-14 flex-row items-center justify-center gap-3 rounded-2xl border-2 ${photo ? 'border-fg bg-fg/20' : 'border-transparent bg-fg/10'}`}
+              className="h-14 flex-row items-center justify-center gap-3 rounded-2xl bg-bg/55"
             >
+              <FadeLayer isVisible={photo !== null} className="rounded-2xl border-2 border-fg bg-fg/10" />
               {photoStatus === 'picking' ? <ActivityIndicator color={fg} /> : <Icon name="image" size={20} color={fg} />}
               <Text className="text-base font-semibold text-fg">{photo ? t.changePhoto : t.pickPhoto}</Text>
             </PressableScale>
-          </View>
+          </Animated.View>
 
           {photo && (
 
-            <PressableScale
-              accessibilityLabel={t.removePhoto}
-              onPress={() => onSelectPhoto(null)}
-              className="h-14 w-14 items-center justify-center rounded-2xl bg-fg/10"
-            >
-              <Icon name="trash" size={20} color={fg} />
-            </PressableScale>
+            <Animated.View entering={appear} exiting={disappear}>
+              <PressableScale
+                accessibilityLabel={t.removePhoto}
+                onPress={() => onSelectPhoto(null)}
+                className="h-14 w-14 items-center justify-center rounded-2xl bg-bg/55"
+              >
+                <Icon name="trash" size={20} color={fg} />
+              </PressableScale>
+            </Animated.View>
 
           )}
 
@@ -225,67 +221,9 @@ export function AvatarStep({ name, avatar, orb, photo, onSelectAvatar, onSelectO
   )
 }
 
-type SettingRowProps = {
-
-  icon: IconName
-  label: string
-  hint: string
-  value: boolean
-  disabled?: boolean
-  onChange: (value: boolean) => void
-
-}
-
-function SettingRow({ icon, label, hint, value, disabled, onChange }: SettingRowProps) {
-
-  const { fg } = useAppTheme()
-
-  return (
-
-    <View className="flex-row items-center gap-4 rounded-3xl bg-fg/10 p-4">
-
-      <View className="h-12 w-12 items-center justify-center rounded-full bg-fg/10">
-        <Icon name={icon} size={24} color={fg} />
-      </View>
-
-      <View className="flex-1">
-        <Text className="text-lg font-semibold text-fg">{label}</Text>
-        <Text className="text-sm text-fg/70">{hint}</Text>
-      </View>
-
-      <Toggle value={value} disabled={disabled} accessibilityLabel={label} onChange={onChange} />
-    </View>
-  )
-}
-
 export function SettingsStep() {
 
   const t = useStrings().onboarding.settings
-  const hapticsEnabled = useSettingsStore((state) => state.hapticsEnabled)
-  const remindersEnabled = useSettingsStore((state) => state.remindersEnabled)
-  const setHapticsEnabled = useSettingsStore((state) => state.setHapticsEnabled)
-  const setRemindersEnabled = useSettingsStore((state) => state.setRemindersEnabled)
-  const [reminderStatus, setReminderStatus] = useState<'idle' | 'saving' | 'error'>('idle')
-
-  async function toggleReminders(enabled: boolean) {
-
-    setReminderStatus('saving')
-
-    try {
-
-      const succeeded = enabled ? await enableDailyReminder() : await disableDailyReminder().then(() => true)
-
-      if (succeeded) setRemindersEnabled(enabled)
-
-      setReminderStatus(succeeded ? 'idle' : 'error')
-
-    } catch {
-
-      setReminderStatus('error')
-
-    }
-
-  }
 
   return (
 
@@ -294,27 +232,9 @@ export function SettingsStep() {
       <StepTitle lead={t.lead}>{t.title}</StepTitle>
 
       <View className="gap-3">
-
-        <SettingRow
-          icon="vibrate"
-          label={t.haptics}
-          hint={t.hapticsHint}
-          value={hapticsEnabled}
-          onChange={setHapticsEnabled}
-        />
-
-        <SettingRow
-          icon="bell"
-          label={t.reminders}
-          hint={t.remindersHint(DAILY_REMINDER_HOUR)}
-          value={remindersEnabled}
-          disabled={reminderStatus === 'saving'}
-          onChange={toggleReminders}
-        />
-
-        {reminderStatus === 'error' && <ErrorMessage>{t.remindersError}</ErrorMessage>}
-
+        <GeneralSettings />
       </View>
+
     </View>
   )
 }

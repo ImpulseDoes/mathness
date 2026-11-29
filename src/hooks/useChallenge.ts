@@ -12,12 +12,14 @@ export function useChallenge(date: string) {
   const db = useDatabase()
   const accountId = useSessionStore((state) => state.activeAccountId) ?? -1
 
-  const { data, updatedAt } = useLiveQuery(
+  const { data, error, updatedAt } = useLiveQuery(
 
     db.select().from(challengeAnswers).where(and(eq(challengeAnswers.accountId, accountId), eq(challengeAnswers.date, date))),
     [accountId, date],
 
   )
+
+  if (error) throw error
 
   const answers = new Map(data.filter((row) => row.accountId === accountId && row.date === date).map((row) => [row.slot, row]))
 

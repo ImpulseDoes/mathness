@@ -57,6 +57,7 @@
     "web": "expo start --web",
     "lint": "expo lint",
     "db:generate": "drizzle-kit generate",
+    "icons": "bun scripts/buildIconFont.ts",
     "typecheck": "tsc --noEmit",
     "build:dev:android": "eas-cli build --profile development --platform android",
     "build:dev:ios": "eas-cli build --profile development --platform ios"

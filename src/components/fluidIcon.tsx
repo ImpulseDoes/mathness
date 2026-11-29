@@ -1,26 +1,17 @@
-import { Canvas, Group, Path } from '@shopify/react-native-skia'
-import type { FluidShape } from '@/theme/fluidPath'
+import type { AvatarOption } from '@/theme/avatars'
+import glyphs from '@/theme/iconGlyphs.json'
+import { FontIcon } from './fontIcon'
 
-export type FluidIconProps = {
+type FluidIconProps = {
 
-  shape: FluidShape
+  symbol: AvatarOption['id']
   size: number
   color: string
 
 }
 
-export function FluidIcon({ shape, size, color }: FluidIconProps) {
+export function FluidIcon({ symbol, size, color }: FluidIconProps) {
 
-  const scale = size / Math.max(shape.width, shape.height)
-  const translateX = (size - shape.width * scale) / 2
-  const translateY = (size - shape.height * scale) / 2
+  return <FontIcon code={glyphs.symbols[symbol]} size={size} color={color} />
 
-  return (
-
-    <Canvas style={{ width: size, height: size }}>
-      <Group transform={[{ translateX }, { translateY }, { scale }]}>
-        <Path path={shape.path} color={color} />
-      </Group>
-    </Canvas>
-  )
 }

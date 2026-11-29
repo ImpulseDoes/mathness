@@ -2,11 +2,10 @@
 // Copyright (c) 2026 Swami Malode, MIT + Commons Clause + Attribution
 // https://github.com/swamimalode07/rare-ui/blob/main/LICENSE
 
-export type FluidOrbProps = {
+export type AnimatedOrbProps = {
 
   size: number
   color: string
-  animated?: boolean
 
 }
 

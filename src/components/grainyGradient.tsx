@@ -1,7 +1,8 @@
 import { Canvas, ColorMatrix, FractalNoise, LinearGradient, RadialGradient, Rect, vec } from '@shopify/react-native-skia'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { PixelRatio, StyleSheet, View } from 'react-native'
 import { Easing, interpolateColor, useDerivedValue, useSharedValue, withTiming } from 'react-native-reanimated'
+import { useSafeAreaFrame } from 'react-native-safe-area-context'
 import { useAppTheme } from '@/theme/appTheme'
 import type { Palette } from '@/theme/palettes'
 
@@ -26,11 +27,25 @@ function gradientColors(palette: Palette, isDark: boolean) {
 
 }
 
+function getFallback(palette: Palette, isDark: boolean, width: number) {
+
+  const { stops, glow } = isDark ? palette.dark : palette.light
+
+  return [
+
+    `radial-gradient(circle ${Math.max(1, width * 1.1)}px at 90% 95%, rgba(${glow}, 0.75), rgba(${glow}, 0.2) 45%, rgba(${glow}, 0) 100%)`,
+    `linear-gradient(165deg, ${stops[0]}, ${stops[1]} 30%, ${stops[2]} 72%, ${stops[3]})`,
+
+  ].join(', ')
+
+}
+
 export function GrainyGradient() {
 
   const { palette, isDark } = useAppTheme()
-  const [size, setSize] = useState({ width: 0, height: 0 })
-  const { width, height } = size
+  const frame = useSafeAreaFrame()
+  const [{ width, height }, setSize] = useState({ width: frame.width, height: frame.height })
+  const shownColors = useRef(gradientColors(palette, isDark).join())
   const from = useSharedValue(gradientColors(palette, isDark))
   const to = useSharedValue(gradientColors(palette, isDark))
   const progress = useSharedValue(1)
@@ -40,8 +55,13 @@ export function GrainyGradient() {
 
   useEffect(() => {
 
+    const nextColors = gradientColors(palette, isDark)
+
+    if (nextColors.join() === shownColors.current) return
+
+    shownColors.current = nextColors.join()
     from.set(colors.get())
-    to.set(gradientColors(palette, isDark))
+    to.set(nextColors)
     progress.set(0)
     progress.set(withTiming(1, { duration: 450, easing: Easing.out(Easing.cubic) }))
 
@@ -51,8 +71,12 @@ export function GrainyGradient() {
 
     <View
       pointerEvents="none"
-      style={StyleSheet.absoluteFill}
-      onLayout={(event) => setSize(event.nativeEvent.layout)}
+      style={[StyleSheet.absoluteFill, { backgroundImage: getFallback(palette, isDark, width) }]}
+      onLayout={({ nativeEvent: { layout } }) => {
+
+        if (layout.width !== width || layout.height !== height) setSize({ width: layout.width, height: layout.height })
+
+      }}
     >
       {width > 0 && (
 

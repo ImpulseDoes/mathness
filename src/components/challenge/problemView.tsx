@@ -28,7 +28,7 @@ export function ProblemView({ problem, selected, isRevealed, onSelect }: Problem
 
         {problem.formula && (
 
-          <View className="rounded-3xl border border-fg/10 bg-fg/10 px-5 py-6">
+          <View className="rounded-3xl border border-fg/10 bg-bg/55 px-5 py-6">
             <Text className="text-center text-2xl font-semibold leading-10 text-fg">{problem.formula}</Text>
           </View>
 
@@ -36,7 +36,7 @@ export function ProblemView({ problem, selected, isRevealed, onSelect }: Problem
 
       </View>
 
-      <View className="gap-3">
+      <View accessibilityRole="radiogroup" className="gap-3">
         {problem.answers.map((answer, index) => (
 
           <AnswerOption
@@ -55,8 +55,8 @@ export function ProblemView({ problem, selected, isRevealed, onSelect }: Problem
       {isRevealed && (
 
         <Animated.View entering={enterFromBelow(0)}>
-          <View accessibilityLiveRegion="polite" className="gap-2 rounded-3xl border border-fg/10 bg-fg/10 p-5">
-            <Text className="text-sm font-semibold text-fg/70">{t.challenges.solution}</Text>
+          <View accessibilityLiveRegion="polite" className="gap-2 rounded-3xl border border-fg/10 bg-bg/55 p-5">
+            <Text className="text-sm font-semibold text-fg/80">{t.challenges.solution}</Text>
             <Text className="text-lg leading-8 text-fg">{problem.solution}</Text>
           </View>
         </Animated.View>

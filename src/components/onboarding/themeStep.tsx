@@ -1,10 +1,11 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import Animated, { Easing, FadeIn, LinearTransition } from 'react-native-reanimated'
-import { FluidOrb } from '@/components/fluidOrb/fluidOrb'
+import { FadeLayer } from '@/components/fadeLayer'
 import { Icon } from '@/components/icon'
 import { PressableScale } from '@/components/pressableScale'
 import { useStrings } from '@/i18n/useStrings'
 import { tapHaptic } from '@/lib/haptics'
+import { disappear } from '@/lib/motion'
 import { useSettingsStore, type ColorSchemePreference } from '@/stores/settingsStore'
 import { useThemePreviewStore } from '@/stores/themePreviewStore'
 import { schemes, useAppTheme } from '@/theme/appTheme'
@@ -15,7 +16,7 @@ type Scheme = keyof typeof schemes
 
 const STRIP_HEIGHT = 128
 const modes: ColorSchemePreference[] = ['system', 'light', 'dark']
-const stripTransition = LinearTransition.duration(280).easing(Easing.bezier(0.77, 0, 0.175, 1))
+const stripTransition = LinearTransition.duration(240).easing(Easing.bezier(0.77, 0, 0.175, 1))
 
 function PaletteStrips() {
 
@@ -50,7 +51,7 @@ function PaletteStrips() {
             <Pressable
               accessibilityRole="radio"
               accessibilityLabel={t.palettes[palette.id]}
-              accessibilityState={{ selected: isSelected }}
+              accessibilityState={{ checked: isSelected }}
               hitSlop={4}
               className="flex-1 justify-between p-3"
               onPress={() => {
@@ -62,7 +63,7 @@ function PaletteStrips() {
             >
               {isSelected && (
 
-                <Animated.View entering={FadeIn.delay(140).duration(180)} style={styles.stripLabel}>
+                <Animated.View entering={FadeIn.delay(100).duration(140)} exiting={disappear} style={styles.stripLabel}>
                   <View style={styles.stripCheck}>
                     <Icon name="check" size={22} color="white" />
                   </View>
@@ -93,7 +94,7 @@ function AppPreview({ scheme }: { scheme: Scheme }) {
 
       <View style={styles.previewHeader}>
         <View style={[styles.bar, { width: '40%', backgroundColor: fg }]} />
-        <FluidOrb size={16} color={palette.accent} />
+        <View style={[styles.previewOrb, { backgroundImage: `linear-gradient(white 15%, ${palette.accent} 75%)` }]} />
       </View>
 
       <View style={styles.previewText}>
@@ -127,9 +128,12 @@ function ModePicker() {
         return (
 
           <View key={mode} className="flex-1">
-            <PressableScale selected={isSelected} accessibilityLabel={t.modes[mode]} onPress={() => setColorScheme(mode)} className="items-center gap-2.5">
+            <PressableScale role="radio" selected={isSelected} accessibilityLabel={t.modes[mode]} onPress={() => setColorScheme(mode)} className="items-center gap-2.5">
 
-              <View style={[styles.frame, { borderColor: isSelected ? fg : 'transparent' }]}>
+              <View style={styles.frame}>
+
+                <FadeLayer isVisible={isSelected} style={{ borderWidth: 2, borderRadius: 24, borderColor: fg }} />
+
                 <View style={styles.screen}>
 
                   <AppPreview scheme={mode === 'dark' ? 'dark' : 'light'} />
@@ -147,10 +151,14 @@ function ModePicker() {
                 </View>
               </View>
 
-              <View className={`rounded-full px-3 py-1 ${isSelected ? 'bg-fg' : ''}`}>
-                <Text numberOfLines={1} className={`text-sm font-semibold ${isSelected ? 'text-bg' : 'text-fg/70'}`}>
-                  {t.modes[mode]}
-                </Text>
+              <View className="overflow-hidden rounded-full bg-bg/55 px-3 py-1">
+
+                <Text numberOfLines={1} className="text-sm font-semibold text-fg">{t.modes[mode]}</Text>
+
+                <FadeLayer isVisible={isSelected} className="items-center justify-center bg-fg">
+                  <Text numberOfLines={1} className="text-sm font-semibold text-bg">{t.modes[mode]}</Text>
+                </FadeLayer>
+
               </View>
 
             </PressableScale>
@@ -172,12 +180,12 @@ export function ThemeStep() {
       <StepTitle lead={t.lead}>{t.title}</StepTitle>
 
       <View className="gap-3">
-        <Text className="text-sm font-semibold text-fg/70">{t.color}</Text>
+        <Text className="text-sm font-semibold text-fg">{t.color}</Text>
         <PaletteStrips />
       </View>
 
       <View className="gap-3">
-        <Text className="text-sm font-semibold text-fg/70">{t.mode}</Text>
+        <Text className="text-sm font-semibold text-fg">{t.mode}</Text>
         <ModePicker />
       </View>
 
@@ -189,12 +197,13 @@ const styles = StyleSheet.create({
 
   stripLabel: { flex: 1, justifyContent: 'space-between' },
   stripCheck: { alignSelf: 'flex-end' },
-  frame: { width: '100%', aspectRatio: 0.62, padding: 3, borderWidth: 2, borderRadius: 24 },
+  frame: { width: '100%', aspectRatio: 0.62, padding: 5 },
   screen: { flex: 1, borderRadius: 18, overflow: 'hidden' },
   rightHalf: { position: 'absolute', top: 0, bottom: 0, right: 0, width: '50%', overflow: 'hidden' },
   rightHalfContent: { position: 'absolute', top: 0, bottom: 0, right: 0, width: '200%' },
   preview: { flex: 1, padding: 10 },
   previewHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  previewOrb: { width: 16, height: 16, borderRadius: 8 },
   previewText: { flex: 1, justifyContent: 'center', gap: 5 },
   previewButton: { height: 20, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
   bar: { height: 4, borderRadius: 2 },

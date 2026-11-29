@@ -1,7 +1,7 @@
 export const THUMB_SIZE = 22
+export const HOLE_RADIUS = 7
 
 const RADIUS = THUMB_SIZE / 2
-const HOLE_RADIUS = 7
 const HOLE_POINTS = 18
 const HOLE_CLOSED_AT = 0.9
 const WOBBLE = 0.3

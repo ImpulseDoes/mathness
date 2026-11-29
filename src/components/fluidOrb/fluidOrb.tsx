@@ -1,46 +1,35 @@
-import { Canvas, Circle, Shader, Skia, useClock } from '@shopify/react-native-skia'
-import { useDerivedValue, useReducedMotion } from 'react-native-reanimated'
-import { FLUID_COLOR, STILL_TIME, hexToUnitRgb, type FluidOrbProps } from './shader'
+import { Image, View } from 'react-native'
+import Animated, { useReducedMotion } from 'react-native-reanimated'
+import { appear, disappear } from '@/lib/motion'
+import type { Orb } from '@/theme/orbs'
+import { AnimatedOrb } from './animatedOrb'
 
-const source = Skia.RuntimeEffect.Make(`
-uniform float2 resolution;
-uniform float time;
-uniform float3 color;
+type FluidOrbProps = {
 
-${FLUID_COLOR}
-
-half4 main(float2 position) {
-  vec2 uv = position / resolution;
-  return half4(half3(fluidColor(vec2(uv.x, 1.0 - uv.y), time, color)), 1.0);
-}
-`)!
-
-function orbUniforms(size: number, color: string, time: number) {
-
-  return { resolution: [size, size], color: hexToUnitRgb(color), time }
+  orb: Orb
+  size: number
+  animated?: boolean
 
 }
 
-function AnimatedShader({ size, color }: FluidOrbProps) {
+export function FluidOrb({ orb, size, animated = false }: FluidOrbProps) {
 
-  const clock = useClock()
-  const still = orbUniforms(size, color, STILL_TIME)
-  const uniforms = useDerivedValue(() => ({ ...still, time: STILL_TIME + clock.get() / 1000 }))
-
-  return <Shader source={source} uniforms={uniforms} />
-
-}
-
-export function FluidOrb({ size, color, animated = false }: FluidOrbProps) {
-
-  const reducedMotion = useReducedMotion()
+  const isMotionReduced = useReducedMotion()
 
   return (
 
-    <Canvas style={{ width: size, height: size }}>
-      <Circle cx={size / 2} cy={size / 2} r={size / 2}>
-        {animated && !reducedMotion ? <AnimatedShader size={size} color={color} /> : <Shader source={source} uniforms={orbUniforms(size, color, STILL_TIME)} />}
-      </Circle>
-    </Canvas>
+    <View style={{ width: size, height: size }}>
+
+      <Image source={orb.image} fadeDuration={0} style={{ position: 'absolute', width: size, height: size }} />
+
+      {animated && !isMotionReduced && (
+
+        <Animated.View entering={appear} exiting={disappear}>
+          <AnimatedOrb size={size} color={orb.color} />
+        </Animated.View>
+
+      )}
+
+    </View>
   )
 }

@@ -1,5 +1,6 @@
 import { Image } from 'expo-image'
 import { Text, View } from 'react-native'
+import { FadeLayer } from '@/components/fadeLayer'
 import { PressableScale } from '@/components/pressableScale'
 import type { Language } from '@/i18n/strings'
 import { useStrings } from '@/i18n/useStrings'
@@ -43,11 +44,13 @@ export function LanguageStep() {
 
             <View key={option.code} className="flex-1">
               <PressableScale
+                role="radio"
                 selected={isSelected}
                 accessibilityLabel={option.name}
                 onPress={() => selectLanguage(option.code)}
-                className={`h-16 flex-row items-center justify-center gap-3 rounded-2xl border-2 ${isSelected ? 'border-fg bg-fg/20' : 'border-transparent bg-fg/10'}`}
+                className="h-16 flex-row items-center justify-center gap-3 rounded-2xl bg-bg/55"
               >
+                <FadeLayer isVisible={isSelected} className="rounded-2xl border-2 border-fg bg-fg/10" />
                 <Image source={option.flag} style={{ width: 33, height: 22, borderRadius: 6 }} contentFit="cover" />
                 <Text className="text-base font-semibold text-fg">{option.name}</Text>
               </PressableScale>

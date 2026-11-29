@@ -11,7 +11,7 @@ export function useTaskCounts(today: string): TaskCount[] {
   const accountId = useSessionStore((state) => state.activeAccountId) ?? -1
   const start = getActivityStart(today)
 
-  const { data } = useLiveQuery(
+  const { data, error } = useLiveQuery(
 
     db
       .select({ accountId: completedTasks.accountId, date: completedTasks.date, topic: completedTasks.topic, count: count() })
@@ -22,6 +22,8 @@ export function useTaskCounts(today: string): TaskCount[] {
     [accountId, start],
 
   )
+
+  if (error) throw error
 
   return data.filter((row) => row.accountId === accountId)
 

@@ -1,19 +1,22 @@
-import { router, useCanGoBack } from 'expo-router'
 import { useEffect, useState } from 'react'
-import { ActivityIndicator, BackHandler, Keyboard, KeyboardAvoidingView, ScrollView, Text, View } from 'react-native'
-import Animated, { FadeInLeft, FadeInRight, FadeOut } from 'react-native-reanimated'
+import { BackHandler, Keyboard, KeyboardAvoidingView, ScrollView, View } from 'react-native'
+import Animated, { LinearTransition } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { GrainyGradient } from '@/components/grainyGradient'
+import { ErrorMessage } from '@/components/errorMessage'
 import { LanguageStep } from '@/components/onboarding/languageStep'
-import { AvatarStep, ErrorMessage, NameStep, SettingsStep } from '@/components/onboarding/steps'
+import { AvatarStep, NameStep, SettingsStep } from '@/components/onboarding/steps'
 import { ThemeStep } from '@/components/onboarding/themeStep'
 import { Icon } from '@/components/icon'
+import { SlideScreen } from '@/components/overlay/slideScreen'
 import { PressableScale } from '@/components/pressableScale'
+import { PrimaryButton } from '@/components/primaryButton'
 import { accounts } from '@/db/schema'
 import { useDatabase } from '@/db/useDatabase'
 import { useIntroReveal } from '@/hooks/useIntroReveal'
+import { useOverlay } from '@/hooks/useOverlay'
+import { useSwap } from '@/hooks/useSwap'
 import { useStrings } from '@/i18n/useStrings'
-import { enterFromBelow } from '@/lib/motion'
+import { appear, disappear, enterFromBelow } from '@/lib/motion'
 import { deletePhoto, savePhoto } from '@/lib/photos'
 import { useSessionStore } from '@/stores/sessionStore'
 import { useThemePreviewStore } from '@/stores/themePreviewStore'
@@ -33,10 +36,11 @@ export default function OnboardingScreen() {
   const db = useDatabase()
   const insets = useSafeAreaInsets()
   const isRevealed = useIntroReveal()
-  const { fg, bg, palette } = useAppTheme()
+  const { fg, palette } = useAppTheme()
   const setActiveAccount = useSessionStore((state) => state.setActiveAccount)
   const setPreviewPaletteId = useThemePreviewStore((state) => state.setPaletteId)
-  const [{ step, direction }, setPosition] = useState({ step: 0, direction: 0 })
+  const [step, setStep] = useState(0)
+  const { swap, style: swapStyle } = useSwap()
   const [name, setName] = useState('')
   const [avatar, setAvatar] = useState(avatars[0].id)
   const [orb, setOrb] = useState(orbs[0].id)
@@ -45,31 +49,30 @@ export default function OnboardingScreen() {
   const trimmedName = name.trim()
   const isSaving = status === 'saving'
   const canContinue = (step < NAME_STEP || trimmedName.length > 0) && !isSaving
-  const canLeave = useCanGoBack()
+  const canLeave = useSessionStore((state) => state.activeAccountId !== null)
   const canGoBack = step > 0 || canLeave
 
-  useEffect(() => () => setPreviewPaletteId(null), [setPreviewPaletteId])
+  const overlay = useOverlay({
 
-  useEffect(() => {
+    fallback: '/',
 
-    if (step === 0) return
+    onBack: () => {
 
-    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-
-      setPosition({ step: step - 1, direction: -1 })
+      if (step === 0 && !canLeave) BackHandler.exitApp()
+      else if (!isSaving) goBack()
 
       return true
 
-    })
+    },
 
-    return () => subscription.remove()
+  })
 
-  }, [step])
+  useEffect(() => () => setPreviewPaletteId(null), [setPreviewPaletteId])
 
   function goBack() {
 
-    if (step === 0) router.back()
-    else setPosition({ step: step - 1, direction: -1 })
+    if (step === 0) overlay.close()
+    else swap(-1, () => setStep(step - 1))
 
   }
 
@@ -89,7 +92,7 @@ export default function OnboardingScreen() {
         .returning({ id: accounts.id })
 
       setActiveAccount(account.id)
-      router.dismissTo('/')
+      overlay.close({ dismissesAll: true })
 
     } catch {
 
@@ -108,17 +111,13 @@ export default function OnboardingScreen() {
     Keyboard.dismiss()
 
     if (step === LAST_STEP) createAccount()
-    else setPosition({ step: step + 1, direction: 1 })
+    else swap(1, () => setStep(step + 1))
 
   }
 
-  const stepEntering = direction === 0 ? enterFromBelow(0) : (direction > 0 ? FadeInRight : FadeInLeft).duration(280)
-  const isButtonActive = canContinue || isSaving
-
   return (
 
-    <View className="flex-1 bg-bg">
-      <GrainyGradient />
+    <SlideScreen overlay={overlay}>
       {isRevealed && (
 
         <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
@@ -128,21 +127,25 @@ export default function OnboardingScreen() {
 
               {canGoBack && (
 
-                <PressableScale
-                  disabled={isSaving}
-                  accessibilityLabel={step === 0 ? t.common.close : t.common.back}
-                  onPress={goBack}
-                  className="h-12 w-12 items-center justify-center rounded-full border border-fg/15 bg-fg/10"
-                >
-                  <Icon name={step === 0 ? 'close' : 'arrowLeft'} size={22} color={fg} />
-                </PressableScale>
+                <Animated.View entering={appear} exiting={disappear}>
+                  <PressableScale
+                    disabled={isSaving}
+                    accessibilityLabel={step === 0 ? t.common.close : t.common.back}
+                    onPress={goBack}
+                    className="h-12 w-12 items-center justify-center rounded-full border border-fg/15 bg-fg/10"
+                  >
+                    <Icon name={step === 0 ? 'close' : 'arrowLeft'} size={22} color={fg} />
+                  </PressableScale>
+                </Animated.View>
 
               )}
 
-              <View
+              <Animated.View
+                accessible
                 accessibilityRole="progressbar"
                 accessibilityLabel={t.onboarding.progress(step + 1, STEP_COUNT)}
-                className="flex-1 flex-row gap-1.5"
+                layout={LinearTransition.duration(220)}
+                style={{ flex: 1, flexDirection: 'row', gap: 6 }}
               >
                 {Array.from({ length: STEP_COUNT }, (_, index) => (
 
@@ -162,32 +165,34 @@ export default function OnboardingScreen() {
                   />
 
                 ))}
-              </View>
+              </Animated.View>
 
             </View>
 
             <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerClassName="grow justify-center px-7 py-6">
-              <Animated.View key={step} entering={stepEntering} exiting={FadeOut.duration(120)}>
-                {step === 0 && <LanguageStep />}
-                {step === NAME_STEP && <NameStep name={name} onChangeName={setName} onSubmit={goForward} />}
-                {step === 2 && (
-                  <AvatarStep
-                    name={trimmedName}
-                    avatar={avatar}
-                    orb={orb}
-                    photo={photo}
-                    onSelectOrb={setOrb}
-                    onSelectPhoto={setPhoto}
-                    onSelectAvatar={(id) => {
+              <Animated.View entering={enterFromBelow(0)}>
+                <Animated.View style={swapStyle}>
+                  {step === 0 && <LanguageStep />}
+                  {step === NAME_STEP && <NameStep name={name} onChangeName={setName} onSubmit={goForward} />}
+                  {step === 2 && (
+                    <AvatarStep
+                      name={trimmedName}
+                      avatar={avatar}
+                      orb={orb}
+                      photo={photo}
+                      onSelectOrb={setOrb}
+                      onSelectPhoto={setPhoto}
+                      onSelectAvatar={(id) => {
 
-                      setAvatar(id)
-                      setPhoto(null)
+                        setAvatar(id)
+                        setPhoto(null)
 
-                    }}
-                  />
-                )}
-                {step === 3 && <ThemeStep />}
-                {step === 4 && <SettingsStep />}
+                      }}
+                    />
+                  )}
+                  {step === 3 && <ThemeStep />}
+                  {step === 4 && <SettingsStep />}
+                </Animated.View>
               </Animated.View>
             </ScrollView>
 
@@ -196,21 +201,18 @@ export default function OnboardingScreen() {
 
                 {status === 'error' && <ErrorMessage>{t.onboarding.createError}</ErrorMessage>}
 
-                <PressableScale
+                <PrimaryButton
+                  label={isSaving ? t.onboarding.creating : step === LAST_STEP ? t.onboarding.start : t.onboarding.next}
                   disabled={!canContinue}
+                  isLoading={isSaving}
                   onPress={goForward}
-                  className={`h-16 flex-row items-center justify-center gap-3 rounded-3xl ${isButtonActive ? 'bg-fg' : 'bg-fg/20'}`}
-                >
-                  {isSaving && <ActivityIndicator color={bg} />}
-                  <Text className={`text-lg font-semibold ${isButtonActive ? 'text-bg' : 'text-fg/60'}`}>
-                    {isSaving ? t.onboarding.creating : step === LAST_STEP ? t.onboarding.start : t.onboarding.next}
-                  </Text>
-                </PressableScale>
+                />
+
               </View>
             </Animated.View>
           </View>
         </KeyboardAvoidingView>
       )}
-    </View>
+    </SlideScreen>
   )
 }

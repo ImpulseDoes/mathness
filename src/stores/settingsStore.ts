@@ -11,10 +11,12 @@ type SettingsState = {
   colorScheme: ColorSchemePreference
   hapticsEnabled: boolean
   remindersEnabled: boolean
+  avatarAnimationEnabled: boolean
   setLanguage: (language: Language) => void
   setColorScheme: (colorScheme: ColorSchemePreference) => void
   setHapticsEnabled: (enabled: boolean) => void
   setRemindersEnabled: (enabled: boolean) => void
+  setAvatarAnimationEnabled: (enabled: boolean) => void
 
 }
 
@@ -28,10 +30,12 @@ export const useSettingsStore = create<SettingsState>()(
       colorScheme: 'system',
       hapticsEnabled: true,
       remindersEnabled: false,
+      avatarAnimationEnabled: true,
       setLanguage: (language) => set({ language }),
       setColorScheme: (colorScheme) => set({ colorScheme }),
       setHapticsEnabled: (hapticsEnabled) => set({ hapticsEnabled }),
       setRemindersEnabled: (remindersEnabled) => set({ remindersEnabled }),
+      setAvatarAnimationEnabled: (avatarAnimationEnabled) => set({ avatarAnimationEnabled }),
 
     }),
 

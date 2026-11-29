@@ -21,6 +21,7 @@ const HELD_HANDLE_WIDTH = 92
 const HANDLE_HEIGHT = 7
 const HANDLE_AREA_HEIGHT = 44
 const ACTIVATE = [{ name: 'activate' }]
+const SLIDE_EASING = Easing.bezier(0.32, 0.72, 0, 1)
 
 type DragOptions = {
 
@@ -53,13 +54,13 @@ function useDragToClose({ offset, grip, enabled, onClose }: DragOptions) {
     onDeactivate: ({ translationY, velocityY }) => {
 
       if (translationY > CLOSE_DISTANCE || velocityY > CLOSE_VELOCITY) scheduleOnRN(onClose)
-      else offset.set(withSpring(0, { duration: 420, dampingRatio: 0.75 }))
+      else offset.set(withSpring(0, { duration: 260, dampingRatio: 0.8 }))
 
     },
 
     onFinalize: () => {
 
-      grip.set(withSpring(0, { duration: 350, dampingRatio: 0.6 }))
+      grip.set(withSpring(0, { duration: 220, dampingRatio: 0.7 }))
 
     },
 
@@ -123,7 +124,7 @@ export function Sheet({ label, children, onClose }: SheetProps) {
       </Animated.View>
 
       <Animated.View
-        entering={SlideInDown.springify(420).dampingRatio(0.82)}
+        entering={SlideInDown.duration(280).easing(SLIDE_EASING)}
         exiting={SlideOutDown.duration(200).easing(Easing.in(Easing.cubic))}
         style={{ paddingHorizontal: MARGIN, paddingBottom: bottomGap }}
       >

@@ -7,7 +7,6 @@ import { useStrings } from '@/i18n/useStrings'
 import { getActivityWeeks, getTopTopics, type TaskCount } from '@/lib/activity'
 import { tapHaptic } from '@/lib/haptics'
 import { useAppTheme } from '@/theme/appTheme'
-import { getAvatar } from '@/theme/avatars'
 import { topicSymbols, type TopicId } from '@/theme/topics'
 import { ActivityGrid } from './activityGrid'
 import { CELL_SIZE, CELL_STEP, GRID_HEIGHT } from './grid'
@@ -28,7 +27,8 @@ const BADGE_SIZE = 28
 const BADGE_OVERLAP = 8
 const CHEVRON_SIZE = 28
 const CARD_ALPHA = 'd9'
-const SPRING = { duration: 620, dampingRatio: 0.8 }
+const OPEN_SPRING = { duration: 260, dampingRatio: 0.85 }
+const CLOSE_SPRING = { duration: 200, dampingRatio: 1 }
 
 const GRID_TOP = PADDING + HEADING_HEIGHT + HEADING_GAP
 const GRID_BOTTOM = GRID_TOP + MONTHS_HEIGHT + GRID_HEIGHT
@@ -79,7 +79,7 @@ function TopicRow({ topic, count, index, stackSize, panelWidth, open }: TopicRow
       </Animated.View>
 
       <Animated.View style={[styles.badge, { backgroundColor: fg, boxShadow: `0 0 0 2px ${(isDark ? palette.dark : palette.light).stops[2]}` }, badgeStyle]}>
-        <FluidIcon shape={getAvatar(topicSymbols[topic]).shape} size={14} color={bg} />
+        <FluidIcon symbol={topicSymbols[topic]} size={14} color={bg} />
       </Animated.View>
     </>
   )
@@ -117,6 +117,9 @@ export function TaskActivity({ taskCounts, today }: { taskCounts: TaskCount[], t
   const panelWidth = cardWidth - PANEL_INSET * 2
   const weeks = getActivityWeeks(taskCounts, today)
   const gridWidth = weeks.length * CELL_STEP - (CELL_STEP - CELL_SIZE)
+  const currentWeek = weeks.findIndex((days) => days.some(({ date }) => date === today))
+  const maxOffset = Math.max(0, gridWidth + PADDING * 2 - cardWidth)
+  const initialOffset = Math.min(maxOffset, Math.max(0, (currentWeek + 1) * CELL_STEP + PADDING * 2 - cardWidth))
   const topTopics = getTopTopics(taskCounts, TOPIC_LIMIT)
   const total = taskCounts.reduce((sum, { count }) => sum + count, 0)
   const selectedDay = weeks.flat().find((day) => day.date === selectedDate)
@@ -142,7 +145,7 @@ export function TaskActivity({ taskCounts, today }: { taskCounts: TaskCount[], t
 
     tapHaptic()
     setIsOpen(!isOpen)
-    open.set(withSpring(isOpen ? 0 : 1, SPRING))
+    open.set(isOpen ? withSpring(0, CLOSE_SPRING) : withSpring(1, OPEN_SPRING))
 
   }
 
@@ -167,6 +170,7 @@ export function TaskActivity({ taskCounts, today }: { taskCounts: TaskCount[], t
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
+          contentOffset={{ x: initialOffset, y: 0 }}
           contentContainerStyle={{ paddingHorizontal: PADDING }}
           style={{ flexGrow: 0 }}
         >
@@ -175,7 +179,7 @@ export function TaskActivity({ taskCounts, today }: { taskCounts: TaskCount[], t
             <View style={{ height: MONTHS_HEIGHT }} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
               {getMonthLabels(weeks.map((days) => days[0].date)).map(({ week, month }) => (
 
-                <Text key={week} className="absolute text-[11px] text-fg/50" style={{ left: week * CELL_STEP }}>
+                <Text key={week} className="absolute text-[11px] text-fg/80" style={{ left: week * CELL_STEP }}>
                   {t.calendar.months[month].slice(0, 3)}
                 </Text>
 
@@ -183,7 +187,7 @@ export function TaskActivity({ taskCounts, today }: { taskCounts: TaskCount[], t
             </View>
 
             <Pressable accessibilityRole="image" accessibilityLabel={heading} onPress={selectDay}>
-              <ActivityGrid weeks={weeks} selectedDate={selectedDate} width={gridWidth} />
+              <ActivityGrid weeks={weeks} selectedDate={selectedDate} width={gridWidth} firstVisibleWeek={Math.floor(initialOffset / CELL_STEP)} />
             </Pressable>
 
           </View>

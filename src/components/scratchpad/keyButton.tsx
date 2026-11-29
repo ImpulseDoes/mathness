@@ -16,7 +16,7 @@ const REPEAT_MS = 90
 const FASTEST_REPEAT_MS = 35
 const ACTIVATE = [{ name: 'activate' }]
 
-const tones = { strong: 'bg-fg/20', soft: 'bg-fg/10', solid: 'bg-fg' }
+const tones = { strong: 'bg-bg/75', soft: 'bg-bg/55', solid: 'bg-fg' }
 
 type KeyButtonProps = {
 

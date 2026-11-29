@@ -1,4 +1,5 @@
 import { Canvas, Group, RoundedRect } from '@shopify/react-native-skia'
+import { useIsFocused } from 'expo-router'
 import { useEffect } from 'react'
 import { Easing, useDerivedValue, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated'
 import type { ActivityDay } from '@/lib/activity'
@@ -58,16 +59,17 @@ function WeekColumn({ days, x, order, selectedDate, fg, elapsed }: WeekColumnPro
   )
 }
 
-export function ActivityGrid({ weeks, selectedDate, width }: ActivityGridProps) {
+export function ActivityGrid({ weeks, selectedDate, width, firstVisibleWeek }: ActivityGridProps) {
 
   const { fg } = useAppTheme()
+  const isFocused = useIsFocused()
   const elapsed = useSharedValue(0)
 
   useEffect(() => {
 
-    elapsed.set(withTiming(REVEAL_MS, { duration: REVEAL_MS, easing: Easing.linear }))
+    if (isFocused) elapsed.set(withTiming(REVEAL_MS, { duration: REVEAL_MS, easing: Easing.linear }))
 
-  }, [elapsed])
+  }, [isFocused, elapsed])
 
   return (
 
@@ -78,7 +80,7 @@ export function ActivityGrid({ weeks, selectedDate, width }: ActivityGridProps) 
           key={index}
           days={days}
           x={index * CELL_STEP}
-          order={Math.min(index, ANIMATED_COLUMNS)}
+          order={Math.max(0, Math.min(index - firstVisibleWeek, ANIMATED_COLUMNS))}
           selectedDate={selectedDate}
           fg={fg}
           elapsed={elapsed}

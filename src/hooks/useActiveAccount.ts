@@ -8,12 +8,14 @@ export function useActiveAccount() {
 
   const db = useDatabase()
   const activeAccountId = useSessionStore((state) => state.activeAccountId)
-  const { data, updatedAt } = useLiveQuery(
+  const { data, error, updatedAt } = useLiveQuery(
 
     db.select().from(accounts).where(eq(accounts.id, activeAccountId ?? -1)),
     [activeAccountId],
 
   )
+
+  if (error) throw error
 
   return { account: data[0] ?? null, isLoading: !updatedAt }
 

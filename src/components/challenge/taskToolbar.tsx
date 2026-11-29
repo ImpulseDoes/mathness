@@ -23,7 +23,7 @@ export function TaskToolbar({ problem, onOpenScratchpad, onOpenHints }: TaskTool
       <TopicBadge topic={problem.topic} size={36} />
 
       <Text numberOfLines={3} className="flex-1 text-[15px] font-semibold leading-5 text-fg">
-        {topics[problem.topic]} <Text className="text-fg/40">|</Text> <Text className="text-fg/70">{t.difficulty[problem.difficulty]}</Text>
+        {topics[problem.topic]} <Text className="text-fg/40">|</Text> <Text className="text-fg/80">{t.difficulty[problem.difficulty]}</Text>
       </Text>
 
       <View className="flex-row gap-2">

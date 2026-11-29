@@ -12,12 +12,14 @@ export function useDays(): DayProgress {
 
   const db = useDatabase()
   const activeAccountId = useSessionStore((state) => state.activeAccountId)
-  const { data } = useLiveQuery(
+  const { data, error } = useLiveQuery(
 
     db.select().from(days).where(eq(days.accountId, activeAccountId ?? -1)),
     [activeAccountId],
 
   )
+
+  if (error) throw error
 
   return new Map(data.filter((day) => day.accountId === activeAccountId).map((day) => [day.date, day.progress]))
 

@@ -34,6 +34,7 @@ function IntroOverlay() {
   const { width, height } = useWindowDimensions()
   const reducedMotion = useReducedMotion()
   const isLoading = useIntroStore((state) => state.phase === 'loading')
+  const isRevealed = useIntroStore((state) => state.phase === 'revealed')
   const sheetColors = useIntroStore((state) => state.sheetColors)
   const setPhase = useIntroStore((state) => state.setPhase)
   const [hasHeld, setHasHeld] = useState(false)
@@ -97,6 +98,7 @@ function IntroOverlay() {
   return (
 
     <Animated.View
+      pointerEvents={isRevealed ? 'none' : 'auto'}
       accessibilityRole="progressbar"
       accessibilityLabel={t.common.loading}
       style={[StyleSheet.absoluteFill, styles.overlay, overlayStyle]}

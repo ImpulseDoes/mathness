@@ -21,6 +21,14 @@ const pl = {
 
   },
 
+  error: {
+
+    title: 'Coś poszło nie tak.',
+    description: 'Spróbuj jeszcze raz. Jeśli to nie pomoże, zamknij aplikację i otwórz ją ponownie.',
+    retry: 'Spróbuj ponownie',
+
+  },
+
   home: {
 
     notifications: 'Powiadomienia',
@@ -228,13 +236,20 @@ const pl = {
 
       lead: 'Ostatnia rzecz.',
       title: 'Ustaw resztę pod siebie.',
-      haptics: 'Wibracje',
-      hapticsHint: 'Lekkie stuknięcie przy dotyku',
-      reminders: 'Przypomnienia',
-      remindersHint: (hour: number) => `Codziennie o ${hour}:00`,
-      remindersError: 'Nie udało się zmienić przypomnień. Sprawdź zgodę na powiadomienia w ustawieniach telefonu.',
 
     },
+
+  },
+
+  settings: {
+
+    avatarAnimation: 'Animowane avatary',
+    avatarAnimationHint: 'Kolory w tle avatara płynnie się poruszają',
+    haptics: 'Wibracje',
+    hapticsHint: 'Lekkie stuknięcie przy dotyku',
+    reminders: 'Przypomnienia',
+    remindersHint: (hour: number) => `Codziennie o ${hour}:00`,
+    remindersError: 'Nie udało się zmienić przypomnień. Sprawdź zgodę na powiadomienia w ustawieniach telefonu.',
 
   },
 
@@ -272,6 +287,14 @@ const en: Strings = {
     loading: 'Loading',
     close: 'Close',
     back: 'Back',
+
+  },
+
+  error: {
+
+    title: 'Something went wrong.',
+    description: "Try again. If that doesn't help, close the app and open it again.",
+    retry: 'Try again',
 
   },
 
@@ -482,13 +505,20 @@ const en: Strings = {
 
       lead: 'One last thing.',
       title: 'Make the rest yours.',
-      haptics: 'Haptics',
-      hapticsHint: 'A light tap when you touch',
-      reminders: 'Reminders',
-      remindersHint: (hour) => `Every day at ${hour}:00`,
-      remindersError: "We couldn't change reminders. Check notification access in your phone settings.",
 
     },
+
+  },
+
+  settings: {
+
+    avatarAnimation: 'Animated avatars',
+    avatarAnimationHint: 'The colours behind your avatar move gently',
+    haptics: 'Haptics',
+    hapticsHint: 'A light tap when you touch',
+    reminders: 'Reminders',
+    remindersHint: (hour) => `Every day at ${hour}:00`,
+    remindersError: "We couldn't change reminders. Check notification access in your phone settings.",
 
   },
 

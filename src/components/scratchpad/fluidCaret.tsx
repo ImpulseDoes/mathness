@@ -1,16 +1,16 @@
 import { useEffect } from 'react'
 import { StyleSheet } from 'react-native'
-import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withRepeat, withSpring, withTiming } from 'react-native-reanimated'
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withRepeat, withSequence, withSpring, withTiming } from 'react-native-reanimated'
+import { EASE_OUT } from '@/lib/motion'
 import { useAppTheme } from '@/theme/appTheme'
 
 export const CARET_WIDTH = 3
 
 const LEAD_MS = 90
 const TRAIL_MS = 190
-const BLINK_DELAY_MS = 600
-const BLINK_MS = 480
+const BLINK_HOLD_MS = 480
+const BLINK_FADE_MS = 130
 const RAISED_SCALE = 0.62
-const EASE_OUT = Easing.bezier(0.23, 1, 0.32, 1)
 
 type FluidCaretProps = {
 
@@ -34,10 +34,10 @@ export function FluidCaret({ x, y, size, isRaised }: FluidCaretProps) {
   const caretStyle = useAnimatedStyle(() => ({
 
     opacity: opacity.get(),
-    width: end.get() - start.get(),
     transform: [
 
-      { translateX: start.get() },
+      { translateX: (start.get() + end.get() - CARET_WIDTH) / 2 },
+      { scaleX: (end.get() - start.get()) / CARET_WIDTH },
       { translateY: top.get() - lift.get() * size * 0.5 },
       { scaleY: 1 - lift.get() * (1 - RAISED_SCALE) },
 
@@ -67,7 +67,11 @@ export function FluidCaret({ x, y, size, isRaised }: FluidCaretProps) {
 
     opacity.set(1)
 
-    if (!isMotionReduced) opacity.set(withDelay(BLINK_DELAY_MS, withRepeat(withTiming(0.15, { duration: BLINK_MS }), -1, true)))
+    if (isMotionReduced) return
+
+    const fadeTo = (value: number) => withDelay(BLINK_HOLD_MS, withTiming(value, { duration: BLINK_FADE_MS }))
+
+    opacity.set(withRepeat(withSequence(fadeTo(0.1), fadeTo(1)), -1))
 
   }, [x, y, isRaised, isMotionReduced, opacity])
 
@@ -77,6 +81,6 @@ export function FluidCaret({ x, y, size, isRaised }: FluidCaretProps) {
 
 const styles = StyleSheet.create({
 
-  caret: { position: 'absolute', top: 0, left: 0, borderRadius: CARET_WIDTH / 2 },
+  caret: { position: 'absolute', top: 0, left: 0, width: CARET_WIDTH, borderRadius: CARET_WIDTH / 2 },
 
 })

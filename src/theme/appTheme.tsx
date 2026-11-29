@@ -64,7 +64,7 @@ export function AppThemeProvider({ children }: { children: ReactNode }) {
     palette,
     isDark,
     fg: `rgb(${scheme.fg.join(', ')})`,
-    fgMuted: `rgba(${scheme.fg.join(', ')}, 0.45)`,
+    fgMuted: `rgba(${scheme.fg.join(', ')}, 0.7)`,
     bg: `rgb(${scheme.bg.join(', ')})`,
 
   }

@@ -97,6 +97,7 @@ export function Scratchpad({ noteKey, problem, onClose }: ScratchpadProps) {
     <View className="flex-1">
 
       <View
+        collapsable={false}
         className="flex-1 gap-3 px-4"
         importantForAccessibility={showsHints ? 'no-hide-descendants' : 'auto'}
         style={{ paddingTop: insets.top + 12, paddingBottom: insets.bottom + 12 }}

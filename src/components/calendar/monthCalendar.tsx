@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useIsFocused } from 'expo-router'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { Text, useWindowDimensions, View } from 'react-native'
-import Animated, { Easing, FadeInLeft, FadeInRight, useSharedValue, withTiming } from 'react-native-reanimated'
+import Animated, { Easing, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated'
 import { Icon } from '@/components/icon'
 import { PressableScale } from '@/components/pressableScale'
+import { useSwap } from '@/hooks/useSwap'
 import { useStrings } from '@/i18n/useStrings'
 import { toDateKey, type DayProgress } from '@/lib/calendar'
 import { useAppTheme } from '@/theme/appTheme'
@@ -13,9 +15,9 @@ const SCREEN_PADDING = 22
 const MAX_CELL_SIZE = 64
 const CELL_GAP = 6
 const MAX_ROW_COUNT = 6
-const REVEAL_MS = 900
+const REVEAL_MS = 600
 
-const dayTextClass = { logged: 'font-medium text-fg', missed: 'text-fg/60', idle: 'text-fg/40' }
+const dayTextClass = { logged: 'font-medium text-fg', missed: 'text-fg/75', idle: 'text-fg/65' }
 
 type MonthCalendarProps = {
 
@@ -31,8 +33,12 @@ export function MonthCalendar({ days, today }: MonthCalendarProps) {
   const { width: windowWidth } = useWindowDimensions()
   const [currentYear, currentMonthNumber] = today.split('-').map(Number)
   const currentMonth = currentMonthNumber - 1
-  const [{ year, month, direction }, setShown] = useState({ year: currentYear, month: currentMonth, direction: 1 })
+  const isFocused = useIsFocused()
+  const isMotionReduced = useReducedMotion()
+  const [{ year, month }, setShown] = useState({ year: currentYear, month: currentMonth })
+  const { swap, style: swapStyle } = useSwap()
   const reveal = useSharedValue(0)
+  const revealedMonth = useRef<string | null>(null)
   const cell = Math.min((windowWidth - SCREEN_PADDING * 2) / 7, MAX_CELL_SIZE)
   const rowHeight = cell + 3
   const radius = (cell - CELL_GAP - RING_WIDTH) / 2
@@ -64,18 +70,27 @@ export function MonthCalendar({ days, today }: MonthCalendarProps) {
 
   })
 
-  useEffect(() => {
+  useLayoutEffect(() => {
 
+    const shownMonth = `${year}-${month}`
+
+    if (!isFocused || revealedMonth.current === shownMonth) return
+
+    revealedMonth.current = shownMonth
+    reveal.set(0)
     reveal.set(withTiming(1, { duration: REVEAL_MS, easing: Easing.linear }))
 
-  }, [year, month, reveal])
+  }, [year, month, isFocused, reveal])
 
   function showMonth(step: 1 | -1) {
 
-    const next = new Date(year, month + step, 1)
+    swap(step, () => setShown((shown) => {
 
-    reveal.set(0)
-    setShown({ year: next.getFullYear(), month: next.getMonth(), direction: step })
+      const next = new Date(shown.year, shown.month + step, 1)
+
+      return next > new Date(currentYear, currentMonth, 1) ? shown : { year: next.getFullYear(), month: next.getMonth() }
+
+    }))
 
   }
 
@@ -97,9 +112,11 @@ export function MonthCalendar({ days, today }: MonthCalendarProps) {
           <Icon name="chevronLeft" size={22} color={fg} />
         </PressableScale>
 
-        <Text accessibilityLiveRegion="polite" className="text-2xl font-semibold text-fg">
-          {year === currentYear ? t.months[month] : `${t.months[month]} ${year}`}
-        </Text>
+        <Animated.View style={swapStyle}>
+          <Text accessibilityLiveRegion="polite" className="text-2xl font-semibold text-fg">
+            {year === currentYear ? t.months[month] : `${t.months[month]} ${year}`}
+          </Text>
+        </Animated.View>
 
         <PressableScale
           disabled={isNextBlocked}
@@ -115,39 +132,38 @@ export function MonthCalendar({ days, today }: MonthCalendarProps) {
       <View className="mb-2 mt-3 flex-row" importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
         {t.weekdays.map((weekday, column) => (
 
-          <Text key={weekday} className={`flex-1 text-center text-[15px] ${isCurrentMonth && column === todayColumn ? 'font-bold text-fg' : 'text-fg/50'}`}>
+          <Text key={weekday} className={`flex-1 text-center text-[15px] ${isCurrentMonth && column === todayColumn ? 'font-bold text-fg' : 'text-fg/75'}`}>
             {weekday}
           </Text>
 
         ))}
       </View>
 
-      <Animated.View style={{ height: rowHeight * rowCount, transitionProperty: 'height', transitionDuration: 240 }}>
+      <Animated.View style={{ height: rowHeight * rowCount, transitionProperty: 'height', transitionDuration: isMotionReduced ? 0 : 240 }}>
+        <Animated.View style={swapStyle}>
 
-        <DayRings rings={rings} radius={radius} width={cell * 7} height={rowHeight * MAX_ROW_COUNT} reveal={reveal} />
+          <DayRings rings={rings} radius={radius} width={cell * 7} height={rowHeight * MAX_ROW_COUNT} reveal={reveal} />
 
-        <Animated.View
-          key={`${year}-${month}`}
-          entering={(direction > 0 ? FadeInRight : FadeInLeft).duration(240)}
-          style={{ position: 'absolute', top: 0, right: 0, left: 0 }}
-        >
-          {rings.map((ring, index) => (
+          <View style={{ position: 'absolute', top: 0, right: 0, left: 0 }}>
+            {rings.map((ring, index) => (
 
-            <View
-              key={ring.date}
-              accessible
-              accessibilityLabel={describeDay(ring, index + 1)}
-              className="absolute items-center justify-center"
-              style={{ left: ring.x - cell / 2, top: ring.y - rowHeight / 2, width: cell, height: rowHeight }}
-            >
-              <Text
-                className={`text-base ${ring.isToday ? 'font-bold text-bg' : dayTextClass[ring.state]}`}
-                style={{ fontVariant: ['tabular-nums'] }}
+              <View
+                key={ring.date}
+                accessible
+                accessibilityLabel={describeDay(ring, index + 1)}
+                className="absolute items-center justify-center"
+                style={{ left: ring.x - cell / 2, top: ring.y - rowHeight / 2, width: cell, height: rowHeight }}
               >
-                {index + 1}
-              </Text>
-            </View>
-          ))}
+                <Text
+                  className={`text-base ${ring.isToday ? 'font-bold text-bg' : dayTextClass[ring.state]}`}
+                  style={{ fontVariant: ['tabular-nums'] }}
+                >
+                  {index + 1}
+                </Text>
+              </View>
+            ))}
+          </View>
+
         </Animated.View>
       </Animated.View>
     </View>

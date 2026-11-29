@@ -11,7 +11,7 @@ const HEIGHT = 32
 const BORDER = 2
 const GAP = (HEIGHT - BORDER * 2 - THUMB_SIZE) / 2
 const TRAVEL = WIDTH - BORDER * 2 - GAP * 2 - THUMB_SIZE
-const DURATION_MS = 380
+const DURATION_MS = 300
 const EASE_IN_OUT = Easing.bezier(0.65, 0, 0.35, 1)
 
 type ToggleProps = {

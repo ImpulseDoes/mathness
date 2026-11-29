@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { Pressable, ScrollView, StyleSheet, Text, View, type GestureResponderEvent, type ScrollViewInstance } from 'react-native'
-import { LayoutAnimationConfig } from 'react-native-reanimated'
+import Animated, { LayoutAnimationConfig } from 'react-native-reanimated'
 import { useStrings } from '@/i18n/useStrings'
 import { tapHaptic } from '@/lib/haptics'
 import { getText, NEW_LINE, type Editor } from '@/lib/scratchpad/editor'
 import { findCaret, layoutTokens } from '@/lib/scratchpad/layout'
+import { appear, disappear } from '@/lib/motion'
 import { useAppTheme } from '@/theme/appTheme'
 import { CARET_WIDTH, FluidCaret } from './fluidCaret'
 import { Glyph } from './glyph'
@@ -90,9 +91,9 @@ export function Paper({ editor, onPlaceCaret }: PaperProps) {
 
               {editor.tokens.length === 0 && (
 
-                <Text className="absolute text-lg text-fg/60" style={{ left: PLACEHOLDER_GAP, top: ROW_HEIGHT - GLYPH_SIZE, lineHeight: GLYPH_SIZE }}>
-                  {t.placeholder}
-                </Text>
+                <Animated.View entering={appear} exiting={disappear} style={styles.placeholder}>
+                  <Text className="text-lg text-fg/70" style={{ lineHeight: GLYPH_SIZE }}>{t.placeholder}</Text>
+                </Animated.View>
 
               )}
 
@@ -131,5 +132,6 @@ export function Paper({ editor, onPlaceCaret }: PaperProps) {
 const styles = StyleSheet.create({
 
   content: { position: 'absolute', top: PADDING_TOP, right: PADDING_X, bottom: 0, left: PADDING_X },
+  placeholder: { position: 'absolute', left: PLACEHOLDER_GAP, top: ROW_HEIGHT - GLYPH_SIZE },
 
 })

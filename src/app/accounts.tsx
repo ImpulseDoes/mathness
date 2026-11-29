@@ -1,14 +1,16 @@
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite'
 import { router } from 'expo-router'
-import { Platform, ScrollView, Text, View } from 'react-native'
+import { ScrollView, Text, View } from 'react-native'
 import Animated from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Avatar } from '@/components/avatar'
-import { GrainyGradient } from '@/components/grainyGradient'
 import { Icon } from '@/components/icon'
+import { IconButton } from '@/components/iconButton'
+import { SlideScreen } from '@/components/overlay/slideScreen'
 import { PressableScale } from '@/components/pressableScale'
 import { accounts } from '@/db/schema'
 import { useDatabase } from '@/db/useDatabase'
+import { useOverlay } from '@/hooks/useOverlay'
 import { useStrings } from '@/i18n/useStrings'
 import { enterFromBelow } from '@/lib/motion'
 import { useSessionStore } from '@/stores/sessionStore'
@@ -19,37 +21,31 @@ export default function AccountsScreen() {
   const t = useStrings()
   const db = useDatabase()
   const insets = useSafeAreaInsets()
-  const paddingTop = Platform.OS === 'ios' ? 32 : insets.top + 20
   const { fg } = useAppTheme()
-  const { data } = useLiveQuery(db.select().from(accounts).orderBy(accounts.createdAt))
+  const { data, error } = useLiveQuery(db.select().from(accounts).orderBy(accounts.createdAt))
   const activeAccountId = useSessionStore((state) => state.activeAccountId)
   const setActiveAccount = useSessionStore((state) => state.setActiveAccount)
+  const overlay = useOverlay({ fallback: '/' })
+
+  if (error) throw error
 
   function selectAccount(id: number) {
 
-    setActiveAccount(id)
-    router.back()
+    overlay.close({ onClosed: () => setActiveAccount(id) })
 
   }
 
   return (
 
-    <View className="flex-1 bg-bg">
-      <GrainyGradient />
-      <ScrollView contentContainerStyle={{ paddingHorizontal: 24, paddingTop, paddingBottom: insets.bottom + 48 }}>
+    <SlideScreen overlay={overlay}>
+      <ScrollView contentContainerStyle={{ paddingHorizontal: 24, paddingTop: insets.top + 20, paddingBottom: insets.bottom + 48 }}>
         <View className="flex-row items-start justify-between gap-4">
 
           <Text accessibilityRole="header" className="flex-1 text-[28px] font-bold leading-9 text-fg">
             {t.accounts.title} <Text className="text-fg/60">{t.accounts.subtitle}</Text>
           </Text>
 
-          <PressableScale
-            accessibilityLabel={t.common.close}
-            onPress={() => router.back()}
-            className="h-12 w-12 items-center justify-center rounded-full border border-fg/15 bg-fg/10"
-          >
-            <Icon name="close" size={22} color={fg} />
-          </PressableScale>
+          <IconButton icon="close" label={t.common.close} onPress={() => overlay.close()} />
 
         </View>
 
@@ -66,7 +62,7 @@ export default function AccountsScreen() {
                   selected={isActive}
                   accessibilityLabel={isActive ? t.accounts.active(account.name) : account.name}
                   onPress={() => selectAccount(account.id)}
-                  className={`flex-row items-center gap-4 rounded-3xl border p-4 ${isActive ? 'border-fg/40 bg-fg/15' : 'border-fg/10 bg-fg/10'}`}
+                  className={`flex-row items-center gap-4 rounded-3xl border p-4 ${isActive ? 'border-fg/60 bg-bg/55' : 'border-fg/10 bg-bg/55'}`}
                 >
                   <Avatar avatar={account.avatar} orb={account.orb} photo={account.photo} />
                   <Text className="flex-1 text-lg font-semibold text-fg">{account.name}</Text>
@@ -81,7 +77,7 @@ export default function AccountsScreen() {
           <Animated.View entering={enterFromBelow(data.length)}>
             <PressableScale
               onPress={() => router.push('/onboarding')}
-              className="flex-row items-center justify-center gap-2 rounded-3xl border border-dashed border-fg/25 p-5"
+              className="flex-row items-center justify-center gap-2 rounded-3xl border border-dashed border-fg/40 bg-bg/55 p-5"
             >
               <Icon name="add" size={22} color={fg} />
               <Text className="text-lg font-semibold text-fg">{t.accounts.add}</Text>
@@ -89,6 +85,6 @@ export default function AccountsScreen() {
           </Animated.View>
         </View>
       </ScrollView>
-    </View>
+    </SlideScreen>
   )
 }
