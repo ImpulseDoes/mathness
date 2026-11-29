@@ -1,4 +1,5 @@
 {
+  "family": "mathnessIcons-8e9fc17b",
   "icons": {
     "home": 57344,
     "book": 57345,
@@ -26,20 +27,24 @@
     "bulb": 57367,
     "undo": 57368,
     "enter": 57369,
-    "backspace": 57370
+    "backspace": 57370,
+    "tasks": 57371,
+    "timer": 57372,
+    "note": 57373,
+    "switchAccount": 57374
   },
   "symbols": {
-    "pi": 57371,
-    "sqrt": 57372,
-    "sigma": 57373,
-    "integral": 57374,
-    "infinity": 57375,
-    "delta": 57376,
-    "lambda": 57377,
-    "omega": 57378,
-    "percent": 57379,
-    "plus": 57380,
-    "times": 57381,
-    "divide": 57382
+    "pi": 57375,
+    "sqrt": 57376,
+    "sigma": 57377,
+    "integral": 57378,
+    "infinity": 57379,
+    "delta": 57380,
+    "lambda": 57381,
+    "omega": 57382,
+    "percent": 57383,
+    "plus": 57384,
+    "times": 57385,
+    "divide": 57386
   }
 }

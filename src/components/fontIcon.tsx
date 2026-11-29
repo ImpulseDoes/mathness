@@ -1,6 +1,7 @@
 import { Text } from 'react-native'
+import glyphs from '@/theme/iconGlyphs.json'
 
-export const ICON_FONT = 'mathnessIcons'
+export const ICON_FONT = glyphs.family
 
 type FontIconProps = {
 

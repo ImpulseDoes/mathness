@@ -44,11 +44,11 @@ const pl = {
 
   tabs: {
 
-    home: 'Start',
+    home: 'Zadania',
     calendar: 'Kalendarz',
     challenges: 'Wyzwania',
-    settings: 'Ustawienia',
-    switchAccount: (name: string) => `Konto ${name}, zmień konto`,
+    sessions: 'Sesje',
+    notes: 'Notatki',
 
   },
 
@@ -247,8 +247,32 @@ const pl = {
 
   },
 
+  accountMenu: {
+
+    open: (name: string) => `Konto ${name}, otwórz menu`,
+    title: 'Menu konta',
+    switchAccount: 'Przełącz konto',
+    settings: 'Ustawienia',
+
+  },
+
+  sessions: {
+
+    title: 'Tu zmierzysz czas nauki.',
+    description: 'Timer sesji jest w drodze.',
+
+  },
+
+  notes: {
+
+    title: 'Tu zapiszesz swoje notatki.',
+    description: 'Notatki są w drodze.',
+
+  },
+
   settings: {
 
+    title: 'Ustawienia',
     avatarAnimation: 'Animowane avatary',
     avatarAnimationHint: 'Kolory w tle avatara płynnie się poruszają',
     haptics: 'Wibracje',
@@ -319,11 +343,11 @@ const en: Strings = {
 
   tabs: {
 
-    home: 'Home',
+    home: 'Tasks',
     calendar: 'Calendar',
     challenges: 'Challenges',
-    settings: 'Settings',
-    switchAccount: (name) => `Account ${name}, switch account`,
+    sessions: 'Sessions',
+    notes: 'Notes',
 
   },
 
@@ -522,8 +546,32 @@ const en: Strings = {
 
   },
 
+  accountMenu: {
+
+    open: (name) => `Account ${name}, open menu`,
+    title: 'Account menu',
+    switchAccount: 'Switch account',
+    settings: 'Settings',
+
+  },
+
+  sessions: {
+
+    title: 'Track your study time here.',
+    description: 'The session timer is on its way.',
+
+  },
+
+  notes: {
+
+    title: 'Keep your notes here.',
+    description: 'Notes are on their way.',
+
+  },
+
   settings: {
 
+    title: 'Settings',
     avatarAnimation: 'Animated avatars',
     avatarAnimationHint: 'The colours behind your avatar move gently',
     haptics: 'Haptics',

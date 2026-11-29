@@ -1,4 +1,3 @@
-import { router } from 'expo-router'
 import { StyleSheet, View } from 'react-native'
 import Animated, { useAnimatedStyle, useDerivedValue, type SharedValue } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -12,10 +11,11 @@ import { useStrings } from '@/i18n/useStrings'
 import { getFluidPath } from '@/lib/fluid'
 import { enterFromBelow } from '@/lib/motion'
 import { getFluidSpan } from '@/lib/pager'
+import { setAccountMenuOpen } from '@/stores/overlayStore'
 import { useAppTheme } from '@/theme/appTheme'
 import { tabs, type Tab } from './tabs'
 
-const SIZE = 52
+const SIZE = 48
 const RADIUS = SIZE / 2
 const GAP = 6
 const STEP = SIZE + GAP
@@ -111,13 +111,19 @@ export function NavBar({ account }: { account: Account }) {
 
         </View>
 
-        <PressableScale accessibilityLabel={t.tabs.switchAccount(account.name)} onPress={() => router.push('/accounts')}>
+        <PressableScale accessibilityLabel={t.accountMenu.open(account.name)} onPress={() => setAccountMenuOpen(true)}>
           <Avatar avatar={account.avatar} orb={account.orb} photo={account.photo} size={SIZE} animated />
         </PressableScale>
 
       </View>
     </Animated.View>
   )
+}
+
+export function avatarTop(bottomInset: number) {
+
+  return SIZE + Math.max(bottomInset, PADDING)
+
 }
 
 export function navBarHeight(bottomInset: number) {

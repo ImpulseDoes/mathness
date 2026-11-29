@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -145,8 +146,13 @@ ${elements.join('\n')}
   const source = join(folder, 'icons.svg')
 
   writeFileSync(source, font)
-  execFileSync('bunx', ['svg2ttf@6.0.3', source, join(ROOT, 'assets/fonts/icons.ttf')], { stdio: 'inherit', shell: process.platform === 'win32' })
-  writeFileSync(join(ROOT, 'src/theme/iconGlyphs.json'), JSON.stringify(codes, null, 2))
+  const target = join(ROOT, 'assets/fonts/icons.ttf')
+
+  execFileSync('bunx', ['svg2ttf@6.0.3', source, target], { stdio: 'inherit', shell: process.platform === 'win32' })
+
+  const family = `mathnessIcons-${createHash('sha256').update(readFileSync(target)).digest('hex').slice(0, 8)}`
+
+  writeFileSync(join(ROOT, 'src/theme/iconGlyphs.json'), JSON.stringify({ family, ...codes }, null, 2))
   rmSync(folder, { recursive: true })
 
 }

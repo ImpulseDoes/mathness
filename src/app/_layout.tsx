@@ -31,6 +31,7 @@ function Navigator() {
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: bg } }}>
       <Stack.Screen name="onboarding" options={overlayOptions} />
       <Stack.Screen name="accounts" options={overlayOptions} />
+      <Stack.Screen name="settings" options={overlayOptions} />
       <Stack.Screen name="scratchpad" options={overlayOptions} />
     </Stack>
 

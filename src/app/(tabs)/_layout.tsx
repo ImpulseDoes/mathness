@@ -3,6 +3,7 @@ import { TabList, Tabs, TabTrigger } from 'expo-router/ui'
 import { useCallback } from 'react'
 import { View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { AccountMenu } from '@/components/navBar/accountMenu'
 import { NavBar, navBarHeight } from '@/components/navBar/navBar'
 import { tabs } from '@/components/navBar/tabs'
 import { NotificationsSheet } from '@/components/notificationsSheet'
@@ -52,6 +53,8 @@ export default function TabsLayout() {
           </View>
 
           <NotificationsSheet />
+
+          {account && <AccountMenu account={account} />}
 
         </TabPagerProvider>
 
