@@ -10,11 +10,13 @@ import { NoteBackdrop } from '@/components/notes/noteBackdrop'
 import { NotificationsSheet } from '@/components/notificationsSheet'
 import { TabPagerProvider } from '@/components/tabPager/tabPagerProvider'
 import { TabPages } from '@/components/tabPager/tabPages'
+import { BankStage } from '@/components/taskBank/bankStage'
 import { TaskStageProvider } from '@/components/taskStage/taskStageProvider'
 import type { Account } from '@/db/schema'
 import { useActiveAccount } from '@/hooks/useActiveAccount'
 import { useRecordLogin } from '@/hooks/useDays'
 import { useIntroReveal } from '@/hooks/useIntroReveal'
+import { useOverlayStore } from '@/stores/overlayStore'
 import { useAppTheme } from '@/theme/appTheme'
 
 function RevealedNavBar({ account }: { account: Account }) {
@@ -30,6 +32,7 @@ export default function TabsLayout() {
   const insets = useSafeAreaInsets()
   const { bg } = useAppTheme()
   const { account, isLoading } = useActiveAccount()
+  const isBankOpen = useOverlayStore((state) => state.isBankOpen)
   const needsAccount = !account && !isLoading
 
   useRecordLogin(account?.id)
@@ -47,10 +50,19 @@ export default function TabsLayout() {
 
         <TabPagerProvider>
 
-          <TabPages />
+          <View
+            collapsable={false}
+            accessibilityElementsHidden={isBankOpen}
+            importantForAccessibility={isBankOpen ? 'no-hide-descendants' : 'auto'}
+            style={{ flex: 1 }}
+          >
 
-          <View style={{ height: navBarHeight(insets.bottom) }}>
-            {account && <RevealedNavBar account={account} />}
+            <TabPages />
+
+            <View style={{ height: navBarHeight(insets.bottom) }}>
+              {account && <RevealedNavBar account={account} />}
+            </View>
+
           </View>
 
           <NotificationsSheet />
@@ -58,6 +70,8 @@ export default function TabsLayout() {
           {account && <AccountMenu account={account} />}
 
           <NoteBackdrop />
+
+          <BankStage />
 
         </TabPagerProvider>
 

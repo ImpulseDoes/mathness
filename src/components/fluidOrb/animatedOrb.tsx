@@ -25,8 +25,8 @@ half4 main(float2 position) {
 
 export function AnimatedOrb({ size, color }: AnimatedOrbProps) {
 
-  const isTaskOpen = useOverlayStore((state) => state.isTaskOpen)
-  const isPlaying = useIsFocused() && !isTaskOpen
+  const isCovered = useOverlayStore((state) => state.isTaskOpen || state.isBankOpen)
+  const isPlaying = useIsFocused() && !isCovered
   const rgb = hexToUnitRgb(color)
   const time = useSharedValue(STILL_TIME)
   const pending = useSharedValue(0)

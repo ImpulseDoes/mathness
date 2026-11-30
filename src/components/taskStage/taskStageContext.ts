@@ -1,21 +1,9 @@
 import { createContext, use } from 'react'
 import type { ViewInstance } from 'react-native'
-import type { SharedValue, WithTimingConfig } from 'react-native-reanimated'
+import type { SharedValue } from 'react-native-reanimated'
+import type { CloseDrag } from '@/hooks/useDragToClose'
 
 export const NO_TASK = -1
-
-type CloseDrag = {
-
-  x: SharedValue<number>
-  y: SharedValue<number>
-  isShielded: SharedValue<boolean>
-  isOriginReady: SharedValue<boolean>
-  prepareClose: () => void
-  markClosing: () => void
-  collapse: (config: WithTimingConfig) => void
-  closeDragged: () => void
-
-}
 
 type TaskStage = {
 

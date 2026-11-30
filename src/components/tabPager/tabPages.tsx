@@ -12,8 +12,8 @@ export function TabPages() {
 
   const { pager } = useTabPager()
   const canSwipe = usePreloadReady()
-  const isTaskOpen = useOverlayStore((state) => state.isTaskOpen)
-  const gesture = usePagerGesture(pager, canSwipe && !isTaskOpen)
+  const isCovered = useOverlayStore((state) => state.isTaskOpen || state.isBankOpen)
+  const gesture = usePagerGesture(pager, canSwipe && !isCovered)
 
   return (
 

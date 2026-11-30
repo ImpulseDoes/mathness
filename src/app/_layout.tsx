@@ -37,8 +37,6 @@ function Navigator() {
       <Stack.Screen name="settings" options={overlayOptions} />
       <Stack.Screen name="note" options={overlayOptions} />
       <Stack.Screen name="scratchpad" options={overlayOptions} />
-      <Stack.Screen name="topic" options={overlayOptions} />
-      <Stack.Screen name="task" options={overlayOptions} />
     </Stack>
 
   )

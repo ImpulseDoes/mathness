@@ -65,19 +65,27 @@ export function useResults() {
 
 }
 
-export function useTopic(topicId: string | undefined) {
+export function useSavedTopic(topicId: string) {
 
   const topic = useTaskBankStore((state) => state.catalog?.topics.find((item) => item.id === topicId))
   const tasks = useTaskBankStore((state) => state.tasks)
-  const status = useTaskBankStore((state) => (topicId ? state.topicStatus[topicId] : undefined)) ?? 'idle'
+
+  return { topic, tasks }
+
+}
+
+export function useTopic(topicId: string, canLoad: boolean) {
+
+  const { topic, tasks } = useSavedTopic(topicId)
+  const status = useTaskBankStore((state) => state.topicStatus[topicId]) ?? 'idle'
   const loadTopic = useTaskBankStore((state) => state.loadTopic)
 
   useEffect(() => {
 
-    if (topicId && topic) loadTopic(topicId)
+    if (topic && canLoad) loadTopic(topicId)
 
-  }, [topicId, topic, loadTopic])
+  }, [topicId, topic, canLoad, loadTopic])
 
-  return { topic, tasks, status, retry: () => topicId && loadTopic(topicId, true) }
+  return { topic, tasks, status, retry: () => loadTopic(topicId, true) }
 
 }

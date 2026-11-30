@@ -1,8 +1,8 @@
-import { router } from 'expo-router'
 import { Text, View } from 'react-native'
 import Animated from 'react-native-reanimated'
 import { ErrorMessage } from '@/components/errorMessage'
 import { Icon } from '@/components/icon'
+import { ExpandTile } from '@/components/overlay/expandTile'
 import { PressableScale } from '@/components/pressableScale'
 import { topicPaths, useResults, useTaskBank, useTopicName } from '@/hooks/useTaskBank'
 import { useStrings } from '@/i18n/useStrings'
@@ -13,47 +13,66 @@ import { BankTopicBadge } from './bankTopicBadge'
 
 const SKELETON_ROWS = 4
 
-function TopicRow({ topic, index }: { topic: CatalogTopic, index: number }) {
+function useTopicSummary(topic: CatalogTopic) {
 
   const t = useStrings().taskBank
-  const { fgMuted } = useAppTheme()
   const getName = useTopicName()
   const getResult = useResults()
   const paths = topicPaths(topic)
   const solved = paths.filter((path) => getResult(path)).length
-  const name = getName(topic)
-  const summary = solved > 0 ? t.solvedCount(solved, paths.length) : t.taskCount(paths.length)
+
+  return {
+
+    name: getName(topic),
+    summary: solved > 0 ? t.solvedCount(solved, paths.length) : t.taskCount(paths.length),
+    solvedShare: solved / paths.length,
+
+  }
+
+}
+
+export function TopicCard({ topic }: { topic: CatalogTopic }) {
+
+  const { fgMuted } = useAppTheme()
+  const { name, summary, solvedShare } = useTopicSummary(topic)
+
+  return (
+
+    <View className="flex-row items-center gap-4 rounded-3xl border border-fg/10 bg-bg/55 p-4">
+
+      <BankTopicBadge topicId={topic.id} name={name} size={44} />
+
+      <View className="flex-1 gap-1">
+
+        <Text className="text-base font-semibold text-fg">{name}</Text>
+        <Text className="text-sm text-fg/80">{summary}</Text>
+
+        {solvedShare > 0 && (
+
+          <View className="mt-1 h-1 overflow-hidden rounded-full bg-fg/10">
+            <View className="h-full rounded-full bg-fg" style={{ width: `${solvedShare * 100}%` }} />
+          </View>
+
+        )}
+
+      </View>
+
+      <Icon name="chevronRight" size={22} color={fgMuted} />
+
+    </View>
+  )
+}
+
+function TopicRow({ topic, index }: { topic: CatalogTopic, index: number }) {
+
+  const { name, summary } = useTopicSummary(topic)
 
   return (
 
     <Animated.View entering={enterFromBelow(Math.min(index, 6))}>
-      <PressableScale
-        accessibilityLabel={`${name}, ${summary}`}
-        onPress={() => router.push({ pathname: '/topic', params: { id: topic.id } })}
-      >
-        <View className="flex-row items-center gap-4 rounded-3xl border border-fg/10 bg-bg/55 p-4">
-
-          <BankTopicBadge topicId={topic.id} name={name} size={44} />
-
-          <View className="flex-1 gap-1">
-
-            <Text className="text-base font-semibold text-fg">{name}</Text>
-            <Text className="text-sm text-fg/80">{summary}</Text>
-
-            {solved > 0 && (
-
-              <View className="mt-1 h-1 overflow-hidden rounded-full bg-fg/10">
-                <View className="h-full rounded-full bg-fg" style={{ width: `${(solved / paths.length) * 100}%` }} />
-              </View>
-
-            )}
-
-          </View>
-
-          <Icon name="chevronRight" size={22} color={fgMuted} />
-
-        </View>
-      </PressableScale>
+      <ExpandTile level="topic" id={topic.id} accessibilityLabel={`${name}, ${summary}`}>
+        <TopicCard topic={topic} />
+      </ExpandTile>
     </Animated.View>
   )
 }
