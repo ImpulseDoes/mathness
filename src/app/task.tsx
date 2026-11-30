@@ -62,7 +62,7 @@ export default function TaskScreen() {
             <IconButton icon="close" label={common.close} onPress={() => overlay.close()} />
 
             <Text accessibilityRole="header" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5} className="flex-1 text-xl font-semibold text-fg">
-              {task ? t.task(task.number ?? String(position + 1)) : ''}
+              {task ? t.task(String(position + 1)) : ''}
               {topic && <Text className="text-fg/75">{` | ${getName(topic)}`}</Text>}
             </Text>
 

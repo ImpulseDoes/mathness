@@ -24,7 +24,7 @@ export function TaskRow({ topicId, path, position, task, result }: TaskRowProps)
 
   if (!task) return <View className="h-[68px] rounded-3xl bg-fg/5" />
 
-  const title = t.task(task.number ?? String(position))
+  const title = t.task(String(position))
   const status = result ? (result.isCorrect ? t.correct : t.wrong) : t.todo
   const details = `${t.types[task.type]} · ${t.points(task.points)}`
 
@@ -42,7 +42,7 @@ export function TaskRow({ topicId, path, position, task, result }: TaskRowProps)
         >
           {result
             ? <Icon name={result.isCorrect ? 'check' : 'close'} size={20} color={bg} />
-            : <Text className="text-sm font-bold text-fg">{task.number ?? position}</Text>}
+            : <Text className="text-sm font-bold text-fg">{position}</Text>}
         </View>
 
         <View className="flex-1">

@@ -91,11 +91,11 @@ export default function TopicScreen() {
                     </View>
 
                     <View className="gap-2">
-                      {subtopic.files.map((file, index) => {
+                      {subtopic.files.map((file) => {
 
                         const path = taskPath(topic.id, subtopic.id, file)
 
-                        return <TaskRow key={file} topicId={topic.id} path={path} position={index + 1} task={tasks[path]} result={getResult(path)} />
+                        return <TaskRow key={file} topicId={topic.id} path={path} position={paths.indexOf(path) + 1} task={tasks[path]} result={getResult(path)} />
 
                       })}
                     </View>
