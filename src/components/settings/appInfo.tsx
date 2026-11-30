@@ -32,7 +32,7 @@ export function AppInfo() {
         accessibilityLabel={t.github}
         hitSlop={8}
         onPress={() => Linking.openURL(REPOSITORY_URL)}
-        className="mt-5 h-12 w-12 items-center justify-center rounded-full bg-fg/10"
+        className="mt-5 h-12 w-12 items-center justify-center"
       >
         <Icon name="github" size={24} color={fg} />
       </PressableScale>

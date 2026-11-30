@@ -1,12 +1,11 @@
 import { ScrollView, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { Avatar } from '@/components/avatar'
 import { IconButton } from '@/components/iconButton'
 import { SlideScreen } from '@/components/overlay/slideScreen'
 import { AppearanceSettings } from '@/components/settings/appearanceSettings'
 import { AppInfo } from '@/components/settings/appInfo'
 import { GeneralSettings } from '@/components/settings/generalSettings'
-import { SettingRow } from '@/components/settings/settingRow'
+import { SettingIcon, SettingRow } from '@/components/settings/settingRow'
 import { useActiveAccount } from '@/hooks/useActiveAccount'
 import { useOverlay } from '@/hooks/useOverlay'
 import { useStrings } from '@/i18n/useStrings'
@@ -40,7 +39,7 @@ export default function SettingsScreen() {
             <AppearanceSettings account={account} />
 
             <SettingRow
-              leading={<Avatar avatar={account.avatar} orb={account.orb} photo={account.photo} animated />}
+              leading={<SettingIcon name="avatar" />}
               label={t.avatarAnimation}
               hint={t.avatarAnimationHint}
               value={avatarAnimationEnabled}
