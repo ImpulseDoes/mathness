@@ -5,6 +5,7 @@ import { tabs } from '@/components/navBar/tabs'
 import { PrimaryButton } from '@/components/primaryButton'
 import { useTabPager } from '@/components/tabPager/tabPagerProvider'
 import { TabScreen } from '@/components/tabScreen'
+import { TopicList } from '@/components/taskBank/topicList'
 import { useTaskStage } from '@/components/taskStage/taskStageContext'
 import { useActiveAccount } from '@/hooks/useActiveAccount'
 import { useChallenge } from '@/hooks/useChallenge'
@@ -29,7 +30,7 @@ export default function HomeScreen() {
 
   return (
 
-    <TabScreen title={account ? t.greeting(account.name) : undefined}>
+    <TabScreen title={account ? t.greeting(account.name) : undefined} paddingBottom={32}>
       {!isLoading && (
 
         <Animated.View entering={appear}>
@@ -46,18 +47,16 @@ export default function HomeScreen() {
               ? <PrimaryButton label={t.seeAnswers} onPress={() => pager.goTo(CHALLENGES_PAGE)} />
               : (
 
-                  <PrimaryButton
-                    label={answers.size > 0 ? challenges.resume : challenges.start}
-                    onPressIn={() => prepare(nextSlot)}
-                    onPress={() => open(nextSlot)}
-                  />
-
-                )}
-
+                <PrimaryButton
+                  label={answers.size > 0 ? challenges.resume : challenges.start}
+                  onPressIn={() => prepare(nextSlot)}
+                  onPress={() => open(nextSlot)}
+                />
+              )}
           </View>
         </Animated.View>
-
       )}
+      <TopicList />
     </TabScreen>
   )
 }

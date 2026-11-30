@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Text, View } from 'react-native'
 import Animated from 'react-native-reanimated'
 import { FadeLayer } from '@/components/fadeLayer'
@@ -8,12 +9,13 @@ import { STATE_MS } from '@/lib/motion'
 import { useAppTheme } from '@/theme/appTheme'
 import { getResultColor } from '@/theme/results'
 
-const LETTERS = ['A', 'B', 'C', 'D']
+const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F']
 
 type AnswerOptionProps = {
 
   index: number
   text: string
+  content?: ReactNode
   isSelected: boolean
   isRevealed: boolean
   isCorrect: boolean
@@ -21,7 +23,7 @@ type AnswerOptionProps = {
 
 }
 
-export function AnswerOption({ index, text, isSelected, isRevealed, isCorrect, onSelect }: AnswerOptionProps) {
+export function AnswerOption({ index, text, content, isSelected, isRevealed, isCorrect, onSelect }: AnswerOptionProps) {
 
   const t = useStrings().challenges
   const { bg, isDark } = useAppTheme()
@@ -60,7 +62,7 @@ export function AnswerOption({ index, text, isSelected, isRevealed, isCorrect, o
 
           </View>
 
-          <Text className="flex-1 text-lg font-semibold text-fg">{text}</Text>
+          {content ? <View className="flex-1">{content}</View> : <Text className="flex-1 text-lg font-semibold text-fg">{text}</Text>}
 
         </View>
       </Animated.View>
