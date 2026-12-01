@@ -1,6 +1,6 @@
 import { useIsFocused } from 'expo-router'
-import { useEffect } from 'react'
-import { StyleSheet, TextInput, useWindowDimensions, View } from 'react-native'
+import { useEffect, useRef, useState } from 'react'
+import { Pressable, StyleSheet, TextInput, useWindowDimensions, View, type TextInputInstance } from 'react-native'
 import { create } from 'zustand'
 import { useShallow } from 'zustand/react/shallow'
 import { Icon, type IconName } from '@/components/icon'
@@ -18,6 +18,7 @@ import { useSessionStore } from '@/stores/sessionStore'
 import { useAppTheme } from '@/theme/appTheme'
 
 const TICK_MS = 250
+const DOUBLE_TAP_MS = 300
 const MAX_DIAL = 340
 
 const { setLabel, start, pause, finish, reset } = useFocusStore.getState()
@@ -102,8 +103,30 @@ export default function SessionsScreen() {
   const { label, startedAt, endsAt, history } = useFocusStore(useShallow((state) => ({ label: state.label, startedAt: state.startedAt, endsAt: state.endsAt, history: state.history })))
   const isIdle = startedAt === null
   const isRunning = endsAt !== null
+  const input = useRef<TextInputInstance>(null)
+  const lastTap = useRef(0)
+  const [isEditing, setIsEditing] = useState(false)
 
   useFocusSync()
+
+  function tapLabel() {
+
+    const now = Date.now()
+
+    if (now - lastTap.current > DOUBLE_TAP_MS) {
+
+      lastTap.current = now
+
+      return
+
+    }
+
+    lastTap.current = 0
+    tapHaptic()
+    setIsEditing(true)
+    setTimeout(() => input.current?.focus(), 0)
+
+  }
 
   useEffect(() => {
 
@@ -159,18 +182,32 @@ export default function SessionsScreen() {
         <SessionDial size={Math.min(MAX_DIAL, width - 56)} />
       </View>
 
-      <TextInput
-        value={label}
-        onChangeText={setLabel}
-        editable={isIdle}
-        placeholder={isIdle ? t.labelPlaceholder : t.untitled}
-        placeholderTextColor={fgMuted}
-        accessibilityLabel={t.labelPlaceholder}
-        maxLength={40}
-        returnKeyType="done"
-        className="mt-7 text-center text-xl font-semibold text-fg"
-        style={styles.input}
-      />
+      <Pressable
+        disabled={!isIdle || isEditing}
+        accessibilityRole="button"
+        accessibilityLabel={label || t.labelPlaceholder}
+        accessibilityHint={t.editLabelHint}
+        onPress={tapLabel}
+        onLongPress={tapLabel}
+        className="mt-7"
+      >
+        <View pointerEvents={isEditing ? 'auto' : 'none'}>
+          <TextInput
+            ref={input}
+            value={label}
+            onChangeText={setLabel}
+            editable={isIdle && isEditing}
+            onBlur={() => setIsEditing(false)}
+            placeholder={isIdle ? t.labelPlaceholder : t.untitled}
+            placeholderTextColor={fgMuted}
+            accessibilityLabel={t.labelPlaceholder}
+            maxLength={40}
+            returnKeyType="done"
+            className="text-center text-xl font-semibold text-fg"
+            style={styles.input}
+          />
+        </View>
+      </Pressable>
 
       <View className="mt-5 flex-row items-center gap-3 self-center rounded-full border border-fg/15 bg-fg/10 p-2">
         <ControlButton icon="undo" color={fg} label={t.reset} isDisabled={isIdle} onPress={clear} />
