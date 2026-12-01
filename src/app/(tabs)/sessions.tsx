@@ -11,7 +11,7 @@ import { FocusHistory } from '@/components/sessions/focusHistory'
 import { TabScreen } from '@/components/tabScreen'
 import { useFocusSync } from '@/hooks/useFocusSync'
 import { useStrings } from '@/i18n/useStrings'
-import { formatClock, MINUTE_MS } from '@/lib/focus'
+import { formatClock, getPlannedMs } from '@/lib/focus'
 import { resultHaptic, tapHaptic, tickHaptic } from '@/lib/haptics'
 import { useFocusStore } from '@/stores/focusStore'
 import { useSessionStore } from '@/stores/sessionStore'
@@ -36,14 +36,21 @@ function changeMinutes(next: number) {
 
 }
 
+function changeSeconds(next: number) {
+
+  tickHaptic(next % 5 === 0)
+  useFocusStore.getState().setSeconds(next)
+
+}
+
 function SessionDial({ size }: { size: number }) {
 
   const t = useStrings().sessions
-  const { fg, bg } = useAppTheme()
-  const { minutes, startedAt, endsAt, remainingMs } = useFocusStore()
+  const { fg, bg, palette } = useAppTheme()
+  const { minutes, seconds, startedAt, endsAt, remainingMs } = useFocusStore()
   const now = useClock((state) => state.now)
   const isFocused = useIsFocused()
-  const plannedMs = minutes * MINUTE_MS
+  const plannedMs = getPlannedMs(minutes, seconds)
   const isIdle = startedAt === null
   const isRunning = endsAt !== null
   const leftMs = isRunning ? Math.min(plannedMs, Math.max(0, endsAt - now)) : (remainingMs ?? plannedMs)
@@ -70,15 +77,18 @@ function SessionDial({ size }: { size: number }) {
       size={size}
       fg={fg}
       bg={bg}
+      accent={palette.accent}
       minutes={minutes}
+      seconds={seconds}
       remainingMs={leftMs}
       isIdle={isIdle}
       isRunning={isRunning}
       clock={formatClock(leftMs)}
       caption={isRunning ? t.running : isIdle ? t.idle : t.paused}
       accessibilityLabel={t.dial}
-      accessibilityValue={t.minutes(minutes)}
+      accessibilityValue={formatClock(plannedMs)}
       onMinutesChange={changeMinutes}
+      onSecondsChange={changeSeconds}
     />
   )
 }

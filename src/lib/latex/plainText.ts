@@ -14,7 +14,7 @@ function nodesToText(nodes: MathNode[]): string {
 
       case 'text': return node.style === 'relation' || node.style === 'operator' ? ` ${node.value} ` : node.value
       case 'space': return ' '
-      case 'frac': return `${wrap(nodesToText(node.num))}/${wrap(nodesToText(node.den))}`
+      case 'frac': return node.isStack ? `${nodesToText(node.num)} nad ${nodesToText(node.den)}` : `${wrap(nodesToText(node.num))}/${wrap(nodesToText(node.den))}`
       case 'sqrt': return `√${wrap(nodesToText(node.body))}`
       case 'scripts': return `${nodesToText(node.base)}${node.sub ? `_${wrap(nodesToText(node.sub))}` : ''}${node.sup ? `^${wrap(nodesToText(node.sup))}` : ''}`
       case 'delim': return `${node.open}${nodesToText(node.body)}${node.close}`

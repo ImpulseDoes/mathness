@@ -11,13 +11,16 @@ export type Difficulty = keyof Strings['challenges']['difficulty']
 export type Problem = {
 
   topic: TopicId
-  difficulty: Difficulty
+  difficulty?: Difficulty
+  source?: string
   hints: HintId[]
   question: string
   formula?: string
   answers: string[]
   correct: number
   solution: string
+  path?: string
+  isMath?: boolean
 
 }
 

@@ -31,6 +31,7 @@ export type Catalog = {
   baseUrl: string
   exams: Record<string, Exam>
   topics: CatalogTopic[]
+  daily?: Record<string, string[]>
 
 }
 
@@ -124,6 +125,8 @@ export function parseCatalog(data: unknown): Catalog | null {
 
   })
 
+  const daily = Object.fromEntries(Object.entries(isRecord(data.daily) ? data.daily : {}).filter((item): item is [string, string[]] => isStringArray(item[1])))
+
   return {
 
     api: data.api,
@@ -131,6 +134,7 @@ export function parseCatalog(data: unknown): Catalog | null {
     baseUrl: data.rawUserData.replace(/\/+$/, ''),
     exams,
     topics,
+    daily,
 
   }
 }

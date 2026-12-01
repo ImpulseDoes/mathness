@@ -144,6 +144,7 @@ export function AccountMenu({ account }: { account: Account }) {
         </View>
 
         <MenuItem icon="switchAccount" label={t.switchAccount} onPress={() => openRoute('/accounts')} />
+        <MenuItem icon="qrCode" label={t.scanProfile} onPress={() => openRoute('/scanner')} />
         <MenuItem icon="settings" label={t.settings} onPress={() => openRoute('/settings')} />
 
       </Animated.View>

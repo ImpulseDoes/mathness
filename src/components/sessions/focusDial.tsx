@@ -3,14 +3,13 @@ import { StyleSheet, Text, View } from 'react-native'
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler'
 import Animated, { useAnimatedReaction, useAnimatedStyle, useDerivedValue, useSharedValue, withSpring, withTiming, type SharedValue } from 'react-native-reanimated'
 import { scheduleOnRN } from 'react-native-worklets'
-import { DIAL_MINUTES, DIAL_MS, getCapsulePath, getCoveredUntil, getDialGeometry, getDialMinutes, getLiquidArcPath, getNeedlePath, getRingPath, getTicksPath } from '@/lib/focus'
+import { DIAL_MINUTES, DIAL_MS, DIAL_SECONDS, getCapsulePath, getCoveredUntil, getDialAngle, getDialDistance, getDialGeometry, getDialMinutes, getLiquidArcPath, getNeedlePath, getPlannedMs, getRingPath, getTicksPath, MINUTE_MS } from '@/lib/focus'
 import { EASE_OUT } from '@/lib/motion'
 import { DialArt } from './dialArt'
 
 const LIQUID = { damping: 15, stiffness: 170, mass: 0.7 }
-const POINTER = { duration: 120, easing: EASE_OUT }
+const TURN = { duration: 160, easing: EASE_OUT }
 const STRETCH = 16
-const NEEDLE_WIDTH = 2.5
 const LABELS = Array.from({ length: 12 }, (_, index) => index * 5)
 const LABEL_SIZE = 28
 
@@ -19,7 +18,9 @@ type FocusDialProps = {
   size: number
   fg: string
   bg: string
+  accent: string
   minutes: number
+  seconds: number
   remainingMs: number
   isIdle: boolean
   isRunning: boolean
@@ -28,26 +29,58 @@ type FocusDialProps = {
   accessibilityLabel: string
   accessibilityValue: string
   onMinutesChange: (minutes: number) => void
+  onSecondsChange: (seconds: number) => void
 
 }
 
-export function FocusDial({ size, fg, bg, minutes, remainingMs, isIdle, isRunning, clock, caption, accessibilityLabel, accessibilityValue, onMinutesChange }: FocusDialProps) {
+function getSecondTurn(remainingMs: number) {
+
+  return (remainingMs % MINUTE_MS) / MINUTE_MS
+
+}
+
+function getNearestTurn(current: number, target: number) {
+
+  return target + Math.round(current - target)
+
+}
+
+function getWrappedSeconds(turn: number) {
+
+  'worklet'
+
+  return ((Math.round(turn * DIAL_SECONDS) % DIAL_SECONDS) + DIAL_SECONDS) % DIAL_SECONDS
+
+}
+
+function getWrappedDelta(delta: number) {
+
+  'worklet'
+
+  return delta > Math.PI ? delta - Math.PI * 2 : delta < -Math.PI ? delta + Math.PI * 2 : delta
+
+}
+
+export function FocusDial({ size, fg, bg, accent, minutes, seconds, remainingMs, isIdle, isRunning, clock, caption, accessibilityLabel, accessibilityValue, onMinutesChange, onSecondsChange }: FocusDialProps) {
 
   const geometry = getDialGeometry(size)
   const { center, bandOuter, bandInner, arcRadius, faceOuter, faceInner } = geometry
   const faceWidth = faceOuter - faceInner
   const fraction = useSharedValue(remainingMs / DIAL_MS)
-  const planned = useSharedValue(minutes / DIAL_MINUTES)
+  const planned = useSharedValue(getPlannedMs(minutes, seconds) / DIAL_MS)
   const display = useSharedValue(remainingMs / DIAL_MS)
-  const pointer = useSharedValue(remainingMs / DIAL_MS)
+  const wheel = useSharedValue(getSecondTurn(remainingMs))
   const isEnabled = useSharedValue(isIdle)
   const isLive = useSharedValue(isRunning)
   const isDragging = useSharedValue(false)
+  const isTurning = useSharedValue(false)
   const lastMinutes = useSharedValue(minutes)
+  const lastSeconds = useSharedValue(seconds)
+  const lastAngle = useSharedValue(0)
   const arc = useDerivedValue(() => getLiquidArcPath(geometry, display.get(), (fraction.get() - display.get()) * STRETCH))
   const track = useDerivedValue(() => (isEnabled.get() ? '' : getCapsulePath(geometry, planned.get())))
-  const needle = useDerivedValue(() => getNeedlePath(geometry, pointer.get(), NEEDLE_WIDTH))
   const coveredUntil = useDerivedValue(() => getCoveredUntil(geometry, display.get()))
+  const wheelStyle = useAnimatedStyle(() => ({ transform: [{ rotate: `${-wheel.get() * 360}deg` }] }))
 
   useAnimatedReaction(
 
@@ -56,7 +89,6 @@ export function FocusDial({ size, fg, bg, minutes, remainingMs, isIdle, isRunnin
     (value) => {
 
       display.set(isLive.get() ? value : withSpring(value, LIQUID))
-      pointer.set(isLive.get() ? value : withTiming(value, POINTER))
 
     },
 
@@ -69,13 +101,45 @@ export function FocusDial({ size, fg, bg, minutes, remainingMs, isIdle, isRunnin
 
     if (isDragging.get()) return
 
-    const target = remainingMs / DIAL_MS
-    const plannedTarget = minutes / DIAL_MINUTES
+    const target = getNearestTurn(wheel.get(), getSecondTurn(remainingMs))
 
-    fraction.set(target)
-    planned.set(plannedTarget)
+    fraction.set(remainingMs / DIAL_MS)
+    planned.set(getPlannedMs(minutes, seconds) / DIAL_MS)
+    wheel.set(isRunning ? target : withTiming(target, TURN))
 
-  }, [fraction, planned, isEnabled, isLive, isDragging, remainingMs, minutes, isIdle, isRunning])
+  }, [fraction, planned, wheel, isEnabled, isLive, isDragging, remainingMs, minutes, seconds, isIdle, isRunning])
+
+  function setTotal(nextMinutes: number, nextSeconds: number) {
+
+    'worklet'
+
+    fraction.set((nextMinutes * DIAL_SECONDS + nextSeconds) / (DIAL_MINUTES * DIAL_SECONDS))
+    planned.set(fraction.get())
+
+  }
+
+  function turn(x: number, y: number) {
+
+    'worklet'
+
+    const angle = getDialAngle(center, x, y)
+    const delta = getWrappedDelta(angle - lastAngle.get())
+
+    lastAngle.set(angle)
+
+    if (lastMinutes.get() >= DIAL_MINUTES) return
+
+    wheel.set(wheel.get() - delta / (Math.PI * 2))
+
+    const next = getWrappedSeconds(wheel.get())
+
+    if (next === lastSeconds.get()) return
+
+    lastSeconds.set(next)
+    setTotal(lastMinutes.get(), next)
+    scheduleOnRN(onSecondsChange, next)
+
+  }
 
   function follow(x: number, y: number) {
 
@@ -85,9 +149,11 @@ export function FocusDial({ size, fg, bg, minutes, remainingMs, isIdle, isRunnin
 
     if (next === lastMinutes.get()) return
 
+    const nextSeconds = next >= DIAL_MINUTES ? 0 : lastSeconds.get()
+
     lastMinutes.set(next)
-    fraction.set(next / DIAL_MINUTES)
-    planned.set(next / DIAL_MINUTES)
+    lastSeconds.set(nextSeconds)
+    setTotal(next, nextSeconds)
     scheduleOnRN(onMinutesChange, next)
 
   }
@@ -101,20 +167,28 @@ export function FocusDial({ size, fg, bg, minutes, remainingMs, isIdle, isRunnin
     onActivate: ({ x, y }) => {
 
       isDragging.set(true)
-      lastMinutes.set(Math.round(planned.get() * DIAL_MINUTES))
-      follow(x, y)
+      isTurning.set(getDialDistance(center, x, y) < faceOuter)
+      lastMinutes.set(Math.floor(planned.get() * DIAL_MINUTES + 0.0001))
+      lastSeconds.set(getWrappedSeconds(wheel.get()))
+      lastAngle.set(getDialAngle(center, x, y))
+
+      if (!isTurning.get()) follow(x, y)
 
     },
 
     onUpdate: ({ x, y }) => {
 
-      follow(x, y)
+      if (isTurning.get()) turn(x, y)
+      else follow(x, y)
 
     },
 
     onFinalize: () => {
 
+      if (isTurning.get()) wheel.set(withTiming(Math.round(wheel.get() * DIAL_SECONDS) / DIAL_SECONDS, TURN))
+
       isDragging.set(false)
+      isTurning.set(false)
 
     },
 
@@ -148,9 +222,11 @@ export function FocusDial({ size, fg, bg, minutes, remainingMs, isIdle, isRunnin
           hatch={getTicksPath(center, bandOuter - 3, bandInner + 3, 180, 1)}
           face={getRingPath(center, faceOuter, faceInner)}
           ticks={getTicksPath(center, faceOuter - faceWidth * 0.22, faceInner + faceWidth * 0.22, 60, 1.6, 5, faceWidth * 0.2)}
+          needle={getNeedlePath(geometry)}
+          accent={accent}
           track={track}
           arc={arc}
-          needle={needle}
+          wheelStyle={wheelStyle}
         />
 
         {LABELS.map((value) => {

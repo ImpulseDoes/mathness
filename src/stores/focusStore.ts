@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
-import { MINUTE_MS } from '@/lib/focus'
+import { DIAL_MINUTES, getPlannedMs, MINUTE_MS } from '@/lib/focus'
 import { zustandStorage } from '@/lib/storage'
 import { createId } from './notebookStore'
 
@@ -21,6 +21,7 @@ export type FocusSession = {
 type FocusState = {
 
   minutes: number
+  seconds: number
   label: string
   startedAt: number | null
   endsAt: number | null
@@ -29,6 +30,7 @@ type FocusState = {
   isDndEnabled: boolean
   isBlockingEnabled: boolean
   setMinutes: (minutes: number) => void
+  setSeconds: (seconds: number) => void
   setLabel: (label: string) => void
   start: () => void
   pause: () => void
@@ -48,24 +50,26 @@ export const useFocusStore = create<FocusState>()(
     (set, get) => ({
 
       minutes: 25,
+      seconds: 0,
       label: '',
       ...idle,
       history: [],
       isDndEnabled: true,
       isBlockingEnabled: true,
 
-      setMinutes: (minutes) => set({ minutes }),
+      setMinutes: (minutes) => set(minutes >= DIAL_MINUTES ? { minutes: DIAL_MINUTES, seconds: 0 } : { minutes }),
+      setSeconds: (seconds) => set({ seconds: get().minutes >= DIAL_MINUTES ? 0 : seconds }),
       setLabel: (label) => set({ label }),
 
       start: () => {
 
-        const { endsAt, remainingMs, minutes, startedAt } = get()
+        const { endsAt, remainingMs, minutes, seconds, startedAt } = get()
 
         if (endsAt !== null) return
 
         const now = Date.now()
 
-        set({ endsAt: now + (remainingMs ?? minutes * MINUTE_MS), remainingMs: null, startedAt: startedAt ?? now })
+        set({ endsAt: now + (remainingMs ?? getPlannedMs(minutes, seconds)), remainingMs: null, startedAt: startedAt ?? now })
 
       },
 
@@ -81,8 +85,8 @@ export const useFocusStore = create<FocusState>()(
 
       finish: (accountId, isCompleted) => {
 
-        const { endsAt, remainingMs, minutes, startedAt, label, history } = get()
-        const plannedMs = minutes * MINUTE_MS
+        const { endsAt, remainingMs, minutes, seconds, startedAt, label, history } = get()
+        const plannedMs = getPlannedMs(minutes, seconds)
         const leftMs = isCompleted ? 0 : endsAt !== null ? Math.max(0, endsAt - Date.now()) : (remainingMs ?? plannedMs)
         const focusedMs = plannedMs - leftMs
 

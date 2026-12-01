@@ -18,6 +18,7 @@ import type { Problem } from '@/lib/challenge/problems'
 import { resultHaptic } from '@/lib/haptics'
 import { EASE_OUT, enterFromBelow } from '@/lib/motion'
 import { useOverlayStore } from '@/stores/overlayStore'
+import { useTaskBankStore } from '@/stores/taskBankStore'
 import { ChallengeProgress } from './challengeProgress'
 import { HintSheet } from './hintSheet'
 import { TaskPage } from './taskPage'
@@ -59,6 +60,7 @@ export function ChallengeSession({ accountId, date, problems, answers, pager, sl
   const db = useDatabase()
   const insets = useSafeAreaInsets()
   const isTaskOpen = useOverlayStore((state) => state.isTaskOpen)
+  const saveResult = useTaskBankStore((state) => state.saveResult)
   const [state, setState] = useState(() => createSession(session))
   const [showsHints, setShowsHints] = useState(false)
   const { swap, style: swapStyle } = useSwap()
@@ -106,6 +108,9 @@ export function ChallengeSession({ accountId, date, problems, answers, pager, sl
     try {
 
       saveChallengeAnswer(db, { accountId, date, slot, topic: problem.topic, answer: selected, isCorrect })
+
+      if (problem.path) saveResult(accountId, problem.path, isCorrect)
+
       setState((current) => ({ ...current, checked: [...current.checked, slot], failedSlot: null }))
       resultHaptic(isCorrect)
 

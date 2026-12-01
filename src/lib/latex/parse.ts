@@ -1,7 +1,7 @@
 export type MathNode =
   | { kind: 'text', value: string, style: 'italic' | 'upright' | 'operator' | 'relation' | 'tight' }
   | { kind: 'space', em: number }
-  | { kind: 'frac', num: MathNode[], den: MathNode[] }
+  | { kind: 'frac', num: MathNode[], den: MathNode[], isStack?: boolean }
   | { kind: 'sqrt', body: MathNode[], index: MathNode[] | null }
   | { kind: 'scripts', base: MathNode[], sup: MathNode[] | null, sub: MathNode[] | null }
   | { kind: 'delim', open: string, close: string, body: MathNode[] }
@@ -12,7 +12,7 @@ const SYMBOLS: Record<string, string> = {
 
   alpha: 'α', beta: 'β', gamma: 'γ', delta: 'δ', epsilon: 'ε', varepsilon: 'ε', theta: 'θ', lambda: 'λ', mu: 'μ', pi: 'π', rho: 'ρ', sigma: 'σ', tau: 'τ', phi: 'φ', varphi: 'φ', omega: 'ω',
   Delta: 'Δ', Gamma: 'Γ', Omega: 'Ω', Sigma: 'Σ', Pi: 'Π', Phi: 'Φ',
-  infty: '∞', angle: '∡', circ: '°', degree: '°', ldots: '…', dots: '…', cdots: '⋯', emptyset: '∅', varnothing: '∅', partial: '∂',
+  infty: '∞', colon: ':', angle: '∡', circ: '°', degree: '°', ldots: '…', dots: '…', cdots: '⋯', emptyset: '∅', varnothing: '∅', partial: '∂',
   '{': '{', '}': '}', '%': '%', '#': '#', '&': '&', '_': '_', '|': '‖',
 
 }
@@ -38,6 +38,7 @@ const RELATION_CHARS: Record<string, string> = { '=': '=', '<': '<', '>': '>' }
 const OPERATOR_CHARS: Record<string, string> = { '+': '+', '-': '−', '*': '·' }
 
 const MATHCAL: Record<string, string> = { O: '𝒪', A: '𝒜', B: 'ℬ', C: '𝒞', L: 'ℒ', P: '𝒫', S: '𝒮' }
+const MATHBB: Record<string, string> = { N: 'ℕ', Z: 'ℤ', Q: 'ℚ', R: 'ℝ', C: 'ℂ' }
 
 class Parser {
 
@@ -203,6 +204,14 @@ class Parser {
 
       }
 
+      case 'binom': {
+
+        const num = this.readArgument()
+
+        return { kind: 'delim', open: '(', close: ')', body: [{ kind: 'frac', num, den: this.readArgument(), isStack: true }] }
+
+      }
+
       case 'sqrt': {
 
         this.skipSpaces()
@@ -248,6 +257,14 @@ class Parser {
         const letter = this.readRawGroup()
 
         return { kind: 'text', value: MATHCAL[letter] ?? letter, style: 'upright' }
+
+      }
+
+      case 'mathbb': {
+
+        const letter = this.readRawGroup()
+
+        return { kind: 'text', value: MATHBB[letter] ?? letter, style: 'upright' }
 
       }
 

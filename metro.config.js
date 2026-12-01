@@ -7,6 +7,8 @@ const config = getDefaultConfig(__dirname)
 config.resolver.sourceExts.push('sql')
 config.resolver.assetExts.push('wasm')
 
+if (process.env.EAS_BUILD) config.maxWorkers = 2
+
 config.server.enhanceMiddleware = (middleware) => (req, res, next) => {
 
   res.setHeader('Cross-Origin-Embedder-Policy', 'credentialless')

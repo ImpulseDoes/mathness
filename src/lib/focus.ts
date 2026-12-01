@@ -1,6 +1,7 @@
 export const MINUTE_MS = 60_000
 export const DIAL_MINUTES = 60
 export const DIAL_MS = DIAL_MINUTES * MINUTE_MS
+export const DIAL_SECONDS = 60
 
 const TURN = Math.PI * 2
 const SAMPLE = (3 * Math.PI) / 180
@@ -28,6 +29,12 @@ export function getDialGeometry(size: number): DialGeometry {
   const faceInner = faceOuter - size * 0.09
 
   return { center, bandOuter, bandInner, arcRadius: (bandOuter + bandInner) / 2, arcThickness: (bandOuter - bandInner) * 0.84, faceOuter, faceInner }
+
+}
+
+export function getPlannedMs(minutes: number, seconds: number) {
+
+  return Math.min(DIAL_MS, minutes * MINUTE_MS + seconds * 1000)
 
 }
 
@@ -178,18 +185,14 @@ export function getLiquidArcPath({ center, arcRadius, arcThickness }: DialGeomet
 
 }
 
-export function getNeedlePath({ center, faceOuter, faceInner }: DialGeometry, fraction: number, width: number) {
+export function getNeedlePath({ center, bandInner, faceOuter, faceInner }: DialGeometry) {
 
-  'worklet'
+  const half = (faceOuter - faceInner) * 0.15
+  const top = center - (faceOuter + bandInner) / 2
+  const tip = center - faceInner + (faceOuter - faceInner) * 0.1
+  const waist = top + (tip - top) * 0.55
 
-  const angle = Math.min(Math.max(fraction, 0), 1) * TURN
-  const inset = (faceOuter - faceInner) * 0.12
-  const dx = (Math.cos(angle) * width) / 2
-  const dy = (Math.sin(angle) * width) / 2
-  const [ax, ay] = [center + (faceOuter - inset) * Math.sin(angle), center - (faceOuter - inset) * Math.cos(angle)]
-  const [bx, by] = [center + (faceInner + inset) * Math.sin(angle), center - (faceInner + inset) * Math.cos(angle)]
-
-  return `M${offset(ax - dx, ay - dy)}L${offset(ax + dx, ay + dy)}L${offset(bx + dx, by + dy)}L${offset(bx - dx, by - dy)}Z`
+  return `M${center - half} ${top}A${half} ${half} 0 0 1 ${center + half} ${top}L${center + half * 0.35} ${waist}L${center} ${tip}L${center - half * 0.35} ${waist}Z`
 
 }
 
@@ -213,5 +216,21 @@ export function getDialMinutes(center: number, x: number, y: number, previous: n
   if (Math.abs(minutes - previous) > DIAL_MINUTES / 2) return previous > DIAL_MINUTES / 2 ? DIAL_MINUTES : 1
 
   return Math.min(DIAL_MINUTES, Math.max(1, minutes))
+
+}
+
+export function getDialDistance(center: number, x: number, y: number) {
+
+  'worklet'
+
+  return Math.hypot(x - center, y - center)
+
+}
+
+export function getDialAngle(center: number, x: number, y: number) {
+
+  'worklet'
+
+  return (Math.atan2(x - center, center - y) + TURN) % TURN
 
 }

@@ -1,6 +1,8 @@
 import Constants from 'expo-constants'
+import { Platform } from 'react-native'
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
+import { CHALLENGE_SIZE, pickDailyPaths } from '@/lib/challenge/daily'
 import { zustandStorage } from '@/lib/storage'
 import { parseCatalog, parseTask, taskPath, type BankTask, type Catalog, type TaskResult } from '@/lib/taskBank/types'
 import { satisfies } from '@/lib/taskBank/version'
@@ -11,6 +13,8 @@ const ENTRY_URL = 'https://raw.githubusercontent.com/udoes/mathness/main/entry.j
 const APP_VERSION = Constants.expoConfig?.version ?? '0.0.0'
 const TIMEOUT_MS = 12_000
 const REFRESH_MS = 10 * 60_000
+const KEPT_PICKS = 20
+const NO_CACHE: RequestInit = Platform.OS === 'web' ? { cache: 'no-cache' } : { headers: { 'Cache-Control': 'no-cache' } }
 
 export type BankStatus = 'idle' | 'loading' | 'ready' | 'error' | 'outdated'
 
@@ -22,8 +26,11 @@ type TaskBankState = {
   status: BankStatus
   checkedAt: number
   topicStatus: Record<string, BankStatus>
+  dailyPicks: Record<string, string[]>
+  dailyStatus: Record<string, BankStatus>
   refresh: (force?: boolean) => Promise<void>
   loadTopic: (topic: string, force?: boolean) => Promise<void>
+  loadDaily: (accountId: number, date: string) => Promise<void>
   saveResult: (accountId: number, path: string, isCorrect: boolean) => void
 
 }
@@ -34,6 +41,35 @@ export function resultKey(accountId: number, path: string) {
 
 }
 
+async function fetchTask(baseUrl: string, path: string) {
+
+  try {
+
+    const task = parseTask(await fetchJson(`${baseUrl}/topics/${path}`))
+
+    return task ? ([path, task] as const) : null
+
+  } catch {
+
+    return undefined
+
+  }
+}
+
+export function dailyKey(accountId: number, date: string) {
+
+  return `${accountId}/${date}`
+
+}
+
+function keepRecent(picks: Record<string, string[]>) {
+
+  const dateOf = (key: string) => key.slice(key.indexOf('/') + 1)
+
+  return Object.fromEntries(Object.entries(picks).sort(([a], [b]) => dateOf(b).localeCompare(dateOf(a))).slice(0, KEPT_PICKS))
+
+}
+
 async function fetchJson(url: string): Promise<unknown> {
 
   const controller = new AbortController()
@@ -41,7 +77,7 @@ async function fetchJson(url: string): Promise<unknown> {
 
   try {
 
-    const response = await fetch(url, { signal: controller.signal, headers: { 'Cache-Control': 'no-cache' } })
+    const response = await fetch(url, { ...NO_CACHE, signal: controller.signal })
 
     if (!response.ok) throw new Error(`HTTP ${response.status}`)
 
@@ -68,6 +104,8 @@ export const useTaskBankStore = create<TaskBankState>()(
       status: 'idle',
       checkedAt: 0,
       topicStatus: {},
+      dailyPicks: {},
+      dailyStatus: {},
 
       refresh: async (force = false) => {
 
@@ -114,21 +152,7 @@ export const useTaskBankStore = create<TaskBankState>()(
 
         const paths = topic.subtopics.flatMap((subtopic) => subtopic.files.map((file) => taskPath(topic.id, subtopic.id, file)))
 
-        const loaded = await Promise.all(paths.map(async (path) => {
-
-          try {
-
-            const task = parseTask(await fetchJson(`${catalog.baseUrl}/topics/${path}`))
-
-            return task ? ([path, task] as const) : null
-
-          } catch {
-
-            return undefined
-
-          }
-
-        }))
+        const loaded = await Promise.all(paths.map((path) => fetchTask(catalog.baseUrl, path)))
 
         const hasFailed = loaded.some((entry) => entry === undefined)
         const fresh = Object.fromEntries(loaded.filter((entry) => !!entry))
@@ -139,6 +163,39 @@ export const useTaskBankStore = create<TaskBankState>()(
 
           tasks: { ...get().tasks, ...fresh },
           topicStatus: { ...get().topicStatus, [topicId]: hasFailed ? 'error' : 'ready' },
+
+        })
+      },
+
+      loadDaily: async (accountId, date) => {
+
+        const { catalog, dailyPicks, dailyStatus, tasks } = get()
+        const key = dailyKey(accountId, date)
+
+        if (!catalog || dailyPicks[key] || dailyStatus[key] === 'loading' || dailyStatus[key] === 'error') return
+
+        const paths = pickDailyPaths(catalog, date)
+
+        if (paths.length < CHALLENGE_SIZE) {
+
+          set({ dailyStatus: { ...get().dailyStatus, [key]: 'error' } })
+
+          return
+
+        }
+
+        set({ dailyStatus: { ...get().dailyStatus, [key]: 'loading' } })
+
+        const loaded = await Promise.all(paths.filter((path) => !tasks[path]).map((path) => fetchTask(catalog.baseUrl, path)))
+        const fresh = Object.fromEntries(loaded.filter((entry) => !!entry))
+        const merged = { ...get().tasks, ...fresh }
+        const isReady = paths.every((path) => merged[path]?.type === 'choice')
+
+        set({
+
+          tasks: merged,
+          dailyPicks: isReady ? keepRecent({ ...get().dailyPicks, [key]: paths }) : get().dailyPicks,
+          dailyStatus: { ...get().dailyStatus, [key]: isReady ? 'ready' : 'error' },
 
         })
       },
@@ -155,7 +212,7 @@ export const useTaskBankStore = create<TaskBankState>()(
 
       name: 'task-bank',
       storage: createJSONStorage(() => zustandStorage),
-      partialize: ({ catalog, tasks, results }) => ({ catalog, tasks, results }),
+      partialize: ({ catalog, tasks, results, dailyPicks }) => ({ catalog, tasks, results, dailyPicks }),
 
     }
   )

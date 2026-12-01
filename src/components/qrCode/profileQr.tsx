@@ -1,19 +1,13 @@
 import { Text, View } from 'react-native'
 import { useStrings } from '@/i18n/useStrings'
+import { toProfileLink, type SharedProfile } from '@/lib/profileLink'
 import { useAppTheme } from '@/theme/appTheme'
 import { FADE_OVERSCROLL } from './fade'
 import { PageFade } from './pageFade'
 import { QrCode } from './qrCode'
 
-const QR_SIZE = 148
+const QR_SIZE = 168
 const GLOW_TINT = 0.3
-
-type ProfileQrProps = {
-
-  accountId: number
-  name: string
-
-}
 
 export function ProfileQrFade({ bleedX, bleedBottom }: { bleedX: number, bleedBottom: number }) {
 
@@ -33,7 +27,7 @@ function tintWhite(rgb: string) {
 
 }
 
-export function ProfileQr({ accountId, name }: ProfileQrProps) {
+export function ProfileQr({ profile }: { profile: SharedProfile }) {
 
   const t = useStrings().profileQr
   const { palette, isDark, fg } = useAppTheme()
@@ -44,9 +38,9 @@ export function ProfileQr({ accountId, name }: ProfileQrProps) {
 
       <Text accessibilityRole="header" className="text-xl font-semibold text-fg">{t.title}</Text>
 
-      <View accessible accessibilityRole="image" accessibilityLabel={t.label(name)}>
+      <View accessible accessibilityRole="image" accessibilityLabel={t.label(profile.name)}>
         <QrCode
-          content={`mathness://profile/${accountId}`}
+          content={toProfileLink(profile)}
           size={QR_SIZE}
           colors={[fg, isDark ? tintWhite(palette.dark.glow) : palette.dark.stops[2]]}
         />

@@ -2,7 +2,7 @@ import * as Linking from 'expo-linking'
 import { useEffect } from 'react'
 import { processColor } from 'react-native'
 import { useStrings } from '@/i18n/useStrings'
-import { MINUTE_MS } from '@/lib/focus'
+import { getPlannedMs } from '@/lib/focus'
 import { DISTRACTING_APPS, focusGuard } from '@/lib/focusGuard'
 import { cancelFocusEnd, scheduleFocusEnd } from '@/lib/notifications'
 import { useFocusStore } from '@/stores/focusStore'
@@ -22,6 +22,7 @@ export function useFocusSync() {
   const { palette } = useAppTheme()
   const endsAt = useFocusStore((state) => state.endsAt)
   const minutes = useFocusStore((state) => state.minutes)
+  const seconds = useFocusStore((state) => state.seconds)
   const label = useFocusStore((state) => state.label)
   const isDndEnabled = useFocusStore((state) => state.isDndEnabled)
   const isBlockingEnabled = useFocusStore((state) => state.isBlockingEnabled)
@@ -47,7 +48,7 @@ export function useFocusSync() {
       focusGuard.start({
 
         endsAt,
-        totalMs: minutes * MINUTE_MS,
+        totalMs: getPlannedMs(minutes, seconds),
         title: label.trim() || t.untitled,
         text: t.liveText(formatTime(endsAt)),
         color: Number(processColor(accent) ?? 0),
@@ -67,5 +68,5 @@ export function useFocusSync() {
 
     }
 
-  }, [endsAt, minutes, label, isDndEnabled, isBlockingEnabled, accent, t])
+  }, [endsAt, minutes, seconds, label, isDndEnabled, isBlockingEnabled, accent, t])
 }

@@ -1,7 +1,9 @@
 import { Text, View } from 'react-native'
 import Animated from 'react-native-reanimated'
+import { MathText } from '@/components/math/mathText'
 import { useStrings } from '@/i18n/useStrings'
 import type { Problem } from '@/lib/challenge/problems'
+import { toPlainText } from '@/lib/latex/plainText'
 import { enterFromBelow } from '@/lib/motion'
 import { AnswerOption } from './answerOption'
 
@@ -24,7 +26,9 @@ export function ProblemView({ problem, selected, isRevealed, onSelect }: Problem
 
       <View className="gap-5">
 
-        <Text accessibilityRole="header" className="text-2xl font-bold leading-9 text-fg">{problem.question}</Text>
+        {problem.isMath
+          ? <MathText text={problem.question} size={20} />
+          : <Text accessibilityRole="header" className="text-2xl font-bold leading-9 text-fg">{problem.question}</Text>}
 
         {problem.formula && (
 
@@ -42,7 +46,8 @@ export function ProblemView({ problem, selected, isRevealed, onSelect }: Problem
           <AnswerOption
             key={answer}
             index={index}
-            text={answer}
+            text={problem.isMath ? toPlainText(answer) : answer}
+            content={problem.isMath ? <MathText text={answer} size={18} weight="semibold" /> : undefined}
             isSelected={index === selected}
             isRevealed={isRevealed}
             isCorrect={index === problem.correct}
@@ -57,7 +62,7 @@ export function ProblemView({ problem, selected, isRevealed, onSelect }: Problem
         <Animated.View entering={enterFromBelow(0)}>
           <View accessibilityLiveRegion="polite" className="gap-2 rounded-3xl border border-fg/10 bg-bg/55 p-5">
             <Text className="text-sm font-semibold text-fg/80">{t.challenges.solution}</Text>
-            <Text className="text-lg leading-8 text-fg">{problem.solution}</Text>
+            {problem.isMath ? <MathText text={problem.solution} size={17} /> : <Text className="text-lg leading-8 text-fg">{problem.solution}</Text>}
           </View>
         </Animated.View>
       )}

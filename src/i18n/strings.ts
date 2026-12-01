@@ -80,6 +80,24 @@ const pl = {
 
   },
 
+  scanner: {
+
+    title: 'Skanuj profil',
+    hint: 'Skieruj aparat na kod QR profilu Mathness.',
+    noPermission: 'Do skanowania kodów potrzebny jest dostęp do aparatu.',
+    notAvailable: 'Skaner wymaga nowszej wersji aplikacji.',
+    invalid: 'To nie jest kod profilu Mathness.',
+    invalidLink: 'Ten link do profilu jest nieprawidłowy.',
+    allowCamera: 'Zezwól na aparat',
+    openSettings: 'Otwórz ustawienia',
+    profileTitle: 'Profil',
+    memberSince: (date: string) => `W Mathness od ${date}`,
+    currentStreak: 'Seria',
+    bestStreak: 'Rekord',
+    scanAnother: 'Skanuj kolejny',
+
+  },
+
   topics: {
 
     numbers: 'Liczby rzeczywiste',
@@ -288,6 +306,7 @@ const pl = {
     open: (name: string) => `Konto ${name}, otwórz menu`,
     title: 'Menu konta',
     switchAccount: 'Przełącz konto',
+    scanProfile: 'Skanuj profil',
     settings: 'Ustawienia',
 
   },
@@ -295,7 +314,7 @@ const pl = {
   sessions: {
 
     dial: 'Czas sesji',
-    idle: 'Przeciągnij tarczę',
+    idle: 'Ustaw minuty i sekundy',
     running: 'Skupienie',
     paused: 'Pauza',
     labelPlaceholder: 'Nad czym pracujesz?',
@@ -386,7 +405,7 @@ const pl = {
     reminders: 'Przypomnienia',
     remindersHint: (hour: number) => `Codziennie o ${hour}:00`,
     remindersError: 'Nie udało się zmienić przypomnień. Sprawdź zgodę na powiadomienia w ustawieniach telefonu.',
-    tagline: 'Najlepszy sposób na naukę matematyki',
+    tagline: 'Matematyka do matury, zadanie po zadaniu',
     appIcon: 'Ikona aplikacji',
     appIconHint: 'Wybierz kolor ikony na ekranie głównym',
     iconNightly: 'Nightly',
@@ -496,6 +515,24 @@ const en: Strings = {
 
     label: (name) => `QR code for ${name}'s profile`,
     title: 'Share your profile',
+
+  },
+
+  scanner: {
+
+    title: 'Scan profile',
+    hint: 'Point your camera at a Mathness profile QR code.',
+    noPermission: 'Scanning codes needs camera access.',
+    notAvailable: 'The scanner needs a newer version of the app.',
+    invalid: 'This is not a Mathness profile code.',
+    invalidLink: 'This profile link is not valid.',
+    allowCamera: 'Allow camera',
+    openSettings: 'Open settings',
+    profileTitle: 'Profile',
+    memberSince: (date) => `On Mathness since ${date}`,
+    currentStreak: 'Streak',
+    bestStreak: 'Best',
+    scanAnother: 'Scan another',
 
   },
 
@@ -707,6 +744,7 @@ const en: Strings = {
     open: (name) => `Account ${name}, open menu`,
     title: 'Account menu',
     switchAccount: 'Switch account',
+    scanProfile: 'Scan profile',
     settings: 'Settings',
 
   },
@@ -714,7 +752,7 @@ const en: Strings = {
   sessions: {
 
     dial: 'Session length',
-    idle: 'Drag the dial',
+    idle: 'Set minutes and seconds',
     running: 'Focus',
     paused: 'Paused',
     labelPlaceholder: 'What are you working on?',
@@ -805,7 +843,7 @@ const en: Strings = {
     reminders: 'Reminders',
     remindersHint: (hour) => `Every day at ${hour}:00`,
     remindersError: "We couldn't change reminders. Check notification access in your phone settings.",
-    tagline: 'The best way to learn math',
+    tagline: 'Exam math, one task at a time',
     appIcon: 'App icon',
     appIconHint: 'Pick the icon colour on your home screen',
     iconNightly: 'Nightly',

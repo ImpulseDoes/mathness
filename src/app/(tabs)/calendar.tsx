@@ -12,6 +12,7 @@ import { useToday } from '@/hooks/useToday'
 import { useStrings } from '@/i18n/useStrings'
 import { getSampleTaskCounts } from '@/lib/activity'
 import { getSampleDays, getStreaks } from '@/lib/calendar'
+import { toJoinedKey } from '@/lib/profileLink'
 import { useAppTheme } from '@/theme/appTheme'
 
 const FLAME_COLOR = '#fb923c'
@@ -28,6 +29,7 @@ export default function CalendarScreen() {
   const days = showsSample ? getSampleDays(today) : savedDays
   const taskCounts = showsSample ? getSampleTaskCounts(today) : savedTaskCounts
   const { current } = getStreaks(days, today)
+  const saved = getStreaks(savedDays, today)
 
   return (
 
@@ -60,7 +62,22 @@ export default function CalendarScreen() {
 
         <View className="mx-3 h-px bg-fg/15" />
 
-        {account && <ProfileQr accountId={account.id} name={account.name} />}
+        {account && (
+
+          <ProfileQr
+            profile={{
+
+              name: account.name,
+              avatar: account.avatar,
+              orb: account.orb,
+              joined: toJoinedKey(account.createdAt),
+              streak: saved.current,
+              best: saved.best,
+
+            }}
+          />
+
+        )}
 
       </View>
     </TabScreen>

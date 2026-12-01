@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { HintSheet } from '@/components/challenge/hintSheet'
 import { Icon, type IconName } from '@/components/icon'
 import { IconButton } from '@/components/iconButton'
+import { MathText } from '@/components/math/mathText'
 import { PressableScale } from '@/components/pressableScale'
 import { useStrings } from '@/i18n/useStrings'
 import type { Problem } from '@/lib/challenge/problems'
@@ -111,7 +112,7 @@ export function Scratchpad({ noteKey, problem, onClose }: ScratchpadProps) {
 
         <ScrollView showsVerticalScrollIndicator={false} style={{ flexGrow: 0, flexShrink: 1, maxHeight: height * TASK_HEIGHT }}>
           <View className="gap-2 px-2">
-            <Text className="text-base leading-6 text-fg">{problem.question}</Text>
+            {problem.isMath ? <MathText text={problem.question} size={16} /> : <Text className="text-base leading-6 text-fg">{problem.question}</Text>}
             {problem.formula && <Text className="text-xl font-semibold leading-8 text-fg">{problem.formula}</Text>}
           </View>
         </ScrollView>

@@ -11,6 +11,7 @@
         "@shopify/react-native-skia": "2.14.0",
         "drizzle-orm": "0.45.4",
         "expo": "~58.1.0",
+        "expo-camera": "~58.0.14",
         "expo-constants": "~58.0.16",
         "expo-dev-client": "~58.0.22",
         "expo-file-system": "~58.0.15",
@@ -2760,6 +2761,12 @@
       {},
       "sha512-hhyNJ+nbR6ZR7pToHvllEFun9TL0sbL+tk/ON75lo+Xas054uez98qRbsuNt7MBCyZKK4+8Yli/OAGZhmfBZ/g=="
     ],
+    "@types/emscripten": [
+      "@types/emscripten@1.41.6",
+      "",
+      {},
+      "sha512-uN+9i8bFT5CUcZfyIEYDrSueACEyKGbUs5kC/72DGlZZoinh84sJfVV0i8UOJD1asdzkvLPBRrKs41kZ8MdEXg=="
+    ],
     "@types/estree": [
       "@types/estree@1.0.11",
       "",
@@ -3661,6 +3668,16 @@
       "",
       {},
       "sha512-3oSeUO0TMV67hN1AmbXsK4yaqU7tjiHlbxRDZOpH0KW9+CeX4bRAaX0Anxt0tx2MrpRpWwQaPwIlISEJhYU5Pw=="
+    ],
+    "barcode-detector": [
+      "barcode-detector@3.2.5",
+      "",
+      {
+        "dependencies": {
+          "zxing-wasm": "3.1.8"
+        }
+      },
+      "sha512-TuJdsjU5U+b8+O5G1/ZgR8VeLHd1T/5GpjPDJLoafNZYuf438vVP6jriuvR1S9PWVbR2ZoOKleKEzG5ltdaM5g=="
     ],
     "base64-js": [
       "base64-js@1.5.1",
@@ -4927,6 +4944,25 @@
         }
       },
       "sha512-qaJmuTtswggXdBQfiUdpxrVGM7l+tH8iEDHwVDMuxyCF/kAau8sUGVuWrDKYNW4yAx7Z8ncgsT8s27pXjRH5GA=="
+    ],
+    "expo-camera": [
+      "expo-camera@58.0.14",
+      "",
+      {
+        "dependencies": {
+          "barcode-detector": "^3.0.0"
+        },
+        "peerDependencies": {
+          "expo": "*",
+          "react": "*",
+          "react-native": "*",
+          "react-native-web": "*"
+        },
+        "optionalPeers": [
+          "react-native-web"
+        ]
+      },
+      "sha512-yEiMuJ2d7A+EqsP8rlGIvgaUzdk/rW9CXR6R7WKqludxU3H+JcSUbPC3ldr3ZpmaYlgXP3x+oOO9BfQy7yKK2A=="
     ],
     "expo-constants": [
       "expo-constants@58.0.16",
@@ -9391,6 +9427,16 @@
         ]
       },
       "sha512-ciJZlP48M1PTQbVQq81CGVFxHTLpZNrFjKqwjtCU34AWuXTZT/jrF3p9+fI84Cf1eSCMLapxqBy/SNTfwOBuqA=="
+    ],
+    "zxing-wasm": [
+      "zxing-wasm@3.1.8",
+      "",
+      {
+        "dependencies": {
+          "@types/emscripten": "^1.41.6"
+        }
+      },
+      "sha512-FpxLK7/lfZrlnmqoRUZd+4qpVlYabsuPx6tRxzN7V/E9IwijQ1dOJSlJGHoA2Yc62hkdvzDD8+qjRPGUx+5j+g=="
     ],
     "@babel/core/semver": [
       "semver@6.3.2",

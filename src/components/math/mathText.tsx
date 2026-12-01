@@ -174,7 +174,7 @@ function MathNodeView({ node, nodes, position, size, style }: { node: MathNode, 
 
         <View style={[styles.fraction, { paddingHorizontal: size * 0.08 }]}>
           <MathRow nodes={node.num} size={inner} style={style} />
-          <View style={{ alignSelf: 'stretch', height: Math.max(1, size * 0.065), backgroundColor: style.color, marginVertical: size * 0.08 }} />
+          <View style={{ alignSelf: 'stretch', height: Math.max(1, size * 0.065), backgroundColor: node.isStack ? 'transparent' : style.color, marginVertical: size * 0.08 }} />
           <MathRow nodes={node.den} size={inner} style={style} />
         </View>
       )
